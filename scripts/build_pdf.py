@@ -14,7 +14,8 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
-                                TableStyle, PageBreak, Image, KeepTogether)
+                                TableStyle, PageBreak, Image, KeepTogether, Flowable)
+from reportlab.lib.utils import ImageReader
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -30,6 +31,7 @@ def esc(s):
 
 def inline(s):
     s = esc(s)
+    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
     code = []
     def hold(match):
         code.append(match.group(1))
@@ -40,6 +42,26 @@ def inline(s):
     for i, value in enumerate(code):
         s = s.replace(f"@@CODE{i}@@", f'<font name="Mono">{value}</font>')
     return s
+
+
+def split_table_row(line):
+    """Split Markdown table cells at pipes outside inline code spans."""
+    text = line.strip().strip("|")
+    cells, current, in_code = [], [], False
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch == "`":
+            in_code = not in_code
+            current.append(ch)
+        elif ch == "|" and not in_code:
+            cells.append("".join(current).strip())
+            current = []
+        else:
+            current.append(ch)
+        i += 1
+    cells.append("".join(current).strip())
+    return cells
 
 
 def markdown_flowables(text, styles):
@@ -58,7 +80,7 @@ def markdown_flowables(text, styles):
         if table_lines:
             data = []
             for line in table_lines:
-                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                cells = split_table_row(line)
                 if all(re.fullmatch(r"[:\- ]+", c or "-") for c in cells):
                     continue
                 data.append([Paragraph(inline(c), styles["Small"]) for c in cells])
@@ -144,18 +166,80 @@ def compact_results(styles):
 
 def evidence_flowables(styles):
     folder = ROOT / "evidence"
+    images = []
+    manifest_path = folder / "manifest.json"
+    manifest_entries = {}
+    if manifest_path.exists():
+        try:
+            manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            items = manifest_data if isinstance(manifest_data, list) else manifest_data.get("screenshots", [])
+            manifest_entries = {item.get("file"): item for item in items if isinstance(item, dict) and item.get("file")}
+        except (OSError, ValueError, AttributeError):
+            manifest_entries = {}
     images = sorted(folder.glob("*.png")) if folder.exists() else []
     if not images:
         return [Paragraph("No evidence/*.png screenshots found. Add screenshots with the answering field/value visibly highlighted, circled, or boxed.", styles["Missing"])]
     out = []
-    for path in images:
+    index_rows = [[Paragraph("Screenshot", styles["Small"]), Paragraph("Caption / marked evidence", styles["Small"]), Paragraph("Experiment mapping", styles["Small"])]]
+    for number, path in enumerate(images, 1):
         try:
-            image = Image(str(path))
-            image._restrictSize(165*mm, 205*mm)
-            out.extend([KeepTogether([Paragraph(esc(path.name), styles["Caption"]), image]), Spacer(1, 5*mm)])
+            item = manifest_entries.get(path.name, {})
+            caption = str(item.get("caption", path.stem))
+            exps = item.get("experiments", [])
+            exp_text = ", ".join(str(x) for x in exps) if isinstance(exps, list) else str(exps)
+            index_rows.append([Paragraph(f"{number}. {esc(path.name)}", styles["Small"]),
+                               Paragraph(esc(caption), styles["Small"]), Paragraph(esc(exp_text or "Not mapped"), styles["Small"])])
+            image = AnnotatedScreenshot(path, item.get("boxes", []), caption)
+            out.extend([KeepTogether([Paragraph(f"{number}. {esc(caption)}", styles["Caption"]), image]), Spacer(1, 5*mm)])
         except Exception as exc:
             out.append(Paragraph(f"Could not embed {esc(path.name)}: {esc(exc)}", styles["Missing"]))
+    out.insert(0, Paragraph("Evidence index", styles["Heading2"]))
+    index = Table(index_rows, colWidths=[38*mm, 80*mm, 46*mm], repeatRows=1)
+    index.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#e8eef5")),
+        ("GRID",(0,0),(-1,-1),0.35,colors.HexColor("#ccd4dd")),("VALIGN",(0,0),(-1,-1),"TOP"),
+        ("LEFTPADDING",(0,0),(-1,-1),5),("RIGHTPADDING",(0,0),(-1,-1),5),
+        ("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4)]))
+    out.insert(1, index)
     return out
+
+
+class AnnotatedScreenshot(Flowable):
+    """Draw original screenshot pixels and manifest boxes in PDF coordinates."""
+    def __init__(self, path, boxes, caption, max_width=165*mm, max_height=175*mm):
+        super().__init__()
+        from PIL import Image as PILImage
+        self.path = Path(path)
+        self.boxes = boxes if isinstance(boxes, list) else []
+        self.caption = caption
+        with PILImage.open(self.path) as im:
+            self.pixel_width, self.pixel_height = im.size
+        scale = min(max_width / self.pixel_width, max_height / self.pixel_height)
+        self.width = self.pixel_width * scale
+        self.height = self.pixel_height * scale
+
+    def draw(self):
+        c = self.canv
+        c.drawImage(ImageReader(str(self.path)), 0, 0, width=self.width, height=self.height,
+                    preserveAspectRatio=True, mask="auto")
+        sx, sy = self.width / self.pixel_width, self.height / self.pixel_height
+        c.saveState()
+        c.setStrokeColor(colors.HexColor("#e11d48"))
+        c.setLineWidth(2.2)
+        for box in self.boxes:
+            if not isinstance(box, (list, tuple)) or len(box) != 4:
+                continue
+            try:
+                x, y, w, h = (float(v) for v in box)
+            except (ValueError, TypeError):
+                continue
+            # Manifest coordinates are native-image pixels measured from top-left.
+            x0 = max(0, min(self.width, x * sx))
+            y0 = max(0, min(self.height, self.height - (y + h) * sy))
+            rw = max(0, min(self.width - x0, w * sx))
+            rh = max(0, min(self.height - y0, h * sy))
+            if rw > 0 and rh > 0:
+                c.rect(x0, y0, rw, rh, stroke=1, fill=0)
+        c.restoreState()
 
 
 def build():
@@ -183,13 +267,21 @@ def build():
     styles.add(ParagraphStyle(name="Missing", parent=styles["BodyText"], fontName=bold, textColor=colors.HexColor("#8a4b00"), backColor=colors.HexColor("#fff7df"), borderPadding=5, spaceAfter=5))
     styles.add(ParagraphStyle(name="Caption", parent=styles["BodyText"], fontName=base, fontSize=8, textColor=colors.HexColor("#475569"), alignment=TA_CENTER))
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    evidence_dir = ROOT / "evidence"
+    screenshot_files = sorted(evidence_dir.glob("*.png")) if evidence_dir.exists() else []
+    if screenshot_files:
+        manifest_note = (f"The report includes the capture appendices and an index of {len(screenshot_files)} marked screenshots mapped to Experiments 1–13. "
+                        "Caveats: the forced-TCP console timed out despite successful TCP exchanges in the capture, and the second fallback response is absent before capture end. "
+                        "This report does not claim every rubric item is satisfied; review the noted evidence gaps before submission.")
+    else:
+        manifest_note = "No marked Wireshark screenshots were supplied. Add screenshots with the exact answering field/value visibly marked."
     doc = SimpleDocTemplate(str(OUT), pagesize=A4, rightMargin=19*mm, leftMargin=19*mm,
                             topMargin=17*mm, bottomMargin=17*mm, title=TITLE,
                             author="25120355, 25120362, 25120341")
     story = [Paragraph(TITLE, ParagraphStyle("TitleCustom", parent=styles["Title"], fontName=bold, fontSize=22, leading=27, alignment=TA_CENTER, textColor=colors.HexColor("#17365d"))),
         Spacer(1, 4*mm), Paragraph("Computer Networking · HK1 / 2026–2027", styles["BodyText"]),
         Paragraph("Students: 25120355 · 25120362 · 25120341", styles["BodyText"]), Spacer(1, 4*mm),
-        Paragraph("WORKING DRAFT — NOT SUBMISSION READY. Answers summarize available captures and logs. Evidence review: marked Wireshark screenshots incomplete. Confirm packet numbers and visibly mark the exact fields that support each claim before submission.", styles["Missing"]),
+        Paragraph("Evidence and submission note: " + esc(manifest_note), styles["Missing"]),
         Paragraph("Capture summary", styles["Heading1"])]
     story.append(Paragraph("DNS: Package/dns_udp_tcp.pcapng; traceroute: Package/traceroute.pcapng; SMTP: smtp-2026.pcapng (provided). Measured results and exact packet references are reported in the three parts below; the raw analyzer JSON is a working aid, not the basis for unreviewed conclusions.", styles["BodyText"]))
     story.append(Paragraph("Console logs", styles["Heading1"]))
@@ -204,7 +296,7 @@ def build():
     else:
         story.append(Paragraph("No logs/*.txt console transcripts found.", styles["Missing"]))
     story.append(Paragraph("Marked packet screenshots", styles["Heading1"]))
-    if not (ROOT / "evidence").exists() or not list((ROOT / "evidence").glob("*.png")):
+    if not screenshot_files:
         story.append(Paragraph("No marked Wireshark screenshots were supplied. Add the screenshots with the specific answering field/value highlighted, circled, or boxed.", styles["Missing"]))
     else:
         story.extend(evidence_flowables(styles))
@@ -219,7 +311,7 @@ def build():
             story.append(Paragraph(f"{filename} not provided. Experiment results and write-up are unavailable.", styles["Missing"]))
     def footer(canvas, document):
         canvas.saveState(); canvas.setFont(base, 8); canvas.setFillColor(colors.HexColor("#64748b"))
-        canvas.drawString(19*mm, 9*mm, "Working draft · evidence-based answers required")
+        canvas.drawString(19*mm, 9*mm, "Computer Networking · Evidence report")
         canvas.drawRightString(A4[0]-19*mm, 9*mm, f"{document.page}")
         canvas.restoreState()
     doc.build(story, onFirstPage=footer, onLaterPages=footer)

@@ -1,0 +1,515 @@
+[
+  {
+    "file": "dns-31-truncated.png",
+    "caption": "DNS frame 31: TC=1, AA=0, RA=0; root response and section counts.",
+    "boxes": [
+      [
+        52,
+        590,
+        690,
+        66
+      ],
+      [
+        20,
+        525,
+        345,
+        35
+      ]
+    ],
+    "experiments": [
+      4,
+      5
+    ]
+  },
+  {
+    "file": "dns-udp-flags.png",
+    "caption": "DNS frames 3/4: transaction 0x92ee, UDP ports and response flags QR/AA/TC/RD/RA/RCODE.",
+    "boxes": [
+      [
+        0,
+        125,
+        1200,
+        35
+      ],
+      [
+        20,
+        500,
+        700,
+        217
+      ]
+    ],
+    "experiments": [
+      1,
+      3
+    ]
+  },
+  {
+    "file": "dns-udp-record.png",
+    "caption": "DNS frame 4: A record fields name/type/class, TTL=300, RDLENGTH=4 and address; response time 61.516 ms.",
+    "boxes": [
+      [
+        45,
+        662,
+        430,
+        109
+      ]
+    ],
+    "experiments": [
+      1
+    ]
+  },
+  {
+    "file": "dns-tcp-session.png",
+    "caption": "DNS TCP frames 7-17: SYN/SYN-ACK/ACK, queries/responses, client FIN 15 and close 16/17; frame14 is an overlapping second connection.",
+    "boxes": [
+      [
+        10,
+        126,
+        1440,
+        51
+      ],
+      [
+        10,
+        256,
+        1250,
+        47
+      ]
+    ],
+    "experiments": [
+      2,
+      3
+    ]
+  },
+  {
+    "file": "dns-tcp-length28.png",
+    "caption": "DNS frame10: TCP message length prefix 0x001c = 28 bytes before transaction ID 0x1d2e.",
+    "boxes": [
+      [
+        32,
+        527,
+        220,
+        32
+      ],
+      [
+        850,
+        508,
+        58,
+        22
+      ]
+    ],
+    "experiments": [
+      2
+    ]
+  },
+  {
+    "file": "dns-question-encoding.png",
+    "caption": "DNS Question frame10: tuoitre.vn, type A/class IN, highlighted bytes 07...02...00 (same QNAME encoding as UDP).",
+    "boxes": [
+      [
+        42,
+        653,
+        400,
+        30
+      ],
+      [
+        812,
+        523,
+        507,
+        24
+      ]
+    ],
+    "experiments": [
+      1,
+      2
+    ]
+  },
+  {
+    "file": "dns-root-fallback-sequence.png",
+    "caption": "Root fallback frames30-38: UDP30/31 then TCP SYN32, SYNACK33, ACK34, query35 and response36.",
+    "boxes": [
+      [
+        0,
+        124,
+        1460,
+        117
+      ]
+    ],
+    "experiments": [
+      4
+    ]
+  },
+  {
+    "file": "dns-root-referral.png",
+    "caption": "DNS TCP response frame36: length520, Answer0, Authority8, Additional16; vn NS referral and TTL172800.",
+    "boxes": [
+      [
+        20,
+        525,
+        430,
+        118
+      ],
+      [
+        45,
+        680,
+        600,
+        90
+      ]
+    ],
+    "experiments": [
+      4,
+      5
+    ]
+  },
+  {
+    "file": "smtp-handshake-ack.png",
+    "caption": "SMTP frames1-10: client51319/server25, SYN1/SYNACK2/ACK3, MSS1460/1363; greeting4 acknowledged by5 Ack50, HELO6 and reply8.",
+    "boxes": [
+      [
+        0,
+        126,
+        1440,
+        80
+      ],
+      [
+        45,
+        205,
+        1180,
+        65
+      ]
+    ],
+    "experiments": [
+      6,
+      7
+    ]
+  },
+  {
+    "file": "smtp-retransmission.png",
+    "caption": "SMTP frames14-17: retransmission15 duplicates14; duplicate ACK17 repeats16 Ack103; TSecr values visible.",
+    "boxes": [
+      [
+        0,
+        127,
+        1450,
+        64
+      ]
+    ],
+    "experiments": [
+      9
+    ]
+  },
+  {
+    "file": "smtp-dialogue.png",
+    "caption": "SMTP display filter tcp.len>0: 19 packets; envelope MAIL FROM/RCPT TO, DATA/354, message segments, QUIT/221.",
+    "boxes": [
+      [
+        0,
+        126,
+        1440,
+        303
+      ],
+      [
+        1020,
+        790,
+        420,
+        25
+      ]
+    ],
+    "experiments": [
+      8
+    ]
+  },
+  {
+    "file": "smtp-imf-endmarker.png",
+    "caption": "SMTP frame34: reassembled IMF From/To/Subject; current segment ends 2e0d0a (dot CRLF), closing DATA started across earlier segments.",
+    "boxes": [
+      [
+        20,
+        532,
+        620,
+        77
+      ],
+      [
+        875,
+        510,
+        69,
+        19
+      ]
+    ],
+    "experiments": [
+      8
+    ]
+  },
+  {
+    "file": "smtp-fin.png",
+    "caption": "SMTP frames38-45: QUIT/221, server first FIN42, client ACK43/FIN44, final server ACK45.",
+    "boxes": [
+      [
+        0,
+        125,
+        1410,
+        127
+      ]
+    ],
+    "experiments": [
+      9
+    ]
+  },
+  {
+    "file": "trace-udp-first6.png",
+    "caption": "Traceroute frames1-6: UDP source ports vary, destination53-58, 32-byte payload; frame1 decoded as malformed DNS solely on UDP53.",
+    "boxes": [
+      [
+        0,
+        125,
+        1450,
+        98
+      ],
+      [
+        20,
+        496,
+        650,
+        49
+      ],
+      [
+        816,
+        482,
+        510,
+        65
+      ]
+    ],
+    "experiments": [
+      10,
+      13
+    ]
+  },
+  {
+    "file": "trace-probe-ttl.png",
+    "caption": "Traceroute UDP frame1: TTL1, protocolUDP17, source172.27.85.97, destination8.8.8.8, ports40983->53.",
+    "boxes": [
+      [
+        36,
+        607,
+        580,
+        96
+      ],
+      [
+        18,
+        721,
+        650,
+        28
+      ]
+    ],
+    "experiments": [
+      10
+    ]
+  },
+  {
+    "file": "trace-icmp-quote-hop1.png",
+    "caption": "Traceroute reply16: ICMP11/code0 from172.27.80.1 quotes UDP55663->55, matching probe3; RTT0.767ms.",
+    "boxes": [
+      [
+        10,
+        480,
+        740,
+        70
+      ],
+      [
+        35,
+        594,
+        640,
+        35
+      ],
+      [
+        0,
+        158,
+        720,
+        18
+      ],
+      [
+        0,
+        221,
+        990,
+        17
+      ]
+    ],
+    "experiments": [
+      11
+    ]
+  },
+  {
+    "file": "trace-icmp-quote-hop3.png",
+    "caption": "Reply26 from203.210.144.222: ICMP11/0, quoted UDP33977->59 matches probe7, RTT6.286ms.",
+    "boxes": [
+      [
+        15,
+        481,
+        700,
+        65
+      ],
+      [
+        32,
+        594,
+        650,
+        35
+      ]
+    ],
+    "experiments": [
+      11
+    ]
+  },
+  {
+    "file": "trace-no-destination-unreachable.png",
+    "caption": "Traceroute capture: filter icmp.type==3 returns Displayed0/188; no Destination Unreachable packet is present.",
+    "boxes": [
+      [
+        15,
+        79,
+        350,
+        22
+      ],
+      [
+        1015,
+        792,
+        410,
+        22
+      ]
+    ],
+    "experiments": [
+      11,
+      13
+    ]
+  },
+  {
+    "file": "trace-ttl10-no-matched-reply.png",
+    "caption": "TTL10 timeout: only probes45/46/47 (UDP80/81/82) match filter; no ICMP11 quote referring to these ports. Combined with type3 absence screenshot.",
+    "boxes": [
+      [
+        12,
+        78,
+        1280,
+        24
+      ],
+      [
+        0,
+        126,
+        1100,
+        50
+      ],
+      [
+        1015,
+        790,
+        410,
+        25
+      ]
+    ],
+    "experiments": [
+      11
+    ]
+  },
+  {
+    "file": "trace-multipath.png",
+    "caption": "TTL4 multipath probes10/11/12 and replies29/30/34; quote in34 maps source53445->62 to router172.17.5.1, other replies from172.17.5.146.",
+    "boxes": [
+      [
+        0,
+        126,
+        1280,
+        95
+      ],
+      [
+        15,
+        482,
+        690,
+        145
+      ]
+    ],
+    "experiments": [
+      11
+    ]
+  },
+  {
+    "file": "trace-echo-destination.png",
+    "caption": "ICMP request153 TTL13, type8/code0 ID498 sequence39; Echo Reply176 from8.8.8.8, matching ID/seq; RTT51.116ms.",
+    "boxes": [
+      [
+        0,
+        125,
+        1200,
+        35
+      ],
+      [
+        36,
+        511,
+        610,
+        147
+      ]
+    ],
+    "experiments": [
+      12,
+      13
+    ]
+  },
+  {
+    "file": "dns-root-discovery.png",
+    "caption": "DNS frames25/28/29: NS query for <Root>, A lookup a.root-servers.net, answer198.41.0.4 and TTL259190.",
+    "boxes": [
+      [
+        0,
+        132,
+        949,
+        49
+      ],
+      [
+        48,
+        667,
+        405,
+        31
+      ]
+    ],
+    "experiments": [
+      4
+    ]
+  },
+  {
+    "file": "smtp-helo-sequence.png",
+    "caption": "SMTP frame6 HELO: Seq1 + TCP segment Len30 = nextSeq31, acknowledged by frame7 Ack31.",
+    "boxes": [
+      [
+        30,
+        587,
+        420,
+        77
+      ],
+      [
+        0,
+        133,
+        949,
+        36
+      ]
+    ],
+    "experiments": [
+      7
+    ]
+  },
+  {
+    "file": "smtp-250-sequence.png",
+    "caption": "SMTP frame8 reply250: Seq50 + Len35 = nextSeq85; frame9 acknowledges Ack85.",
+    "boxes": [
+      [
+        30,
+        586,
+        420,
+        78
+      ],
+      [
+        0,
+        166,
+        949,
+        34
+      ]
+    ],
+    "experiments": [
+      7
+    ]
+  }
+]

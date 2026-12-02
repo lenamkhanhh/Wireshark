@@ -1,41 +1,36 @@
 # Wireshark — DNS, SMTP & Traceroute
 
-## Trạng thái bản ngày 02/12/2026
+Project 2, Computer Networking, HK1/2026–2027. Nhóm: 25120355, 25120362, 25120341.
 
-Đã chạy thu gói thật qua Ubuntu WSL: DNS có UDP, forced TCP và TC/fallback; traceroute có UDP và ICMP. Capture nộp nằm ở `Package/`, console và lệnh ở `logs/`, câu trả lời thực nghiệm ở `docs/part1-dns.md`, `docs/part2-smtp.md`, `docs/part3-traceroute.md`. Bộ phân tích đã được chạy trên cả ba capture; chưa chạy test suite. Những giới hạn/mâu thuẫn console–capture được ghi rõ trong báo cáo.
+## Tệp nộp
 
-PDF nằm ở `output/pdf/25120355_25120362_25120341.pdf`, ZIP cấu trúc đề ở `submission/25120355_25120362_25120341.zip`. **Chưa đủ rubric: còn thiếu bộ ảnh Wireshark có đánh dấu trường chứng minh.** Không coi bản này là bản đã đạt toàn bộ 100 điểm. Phần hướng dẫn ban đầu bên dưới được giữ để tái chạy bộ công cụ; trạng thái “chưa có capture” chỉ mô tả đầu vào ban đầu.
+- `submission/25120355_25120362_25120341.zip`: cấu trúc theo đề, PDF và hai capture trong `Package/`.
+- `output/pdf/25120355_25120362_25120341.pdf`: báo cáo với 24 ảnh Wireshark có khung đỏ chỉ trường chứng minh.
+- `Package/dns_udp_tcp.pcapng`: DNS thật qua WSL, gồm UDP, ép TCP và TC/fallback từ root server.
+- `Package/traceroute.pcapng`: hai lần traceroute UDP và ICMP thật.
+- `logs/`: console, lệnh và thông tin thu gói.
+- `docs/part1-dns.md`, `docs/part2-smtp.md`, `docs/part3-traceroute.md`: câu trả lời thí nghiệm 1–13.
+- `evidence/manifest.json`: chú thích, vị trí đánh dấu và ánh xạ thí nghiệm cho 24 ảnh cửa sổ thật. Khung đỏ được vẽ trên ảnh trong PDF; ảnh gốc giữ nguyên.
 
-Capture được bắt không có capture filter; bản public đã lọc sau khi dừng bằng TShark để loại lưu lượng ngoài bài. Các số gói trong báo cáo tham chiếu bản cuối trong `Package/`. Bản unfiltered chỉ lưu cục bộ tại `private-captures/`, không đẩy GitHub. SMTP dùng capture thầy cung cấp; không nằm trong ZIP nộp.
+SMTP dùng `smtp-2026.pcapng` thầy cho, không nộp lại trong ZIP. Số gói SMTP tham chiếu file này; DNS/traceroute tham chiếu hai file cuối trong Package.
 
-Bộ mã hỗ trợ phân tích ngoại tuyến cho Project 2. Chưa chạy kiểm thử theo yêu cầu. Không tạo dữ liệu mạng giả.
+## Phạm vi quan sát
 
-## Chạy trên Windows
+Thu trên eth0 Ubuntu WSL, không capture filter. Sau khi dừng, TShark lọc lưu lượng liên quan tạo bản public. Bản chưa lọc chỉ giữ cục bộ tại private-captures/, loại khỏi Git. Các bảng tách DNS nền và flow traceroute.
 
-Yêu cầu Python 3.10+ và Wireshark kèm TShark. Không cần pip package.
+Giữ nguyên và giải thích sự khác biệt giữa thông báo timeout ở console forced TCP và trao đổi TCP thành công trong capture. Fallback đầu có response đầy đủ; debug retry sau thiếu response trước khi dừng. UDP trace dừng TTL20, ICMP tới đích TTL13. Không thay giới hạn quan sát bằng kết quả giả.
+
+## Tái tạo
+
+Python 3.10+, Wireshark/TShark; PDF cần ReportLab, Pillow và Arial trên Windows.
 
 ```powershell
-python main.py
-python main.py --input . --output output --ids 25120355 25120362 25120341
+python -m pip install -r requirements.txt
+python -X utf8 main.py
+python -X utf8 scripts/build_pdf.py
+python -X utf8 package_submission.py --captures Package --pdf output/pdf/25120355_25120362_25120341.pdf --ids 25120355 25120362 25120341 --output submission
 ```
 
-Đọc `smtp-2026.pcapng`, `dns_udp_tcp.pcapng`, `traceroute.pcapng` tại thư mục đầu vào hoặc `Package/`. File nào thiếu được ghi `MISSING_CAPTURE`. Kết quả là `output/analysis.json`, dữ liệu gói JSON và `output/report.html`; mở HTML trong trình duyệt, Print → Save as PDF. Kiểm tra thủ công kết luận và hình trước khi nộp.
+main.py tạo JSON/HTML hỗ trợ; PDF dùng các phần phân tích đã đối chiếu, không sử dụng trực tiếp mọi kết luận tự động trong JSON. Các script capture dùng Linux/WSL có quyền capture, dumpcap, nslookup, traceroute. Thu lại dữ liệu phải cập nhật số gói, câu trả lời, ảnh và bảng.
 
-## Thu dữ liệu còn thiếu
-
-Dùng Linux/WSL có `dumpcap`, `nslookup`, `traceroute`. Các script trong `scripts/` phải được người dùng chạy trên giao diện mạng đúng. Quyền capture cần được cấu hình sẵn hoặc chạy với quyền phù hợp. Không mặc định rằng root server sẽ trả TC=1: phải quan sát capture thật. WSL có thể cần bắt gói trên giao diện máy ảo tương ứng.
-
-## Yêu cầu nộp của đề
-
-Đề chấm **capture thật + báo cáo PDF**, không chấm mã nguồn. SMTP đã có; hiện DNS và traceroute chưa có ở thư mục ban đầu. Báo cáo phải có câu trả lời 13 thí nghiệm, console tương ứng, số gói và ảnh Wireshark có khoanh/đánh dấu trường chứng minh. HTML tự sinh là bản hỗ trợ, không tự thay thế các bằng chứng đó.
-
-```text
-25120355_25120362_25120341.zip
-└── 25120355_25120362_25120341/
-    ├── Package/
-    │   ├── dns_udp_tcp.pcapng
-    │   └── traceroute.pcapng
-    └── 25120355_25120362_25120341.pdf
-```
-
-Không nộp lại SMTP capture theo đề. Không đưa code/log/JSON vào Package. ZIP mã nguồn của bộ công cụ này không phải ZIP nộp đúng đề.
+Đã chạy thu gói, phân tích và dựng PDF; chưa chạy test suite mã hỗ trợ. Không cam kết điểm số thay rubric giảng viên.

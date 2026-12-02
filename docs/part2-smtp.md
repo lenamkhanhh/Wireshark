@@ -29,6 +29,8 @@ ACK không chỉ bằng payload length 49 vì số thứ tự TCP bắt đầu t
 
 Hai phép tính khớp: `1 + 30 = 31` và `50 + 35 = 85`.
 
+**Marked capture:** `evidence/smtp-handshake-ack.png` (frames 1–10: handshake, MSS, lời chào 220/ACK 50 và HELO).
+
 ## Experiment 8 — The SMTP Dialogue
 
 Bộ lọc `tcp.len > 0` cho **19 packet**. Trong đó có lệnh/phản hồi SMTP, các đoạn dữ liệu email và một lần gửi lại TCP (packet 15). Bảng liệt kê toàn bộ trao đổi ứng dụng theo thứ tự; các packet ACK không payload không được tính trong 19 packet.
@@ -57,9 +59,13 @@ Bộ lọc `tcp.len > 0` cho **19 packet**. Trong đó có lệnh/phản hồi S
 
 Các mã phản hồi lớp **2xx** cho biết thao tác thành công; **3xx** yêu cầu client tiếp tục cung cấp thông tin hoặc dữ liệu; **4xx** là lỗi tạm thời (có thể thử lại sau); **5xx** là lỗi lâu dài/từ chối thao tác trong trạng thái hiện tại.
 
+**Marked capture:** `evidence/smtp-dialogue.png` (bộ lọc `tcp.len > 0`, 19 packet, envelope, phản hồi DATA và QUIT).
+
 **Envelope và header thư:** `MAIL FROM` ở packet 10 đặt người gửi là `ms.frizzle@MagicSchoolBus.com`; `RCPT TO` ở packet 14 đặt người nhận là `emarx1@stanford.edu`. Sau DATA, packet 24 và 26 có header `From: ms.frizzle@MagicSchoolBus.com` và `To: emarx1@stanford.edu`; packet 28 có `Subject: Field trip`. Server định tuyến thư theo envelope SMTP (`MAIL FROM`/`RCPT TO`), còn header From/To/Subject là thông tin thư người nhận đọc được. Giá trị From/To trong capture này trùng với địa chỉ envelope tương ứng.
 
 Sau phản hồi 354 ở packet 22, nội dung được gửi trong các packet 24, 26, 28, 30, 32 và 34. Packet 34 có TCP payload `2e:0d:0a`, tức `.<CR><LF>` (`.\r\n`), là dấu kết thúc nội dung DATA. SMTP dùng dòng chỉ có dấu chấm này để báo rằng phần thân thư đã xong. Wireshark reassemble nội dung và hiển thị lớp IMF ở packet 34: From, To, Subject và message text. Capture đánh dấu packet này có `smtp.eom`; nội dung IMF được reassemble từ sáu fragment.
+
+**Marked capture:** `evidence/smtp-imf-endmarker.png` (frame 34: IMF đã reassemble và byte end marker `2e0d0a`).
 
 Capture là SMTP không mã hóa: người quan sát lưu lượng có thể đọc lệnh, địa chỉ envelope, header và nội dung thư; ví dụ capture này để lộ chủ đề `Field trip` và phần thân `Today we're going inside a TCP packet. Seat belts, everyone!`. Không thấy lệnh AUTH hay mật khẩu trong các packet đã giải mã, vì vậy không thể kết luận thông tin xác thực bị lộ trong capture này. STARTTLS nâng kết nối SMTP hiện tại lên TLS sau lệnh thương lượng; sau khi TLS bắt đầu, nội dung ứng dụng được mã hóa trên đường truyền. Cổng 25 thường dùng cho truyền thư giữa máy chủ; gửi thư có xác thực (submission) thường dùng cổng 587 với STARTTLS hoặc cổng 465 với implicit TLS. Capture hiện tại chỉ chứng minh kết nối tới cổng 25 và không cho thấy STARTTLS/TLS.
 
@@ -76,4 +82,8 @@ Wireshark đánh dấu packet 15 là **TCP Retransmission (suspected retransmiss
 
 Packet 14 và 15 có cùng Seq, Ack và chiều dài payload: cả hai mang cùng 30 byte, bắt đầu tại Seq 73. Packet 16 xác nhận đến byte kế tiếp 103 (`73 + 30`). TSecr của packet 16 là `997623249`, TSval của packet 14; TSecr của packet 17 là `997623294`, TSval của packet 15. Server vì vậy phát ACK tương ứng sau khi thấy cả bản đầu lẫn bản gửi lại. Packet 17 tồn tại vì bản gửi lại đến server và tạo ra ACK lặp lại; ACK lặp không tự chứng minh packet 14 bị mất. Capture cho thấy Wireshark gọi packet 15 là retransmission nghi ngờ, nhưng packet 16 đã ACK dữ liệu và server sau đó chấp nhận RCPT bằng phản hồi `250 2.1.5 Ok` tại packet 18 (ACK 103). Không có bằng chứng rằng dữ liệu RCPT cuối cùng bị mất; lần gửi lại có thể do ACK gốc bị trễ hoặc không được client nhận kịp trước bộ định thời truyền lại. TSecr cho thấy ACK 16 liên hệ với TSval của bản đầu, còn ACK 17 liên hệ với TSval của bản gửi lại.
 
+**Marked capture:** `evidence/smtp-retransmission.png` (frames 14–17: retransmission, duplicate ACK, Seq/Ack và TSecr).
+
 Sau phản hồi `221 2.0.0 Bye` ở packet 40 và ACK của client ở packet 41, **server gửi FIN trước** ở packet 42 (`Seq=202`, `Ack=265`). Client xác nhận FIN bằng packet 43 (`Ack=203`), rồi gửi FIN ở packet 44 (`Seq=265`, `Ack=203`). Server xác nhận FIN của client bằng packet 45 (`Ack=266`). FIN tiêu thụ một số thứ tự, nên ACK tăng thêm 1: packet 43 xác nhận FIN server (202 → 203), packet 45 xác nhận FIN client (265 → 266). Đây là quá trình đóng TCP bốn bước sau khi trao đổi SMTP kết thúc.
+
+**Marked capture:** `evidence/smtp-fin.png` (frames 38–45: QUIT/221 và chuỗi FIN/ACK đóng kết nối).
