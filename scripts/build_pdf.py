@@ -191,7 +191,7 @@ def build():
         Paragraph("Students: 25120355 · 25120362 · 25120341", styles["BodyText"]), Spacer(1, 4*mm),
         Paragraph("WORKING DRAFT — NOT SUBMISSION READY. Answers summarize available captures and logs. Evidence review: marked Wireshark screenshots incomplete. Confirm packet numbers and visibly mark the exact fields that support each claim before submission.", styles["Missing"]),
         Paragraph("Capture summary", styles["Heading1"])]
-    story.extend(compact_results(styles))
+    story.append(Paragraph("DNS: Package/dns_udp_tcp.pcapng; traceroute: Package/traceroute.pcapng; SMTP: smtp-2026.pcapng (provided). Measured results and exact packet references are reported in the three parts below; the raw analyzer JSON is a working aid, not the basis for unreviewed conclusions.", styles["BodyText"]))
     story.append(Paragraph("Console logs", styles["Heading1"]))
     logs_dir = ROOT / "logs"
     logs = sorted(logs_dir.glob("*.txt")) if logs_dir.exists() else []
