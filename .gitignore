@@ -4,3 +4,5 @@ private-captures/
 Wireshark_Project_CODE_UNTESTED.zip
 output/*-packets.json
 tmp/
+output/review/
+output/pdf/*.png
