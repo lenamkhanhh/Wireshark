@@ -1,8 +1,14 @@
 [
   {
     "file": "dns-31-truncated.png",
-    "caption": "DNS frame 31: TC=1, AA=0, RA=0; root response and section counts.",
+    "caption": "Root UDP frame31: TC1/AA0/RA0. UDP length bytes01f4=500; DNS AN/NS/AR bytes0000/0008/000f mean0/8/15.",
     "boxes": [
+      [
+        20,
+        525,
+        345,
+        35
+      ],
       [
         52,
         590,
@@ -10,10 +16,16 @@
         66
       ],
       [
-        20,
-        525,
-        345,
-        35
+        952,
+        449,
+        49,
+        20
+      ],
+      [
+        810,
+        465,
+        145,
+        20
       ]
     ],
     "experiments": [
@@ -510,6 +522,76 @@
     ],
     "experiments": [
       7
+    ]
+  },
+  {
+    "file": "smtp-greeting49.png",
+    "caption": "SMTP frame4 greeting220: Seq1, payload49, nextSeq50; client frame5 acknowledges Ack50.",
+    "boxes": [
+      [
+        25,
+        588,
+        425,
+        72
+      ],
+      [
+        0,
+        133,
+        950,
+        33
+      ]
+    ],
+    "experiments": [
+      6,
+      7
+    ]
+  },
+  {
+    "file": "dns-udp-query-header.png",
+    "caption": "Query UDP frame3: ID0x92ee, flags0x0100, counts1/0/0/0; Question A/IN and QNAME byte encoding 07...02...00.",
+    "boxes": [
+      [
+        20,
+        522,
+        425,
+        103
+      ],
+      [
+        30,
+        630,
+        420,
+        29
+      ],
+      [
+        525,
+        490,
+        430,
+        33
+      ]
+    ],
+    "experiments": [
+      1
+    ]
+  },
+  {
+    "file": "dns-tcp-response76.png",
+    "caption": "DNS TCP response frame12: decoded Length76 (0x004c), ID0x1d2e and three Answer records.",
+    "boxes": [
+      [
+        30,
+        523,
+        410,
+        115
+      ],
+      [
+        0,
+        132,
+        950,
+        22
+      ]
+    ],
+    "experiments": [
+      2
     ]
   }
 ]

@@ -1,0 +1,20 @@
+{
+  "dns_durations_ms": {
+    "udp_A_ms": 61.516264,
+    "udp_A_AAAA_ms": 114.190239,
+    "forced_TCP_start_to_A_ms": 105.10773,
+    "forced_TCP_start_to_last_ms": 205.900992,
+    "fallback_start_to_answer_ms": 806.198598
+  },
+  "root_QNAME_wire": "00",
+  "udp_probe_count": 60,
+  "udp_probe_payload_hex": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+  "icmp_echo_probe_count": 50,
+  "icmp_destination_unreachable_count": 0,
+  "GUI_screenshots": 27,
+  "remaining_GUI_detail_views": [
+    "DNS frame25 root QNAME byte00",
+    "ICMP early vs late TTL/sequence view"
+  ],
+  "note": "Both details are answered and corroborated by source-packet tables; dedicated GUI views are not included."
+}

@@ -1,4 +1,4 @@
-"""Build the group's printable A4 PDF from written analysis and available evidence."""
+"""Build the final A4 Wireshark report and evidence appendices."""
 from __future__ import annotations
 
 import json
@@ -7,93 +7,336 @@ import sys
 from pathlib import Path
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
-                                TableStyle, PageBreak, Image, KeepTogether, Flowable)
+    TableStyle, PageBreak, Flowable, KeepTogether, Preformatted)
 from reportlab.lib.utils import ImageReader
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 OUT = ROOT / "output" / "pdf" / "25120355_25120362_25120341.pdf"
-TITLE = "Wireshark — DNS, SMTP & Traceroute Analysis"
-FONT = Path("C:/Windows/Fonts")
+TITLE = "Phân tích DNS, SMTP và Traceroute bằng Wireshark"
+SUBTITLE = "Wireshark — DNS, SMTP & Traceroute Analysis"
+FONT_DIR = Path("C:/Windows/Fonts")
+PAGE_W, PAGE_H = A4
+MARGIN = 20 * mm
+TEXT_W = PAGE_W - 2 * MARGIN
+NAVY = colors.HexColor("#17365D")
+MID = colors.HexColor("#526579")
+RULE = colors.HexColor("#6B7785")
+LIGHT_RULE = colors.HexColor("#BEC7D0")
+
+# An image mapped to several experiments appears once, beside its primary use.
+PRIMARY_EXPERIMENT = {
+    "dns-udp-query-header.png": 1, "dns-udp-flags.png": 1,
+    "dns-udp-record.png": 1, "dns-question-encoding.png": 1,
+    "dns-tcp-session.png": 2, "dns-tcp-length28.png": 2,
+    "dns-tcp-response76.png": 2, "dns-root-discovery.png": 4,
+    "dns-root-fallback-sequence.png": 4, "dns-31-truncated.png": 4,
+    "dns-root-referral.png": 5,
+    "smtp-handshake-ack.png": 6, "smtp-greeting49.png": 6,
+    "smtp-helo-sequence.png": 7, "smtp-250-sequence.png": 7,
+    "smtp-dialogue.png": 8, "smtp-imf-endmarker.png": 8,
+    "smtp-retransmission.png": 9, "smtp-fin.png": 9,
+    "trace-udp-first6.png": 10, "trace-probe-ttl.png": 10,
+    "trace-icmp-quote-hop1.png": 11, "trace-icmp-quote-hop3.png": 11,
+    "trace-no-destination-unreachable.png": 11,
+    "trace-ttl10-no-matched-reply.png": 11, "trace-multipath.png": 11,
+    "trace-echo-destination.png": 12,
+}
 
 
-def esc(s):
-    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+def esc(value):
+    return str(value).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def inline(s):
+def inline(value):
+    """Render a restrained Markdown inline subset; remove local image links."""
+    s = str(value)
+    s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)",
+               lambda m: "" if "evidence/" in m.group(2) else m.group(1), s)
     s = esc(s)
-    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
     code = []
     def hold(match):
         code.append(match.group(1))
         return f"@@CODE{len(code)-1}@@"
     s = re.sub(r"`([^`]+)`", hold, s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
-    s = re.sub(r"\*([^*]+)\*", r"<i>\1</i>", s)
-    for i, value in enumerate(code):
-        s = s.replace(f"@@CODE{i}@@", f'<font name="Mono">{value}</font>')
-    return s
+    s = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<i>\1</i>", s)
+    for i, fragment in enumerate(code):
+        s = s.replace(f"@@CODE{i}@@", f'<font name="Consolas">{fragment}</font>')
+    return re.sub(r"\s+", " ", s).strip()
 
 
 def split_table_row(line):
-    """Split Markdown table cells at pipes outside inline code spans."""
-    text = line.strip().strip("|")
     cells, current, in_code = [], [], False
-    i = 0
-    while i < len(text):
-        ch = text[i]
-        if ch == "`":
+    text = line.strip().strip("|")
+    for char in text:
+        if char == "`":
             in_code = not in_code
-            current.append(ch)
-        elif ch == "|" and not in_code:
+            current.append(char)
+        elif char == "|" and not in_code:
             cells.append("".join(current).strip())
             current = []
         else:
-            current.append(ch)
-        i += 1
+            current.append(char)
     cells.append("".join(current).strip())
     return cells
 
 
-def markdown_flowables(text, styles):
-    """Small safe Markdown subset: headings, paragraphs, lists and pipe tables."""
+def column_widths(rows, ncols):
+    """Allocate exact text width by observed content, with sensible bounds."""
+    weights = []
+    for col in range(ncols):
+        longest = max((len(re.sub(r"[`*_]", "", row[col])) for row in rows if col < len(row)), default=8)
+        weights.append(max(8, min(42, longest ** 0.52)))
+    total = sum(weights)
+    return [TEXT_W * x / total for x in weights]
+
+
+def make_table(rows, styles, state):
+    if not rows:
+        return []
+    ncols = max(len(row) for row in rows)
+    normalized = [row + [""] * (ncols - len(row)) for row in rows]
+    state["table"] += 1
+    caption = f"Bảng {state['table']}. {state.get('heading', 'Số liệu quan sát')}"
+    out = [Paragraph(esc(caption), styles["TableCaption"]), Spacer(1, 1.2 * mm)]
+    data = [[Paragraph(inline(cell), styles["TableHead"] if r == 0 else styles["TableCell"])
+             for cell in row] for r, row in enumerate(normalized)]
+    table = Table(data, colWidths=column_widths(normalized, ncols), repeatRows=1,
+                  hAlign="LEFT", splitByRow=1)
+    commands = [
+        ("LINEABOVE", (0, 0), (-1, 0), 0.8, colors.HexColor("#263746")),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.55, colors.HexColor("#526579")),
+        ("LINEBELOW", (0, -1), (-1, -1), 0.8, colors.HexColor("#263746")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 3.4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 3.4),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+    ]
+    if len(rows) > 2:
+        for r in range(2, len(rows), 2):
+            commands.append(("BACKGROUND", (0, r), (-1, r), colors.HexColor("#F7F8FA")))
+    table.setStyle(TableStyle(commands))
+    block = [out[-2], out[-1], table] if len(out) >= 2 else [table]
+    if len(rows) <= 10:
+        out = out[:-2] if len(out) >= 2 else out
+        out.append(KeepTogether(block))
+    else:
+        out.append(table)
+    out.append(Spacer(1, 3 * mm))
+    return out
+
+
+def merge_crop_boxes(boxes, image_size):
+    """Make one or two magnified, padded panels from manifest pixel boxes."""
+    iw, ih = image_size
+    valid = []
+    for b in boxes if isinstance(boxes, list) else []:
+        if not isinstance(b, (list, tuple)) or len(b) != 4:
+            continue
+        try:
+            x, y, w, h = map(float, b)
+        except (ValueError, TypeError):
+            continue
+        x0, y0 = max(0, x), max(0, y)
+        x1, y1 = min(iw, x + w), min(ih, y + h)
+        if x1 > x0 and y1 > y0:
+            valid.append([x0, y0, x1-x0, y1-y0])
+    if not valid:
+        return [[0, 0, iw, ih]]
+    # Merge overlapping/touching boxes; then keep the closest two panels if needed.
+    merged = []
+    for box in valid:
+        did_merge = False
+        for i, other in enumerate(merged):
+            gap_x = max(0, max(other[0], box[0]) - min(other[0]+other[2], box[0]+box[2]))
+            gap_y = max(0, max(other[1], box[1]) - min(other[1]+other[3], box[1]+box[3]))
+            if gap_x < 18 and gap_y < 18:
+                x0, y0 = min(other[0], box[0]), min(other[1], box[1])
+                x1, y1 = max(other[0]+other[2], box[0]+box[2]), max(other[1]+other[3], box[1]+box[3])
+                merged[i] = [x0, y0, x1-x0, y1-y0]
+                did_merge = True
+                break
+        if not did_merge:
+            merged.append(box)
+    while len(merged) > 2:
+        choices = []
+        for i in range(len(merged)):
+            for j in range(i+1, len(merged)):
+                a, b = merged[i], merged[j]
+                gx = max(0, max(a[0], b[0]) - min(a[0]+a[2], b[0]+b[2]))
+                gy = max(0, max(a[1], b[1]) - min(a[1]+a[3], b[1]+b[3]))
+                choices.append((gx + gy, i, j))
+        _, i, j = min(choices)
+        a, b = merged[i], merged[j]
+        x0, y0 = min(a[0], b[0]), min(a[1], b[1])
+        x1, y1 = max(a[0]+a[2], b[0]+b[2]), max(a[1]+a[3], b[1]+b[3])
+        merged[i] = [x0, y0, x1-x0, y1-y0]
+        del merged[j]
+    return [[max(0, x-10), max(0, y-10), min(iw, x+w+20)-max(0, x-10),
+             min(ih, y+h+20)-max(0, y-10)] for x, y, w, h in merged]
+
+
+class EvidenceFigure(Flowable):
+    """Clip original PNG pixels to marked panel(s), adding vector red outlines."""
+    def __init__(self, path, boxes, caption, number, text_width=TEXT_W):
+        super().__init__()
+        from PIL import Image as PILImage
+        self.path = Path(path)
+        self.caption = caption
+        self.number = number
+        with PILImage.open(path) as im:
+            self.iw, self.ih = im.size
+        self.source_boxes = boxes if isinstance(boxes, list) else []
+        self.panels = merge_crop_boxes(boxes, (self.iw, self.ih))
+        self.max_w = text_width
+        self.panel_specs = []
+        for x, y, w, h in self.panels:
+            scale = min(self.max_w/w, 62*mm/h)
+            self.panel_specs.append((x, y, w, h, w*scale, h*scale, scale))
+        self.width = text_width
+        self.caption_style = None
+
+    def wrap(self, availWidth, availHeight):
+        self.width = min(self.max_w, availWidth)
+        caption_height = self.caption_style.wrap(self.width, 1000)[1] if self.caption_style else 0
+        self.caption_height = caption_height
+        self.height = (sum(p[5] for p in self.panel_specs)
+                       + max(0, len(self.panel_specs)-1)*2.5*mm
+                       + caption_height + 4*mm)
+        return self.width, self.height
+
+    def draw(self):
+        c = self.canv
+        top = self.height - 2*mm
+        for x, y, w, h, dw, dh, scale in self.panel_specs:
+            bottom = top - dh
+            c.saveState()
+            clip = c.beginPath(); clip.rect(0, bottom, self.width, dh); c.clipPath(clip, stroke=0, fill=0)
+            c.drawImage(ImageReader(str(self.path)), -x*scale,
+                        bottom - (self.ih - y - h)*scale,
+                        width=self.iw*scale, height=self.ih*scale,
+                        preserveAspectRatio=False, mask="auto")
+            c.setStrokeColor(colors.HexColor("#D61F35")); c.setLineWidth(1.5)
+            # Original boxes inside this crop; coordinates are top-left pixels.
+            for b in self.source_boxes:
+                if not isinstance(b, (list, tuple)) or len(b) != 4:
+                    continue
+                try:
+                    bx, by, bw, bh = map(float, b)
+                except (ValueError, TypeError):
+                    continue
+                # Clip the original red outline to this crop panel and transform it.
+                ix0, iy0 = max(x, bx), max(y, by)
+                ix1, iy1 = min(x+w, bx+bw), min(y+h, by+bh)
+                if ix1 > ix0 and iy1 > iy0:
+                    c.rect((ix0-x)*scale, bottom + (y+h-iy1)*scale,
+                           (ix1-ix0)*scale, (iy1-iy0)*scale, stroke=1, fill=0)
+            c.restoreState()
+            top = bottom - 2.5*mm
+        cap = self.caption_style
+        if cap:
+            cap.wrap(self.width, 1000)
+            cap.drawOn(c, 0, max(0, top - self.caption_height))
+
+    def set_caption_style(self, style):
+        clean_caption = str(self.caption).strip().rstrip(".")
+        self.caption_style = Paragraph(f"Hình {self.number}. {inline(clean_caption)}. <i>Trích vùng đã đánh dấu từ ảnh chụp Wireshark.</i>", style)
+
+
+def load_manifest():
+    path = ROOT / "evidence" / "manifest.json"
+    if not path.exists():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data if isinstance(data, list) else data.get("screenshots", [])
+
+
+def evidence_maps():
+    entries = load_manifest()
+    captions_path = ROOT / "docs" / "captions.vi.json"
+    if captions_path.exists():
+        try:
+            captions_vi = json.loads(captions_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            captions_vi = {}
+    else:
+        captions_vi = {}
+    by_exp, by_file = {}, {}
+    localized_entries = []
+    for original in entries:
+        item = dict(original)
+        if not isinstance(item, dict) or not item.get("file"):
+            continue
+        file = item["file"]
+        if file in captions_vi:
+            item["caption"] = captions_vi[file]
+        localized_entries.append(item)
+        primary = PRIMARY_EXPERIMENT.get(file)
+        if primary is None:
+            experiments = item.get("experiments", [])
+            primary = experiments[0] if experiments else None
+        if primary is not None:
+            by_exp.setdefault(int(primary), []).append(item)
+        by_file[file] = item
+    return localized_entries, by_exp, by_file
+
+
+def strip_evidence_boilerplate(lines):
+    cleaned = []
+    skip_catalog = False
+    for line in lines:
+        if re.match(r"^#{1,3}\s+Danh mục ảnh bằng chứng", line.strip(), re.I):
+            skip_catalog = True
+            continue
+        if skip_catalog:
+            continue
+        s = re.sub(r"^\s*>\s?", "", line)
+        # Screenshot references are rendered as figures immediately after the experiment.
+        if re.match(r"\s*(?:Ảnh|Hình|Evidence):", s, re.I):
+            continue
+        if re.search(r"\s(?:Ảnh|Hình|Evidence):", s, re.I):
+            s = re.split(r"\s(?:Ảnh|Hình|Evidence):", s, maxsplit=1, flags=re.I)[0]
+        s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)",
+                   lambda m: "" if "evidence/" in m.group(2) else m.group(1), s)
+        cleaned.append(s)
+    return cleaned
+
+
+def parse_markdown_section(lines, styles, state):
     out, para, table_lines, list_items = [], [], [], []
     def flush_para():
         if para:
-            out.append(Paragraph(" ".join(inline(x.strip()) for x in para), styles["BodyText"]))
-            out.append(Spacer(1, 3 * mm)); para.clear()
+            text = " ".join(x.strip() for x in para).strip()
+            if text:
+                out.append(Paragraph(inline(text), styles["BodyText"]))
+                out.append(Spacer(1, 2.2*mm))
+            para.clear()
     def flush_list():
         if list_items:
             for item in list_items:
                 out.append(Paragraph("• " + inline(item), styles["BodyText"]))
-            out.append(Spacer(1, 2 * mm)); list_items.clear()
+            out.append(Spacer(1, 1.5*mm)); list_items.clear()
     def flush_table():
         if table_lines:
-            data = []
-            for line in table_lines:
-                cells = split_table_row(line)
-                if all(re.fullmatch(r"[:\- ]+", c or "-") for c in cells):
+            rows = []
+            for raw in table_lines:
+                cells = split_table_row(raw)
+                if all(re.fullmatch(r"[:\- ]+", cell or "-") for cell in cells):
                     continue
-                data.append([Paragraph(inline(c), styles["Small"]) for c in cells])
-            if data:
-                t = Table(data, repeatRows=1, hAlign="LEFT")
-                t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#e8eef5")),
-                    ("GRID",(0,0),(-1,-1),0.4,colors.HexColor("#c5ced8")),
-                    ("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),5),
-                    ("RIGHTPADDING",(0,0),(-1,-1),5),("TOPPADDING",(0,0),(-1,-1),4),
-                    ("BOTTOMPADDING",(0,0),(-1,-1),4)]))
-                out.extend([t, Spacer(1, 4 * mm)])
+                rows.append(cells)
+            out.extend(make_table(rows, styles, state))
             table_lines.clear()
-    for raw in text.splitlines():
+    for raw in lines:
         line = raw.strip()
         if not line:
             flush_para(); flush_list(); flush_table(); continue
@@ -101,218 +344,216 @@ def markdown_flowables(text, styles):
             flush_para(); flush_list(); table_lines.append(line); continue
         if line.startswith("#"):
             flush_para(); flush_list(); flush_table()
-            level = min(len(line) - len(line.lstrip("#")), 3)
-            out.append(Paragraph(inline(line[level:].strip()), styles[f"Heading{level}"]))
+            level = min(len(line)-len(line.lstrip("#")), 3)
+            heading = line[level:].strip()
+            if re.match(r"Experiment\s+\d+", heading, re.I):
+                heading = re.sub(r"^Experiment", "Thực nghiệm", heading, flags=re.I)
+            state["heading"] = re.sub(r"[`*_]", "", heading)
+            out.append(Paragraph(inline(heading), styles[f"Heading{level}"]))
             continue
         if re.match(r"^[-*+]\s+", line) or re.match(r"^\d+[.)]\s+", line):
-            flush_para(); flush_table(); list_items.append(re.sub(r"^(?:[-*+]\s+|\d+[.)]\s+)", "", line)); continue
+            flush_para(); flush_table()
+            list_items.append(re.sub(r"^(?:[-*+]\s+|\d+[.)]\s+)", "", line)); continue
         flush_list(); flush_table(); para.append(line)
     flush_para(); flush_list(); flush_table()
     return out
 
 
-def compact_results(styles):
-    path = ROOT / "output" / "analysis.json"
-    if not path.exists():
-        return [Paragraph("No analysis.json found. Capture results are unavailable.", styles["BodyText"])]
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except Exception as exc:
-        return [Paragraph("Could not read analysis.json: " + esc(exc), styles["BodyText"])]
-    out = []
-    for section, title in (("dns", "DNS"), ("smtp", "SMTP"), ("traceroute", "Traceroute")):
-        value = data.get(section)
-        out.append(Paragraph(title, styles["Heading2"]))
-        if not isinstance(value, dict):
-            out.append(Paragraph("Analysis unavailable; no capture result provided.", styles["Missing"]))
+def append_figures(story, experiment, by_exp, styles, state, text_width):
+    items = by_exp.get(experiment, [])
+    for item in items:
+        path = ROOT / "evidence" / item["file"]
+        if not path.is_file():
             continue
-        state = value.get("status", "STATUS NOT PROVIDED")
-        out.append(Paragraph("Status: <b>" + inline(state) + "</b>", styles["BodyText"]))
-        if state == "MISSING_CAPTURE":
-            out.append(Paragraph("Capture not provided; no experiment result is inferred.", styles["Missing"]))
-            continue
-        rows = [[Paragraph("Field", styles["Small"]), Paragraph("Observed value", styles["Small"])]]
-        skip = {"packets", "source", "status", "reference", "frames", "probes", "responses", "hops", "transcript", "sequence_ack_checks"}
-        analysis = value.get("analysis")
-        def walk(obj, prefix="", depth=0):
-            if len(rows) >= 22 or depth > 3:
-                return
-            if isinstance(obj, dict):
-                for k, v in obj.items():
-                    if k in skip: continue
-                    walk(v, f"{prefix}.{k}" if prefix else str(k), depth + 1)
-            elif isinstance(obj, list):
-                if obj:
-                    rows.append([Paragraph(inline(prefix), styles["Small"]), Paragraph(f"{len(obj)} observed entries", styles["Small"])])
-            elif isinstance(obj, (str, int, float, bool)) or obj is None:
-                rendered = "(not recorded)" if obj is None or obj == "" else str(obj)
-                if len(rendered) > 240: rendered = rendered[:237] + "..."
-                rows.append([Paragraph(inline(prefix), styles["Small"]), Paragraph(inline(rendered), styles["Small"])])
-        walk(analysis)
-        if len(rows) == 1:
-            out.append(Paragraph("Analyzer returned no concise summary fields.", styles["BodyText"]))
+        state["figure"] += 1
+        fig = EvidenceFigure(path, item.get("boxes", []), item.get("caption", path.stem),
+                             state["figure"], text_width)
+        fig.set_caption_style(styles["FigureCaption"])
+        story.extend([fig, Spacer(1, 3.5*mm)])
+
+
+def split_into_sections(md_text):
+    """Keep all narrative/table content; associate figure blocks with exp headings."""
+    lines = strip_evidence_boilerplate(md_text.splitlines())
+    sections, current = [], []
+    for line in lines:
+        match = re.match(r"^##\s+(.+)$", line.strip())
+        if match:
+            if current:
+                sections.append(current)
+            current = [line]
         else:
-            t = Table(rows, colWidths=[52*mm, 112*mm], repeatRows=1)
-            t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#e8eef5")),
-                ("GRID",(0,0),(-1,-1),0.35,colors.HexColor("#ccd4dd")),
-                ("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),5),
-                ("RIGHTPADDING",(0,0),(-1,-1),5),("TOPPADDING",(0,0),(-1,-1),4),
-                ("BOTTOMPADDING",(0,0),(-1,-1),4)]))
-            out.extend([t, Spacer(1, 4*mm)])
-        if value.get("error"):
-            out.append(Paragraph("Analysis error: " + inline(value["error"]), styles["Missing"]))
-    return out
+            if current is None:
+                current = []
+            current.append(line)
+    if current:
+        sections.append(current)
+    return sections
 
 
-def evidence_flowables(styles):
-    folder = ROOT / "evidence"
-    images = []
-    manifest_path = folder / "manifest.json"
-    manifest_entries = {}
-    if manifest_path.exists():
-        try:
-            manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
-            items = manifest_data if isinstance(manifest_data, list) else manifest_data.get("screenshots", [])
-            manifest_entries = {item.get("file"): item for item in items if isinstance(item, dict) and item.get("file")}
-        except (OSError, ValueError, AttributeError):
-            manifest_entries = {}
-    images = sorted(folder.glob("*.png")) if folder.exists() else []
-    if not images:
-        return [Paragraph("No evidence/*.png screenshots found. Add screenshots with the answering field/value visibly highlighted, circled, or boxed.", styles["Missing"])]
-    out = []
-    index_rows = [[Paragraph("Screenshot", styles["Small"]), Paragraph("Caption / marked evidence", styles["Small"]), Paragraph("Experiment mapping", styles["Small"])]]
-    for number, path in enumerate(images, 1):
-        try:
-            item = manifest_entries.get(path.name, {})
-            caption = str(item.get("caption", path.stem))
+def render_part(md_path, styles, state, by_exp, text_width):
+    if not md_path.exists():
+        return [Paragraph(f"No se encontró {esc(md_path.name)}.", styles["BodyText"])]
+    story = []
+    for section in split_into_sections(md_path.read_text(encoding="utf-8", errors="replace")):
+        heading = next((x.strip().lstrip("# ").strip() for x in section if x.strip().startswith("## ")), "")
+        # Delete source image links and standalone image-label boilerplate before flowable conversion.
+        story.extend(parse_markdown_section(section, styles, state))
+        exp_match = re.search(r"(?:Experiment|Thực nghiệm)\s+(\d+)", heading, re.I)
+        if exp_match:
+            append_figures(story, int(exp_match.group(1)), by_exp, styles, state, text_width)
+    return story
+
+
+def console_appendix(styles):
+    story = [PageBreak(), Paragraph("Phụ lục A — Nhật ký lệnh và phiên terminal", styles["Heading1"]),
+             Paragraph("Bản ghi được chép nguyên văn từ các tệp log của lần đo; thứ tự và dấu thời gian trong từng log được giữ nguyên.", styles["BodyText"])]
+    log_order = ["nslookup-input.txt", "nslookup-console.txt", "traceroute-udp.txt", "traceroute-icmp.txt",
+                 "dns-capture.txt", "trace-capture.txt"]
+    log_dir = ROOT / "logs"
+    for filename in log_order:
+        path = log_dir / filename
+        if not path.exists():
+            continue
+        story.append(Paragraph(esc(filename), styles["Heading2"]))
+        content = path.read_text(encoding="utf-8", errors="replace")
+        lines = content.splitlines()
+        for start in range(0, len(lines), 12):
+            chunk = "\n".join(lines[start:start+12])
+            story.append(Preformatted(chunk, styles["Console"], maxLineLength=105, splitChars=" \t-_/.:;"))
+    return story
+
+
+def evidence_index(styles, manifest, figure_numbers, state):
+    story = [PageBreak(), Paragraph("Phụ lục B — Danh mục hình bằng chứng", styles["Heading1"]),
+             Paragraph("Mỗi ảnh xuất hiện một lần trong phần thực nghiệm chính; bảng này là mục lục, không lặp lại hình.", styles["BodyText"])]
+    rows = [["Hình", "Tệp ảnh", "Nội dung / trường được đánh dấu", "Thực nghiệm"]]
+    for item in manifest:
+        filename = item.get("file", "")
+        exp = PRIMARY_EXPERIMENT.get(filename)
+        if exp is None:
             exps = item.get("experiments", [])
-            exp_text = ", ".join(str(x) for x in exps) if isinstance(exps, list) else str(exps)
-            index_rows.append([Paragraph(f"{number}. {esc(path.name)}", styles["Small"]),
-                               Paragraph(esc(caption), styles["Small"]), Paragraph(esc(exp_text or "Not mapped"), styles["Small"])])
-            image = AnnotatedScreenshot(path, item.get("boxes", []), caption)
-            out.extend([KeepTogether([Paragraph(f"{number}. {esc(caption)}", styles["Caption"]), image]), Spacer(1, 5*mm)])
-        except Exception as exc:
-            out.append(Paragraph(f"Could not embed {esc(path.name)}: {esc(exc)}", styles["Missing"]))
-    out.insert(0, Paragraph("Evidence index", styles["Heading2"]))
-    index = Table(index_rows, colWidths=[38*mm, 80*mm, 46*mm], repeatRows=1)
-    index.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#e8eef5")),
-        ("GRID",(0,0),(-1,-1),0.35,colors.HexColor("#ccd4dd")),("VALIGN",(0,0),(-1,-1),"TOP"),
-        ("LEFTPADDING",(0,0),(-1,-1),5),("RIGHTPADDING",(0,0),(-1,-1),5),
-        ("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4)]))
-    out.insert(1, index)
-    return out
+            exp = exps[0] if exps else "—"
+        num = figure_numbers.get(filename, "—")
+        rows.append([str(num), filename, str(item.get("caption", "")), str(exp)])
+    # Reuse booktabs formatter but provide an explicit, compact mapping caption.
+    state["heading"] = "Danh mục hình"
+    story.extend(make_table(rows, styles, state))
+    return story
 
 
-class AnnotatedScreenshot(Flowable):
-    """Draw original screenshot pixels and manifest boxes in PDF coordinates."""
-    def __init__(self, path, boxes, caption, max_width=165*mm, max_height=175*mm):
-        super().__init__()
-        from PIL import Image as PILImage
-        self.path = Path(path)
-        self.boxes = boxes if isinstance(boxes, list) else []
-        self.caption = caption
-        with PILImage.open(self.path) as im:
-            self.pixel_width, self.pixel_height = im.size
-        scale = min(max_width / self.pixel_width, max_height / self.pixel_height)
-        self.width = self.pixel_width * scale
-        self.height = self.pixel_height * scale
+def methods_flowables(styles):
+    methods = [
+        "Kết quả được đối chiếu từ capture DNS của phiên nslookup (46 frame), capture SMTP `smtp-2026.pcapng` (45 frame), và capture hai trace UDP/ICMP trên WSL2 (188 frame). Số frame, thời gian và trường giao thức được giữ theo đúng nguồn; kết quả terminal và capture được phân biệt khi không trùng nhau.",
+        "DNS: chạy phiên tương tác `nslookup`; lệnh gồm `server 8.8.8.8`, truy vấn `tuoitre.vn` qua UDP, `set vc` rồi truy vấn TCP, `set novc`, tra cứu NS cho `.` và A cho `a.root-servers.net`, sau đó chọn `server 198.41.0.4`, truy vấn A và lặp lại với `set debug`. Phạm vi là các bước 1–5 trong một capture; transcript đầy đủ nằm ở Phụ lục A.",
+        "SMTP: phân tích offline toàn bộ 45 frame trong capture được cung cấp, từ SYN đến FIN/ACK cuối. Không khởi động kết nối SMTP mới.",
+        "Traceroute: WSL2, interface capture `eth0`; UDP dùng `traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8`, ICMP Echo dùng `traceroute -n -I -w 0.5 -m 20 8.8.8.8`. Capture traceroute có 188 frame; phần phân tích probe phân biệt 60 UDP probe theo payload `0x40–0x5f` và 50 Echo Request theo ID/sequence của lần chạy.",
+        "DNS framing được đối chiếu với [1, 2], SMTP với [3], ICMP với [4]; các tùy chọn traceroute được kiểm tra trong manpage WSL2 [5]. Capture ghi nhận timeout ở terminal cho `set vc` trong khi có phản hồi TCP; lần retry debug thứ hai không có response trước khi capture kết thúc. Đây là giới hạn quan sát của lần đo.",
+    ]
+    story = [Paragraph("Phương pháp và phạm vi", styles["Heading1"])]
+    for paragraph in methods:
+        story.extend([Paragraph(inline(paragraph), styles["BodyText"]), Spacer(1, 2*mm)])
+    return story
 
-    def draw(self):
-        c = self.canv
-        c.drawImage(ImageReader(str(self.path)), 0, 0, width=self.width, height=self.height,
-                    preserveAspectRatio=True, mask="auto")
-        sx, sy = self.width / self.pixel_width, self.height / self.pixel_height
-        c.saveState()
-        c.setStrokeColor(colors.HexColor("#e11d48"))
-        c.setLineWidth(2.2)
-        for box in self.boxes:
-            if not isinstance(box, (list, tuple)) or len(box) != 4:
-                continue
-            try:
-                x, y, w, h = (float(v) for v in box)
-            except (ValueError, TypeError):
-                continue
-            # Manifest coordinates are native-image pixels measured from top-left.
-            x0 = max(0, min(self.width, x * sx))
-            y0 = max(0, min(self.height, self.height - (y + h) * sy))
-            rw = max(0, min(self.width - x0, w * sx))
-            rh = max(0, min(self.height - y0, h * sy))
-            if rw > 0 and rh > 0:
-                c.rect(x0, y0, rw, rh, stroke=1, fill=0)
-        c.restoreState()
+
+def references(styles):
+    refs = [
+        "[1] P. Mockapetris. <i>Domain names — implementation and specification</i>. RFC 1035, 1987. <link href='https://www.rfc-editor.org/rfc/rfc1035' color='#17365D'>rfc-editor.org/rfc/rfc1035</link>",
+        "[2] J. Dickinson et al. <i>DNS Transport over TCP — Implementation Requirements</i>. RFC 7766, 2016. <link href='https://www.rfc-editor.org/rfc/rfc7766' color='#17365D'>rfc-editor.org/rfc/rfc7766</link>",
+        "[3] J. Klensin. <i>Simple Mail Transfer Protocol</i>. RFC 5321, 2008. <link href='https://www.rfc-editor.org/rfc/rfc5321' color='#17365D'>rfc-editor.org/rfc/rfc5321</link>",
+        "[4] J. Postel. <i>Internet Control Message Protocol</i>. RFC 792, 1981. <link href='https://www.rfc-editor.org/rfc/rfc792' color='#17365D'>rfc-editor.org/rfc/rfc792</link>",
+        "[5] Linux `traceroute(8)`, version 2.1.6 (local WSL2 manpage): options `-p`, `-I`, `-w`, `-m`; default parallel probes `-N 16`.",
+    ]
+    return [Paragraph("Tài liệu tham khảo", styles["Heading1"])] + [Paragraph(r, styles["Reference"]) for r in refs]
+
+
+def packet_details_appendix(styles, state):
+    path = ROOT / "docs" / "packet-details.md"
+    if not path.exists():
+        return []
+    story = [PageBreak(), Paragraph("Phụ lục C — Bảng trường trích trực tiếp từ capture", styles["Heading1"])]
+    content = re.sub(r"^#\s+Dữ liệu đối chiếu bổ sung\s*", "", path.read_text(encoding="utf-8", errors="replace"), count=1, flags=re.M)
+    content = re.sub(r"^##\s+Kết quả kiểm tra thời gian\s*$.*?(?=^##\s|\Z)", "", content, flags=re.M|re.S)
+    sections = split_into_sections(content)
+    for section in sections:
+        # Appendix C is data provenance, so keep its own section labels and tables.
+        story.extend(parse_markdown_section(section, styles, state))
+    return story
+
+
+def register_fonts():
+    required = {"TimesNewRoman": FONT_DIR / "times.ttf",
+                "TimesNewRoman-Bold": FONT_DIR / "timesbd.ttf",
+                "TimesNewRoman-Italic": FONT_DIR / "timesi.ttf",
+                "Consolas": FONT_DIR / "consola.ttf",
+                "Consolas-Bold": FONT_DIR / "consolab.ttf"}
+    for name, path in required.items():
+        if not path.exists():
+            raise FileNotFoundError(f"Font required for final layout not found: {path}")
+        pdfmetrics.registerFont(TTFont(name, str(path)))
+    pdfmetrics.registerFontFamily("TimesNewRoman", normal="TimesNewRoman", bold="TimesNewRoman-Bold", italic="TimesNewRoman-Italic", boldItalic="TimesNewRoman-Bold")
 
 
 def build():
-    if FONT.exists():
-        pdfmetrics.registerFont(TTFont("Arial", str(FONT / "arial.ttf")))
-        pdfmetrics.registerFont(TTFont("Arial-Bold", str(FONT / "arialbd.ttf")))
-        pdfmetrics.registerFont(TTFont("Mono", str(FONT / "arial.ttf")))
-        base, bold = "Arial", "Arial-Bold"
-    else:
-        base, bold = "Helvetica", "Helvetica-Bold"
-        pdfmetrics.registerFont(TTFont("Mono", str(FONT / "arial.ttf"))) if (FONT / "arial.ttf").exists() else None
-    styles = getSampleStyleSheet()
-    for key, font, size, leading in (("BodyText",base,9.3,13),("Heading1",bold,17,21),("Heading2",bold,12.5,16),("Heading3",bold,10.5,14)):
-        styles[key].fontName = font
-        styles[key].fontSize = size
-        styles[key].leading = leading
-    styles["BodyText"].spaceAfter = 2
-    styles["BodyText"].wordWrap = "CJK"
-    styles["Heading1"].textColor = colors.HexColor("#17365d")
-    styles["Heading1"].spaceBefore, styles["Heading1"].spaceAfter, styles["Heading1"].keepWithNext = 10, 7, True
-    styles["Heading2"].textColor = colors.HexColor("#24476a")
-    styles["Heading2"].spaceBefore, styles["Heading2"].spaceAfter, styles["Heading2"].keepWithNext = 8, 5, True
-    styles["Heading3"].spaceBefore, styles["Heading3"].spaceAfter, styles["Heading3"].keepWithNext = 6, 4, True
-    styles.add(ParagraphStyle(name="Small", parent=styles["BodyText"], fontName=base, fontSize=8, leading=10))
-    styles.add(ParagraphStyle(name="Missing", parent=styles["BodyText"], fontName=bold, textColor=colors.HexColor("#8a4b00"), backColor=colors.HexColor("#fff7df"), borderPadding=5, spaceAfter=5))
-    styles.add(ParagraphStyle(name="Caption", parent=styles["BodyText"], fontName=base, fontSize=8, textColor=colors.HexColor("#475569"), alignment=TA_CENTER))
+    register_fonts()
+    base = getSampleStyleSheet()
+    styles = {
+        "BodyText": ParagraphStyle("BodyTextVN", parent=base["BodyText"], fontName="TimesNewRoman", fontSize=10.5, leading=14, textColor=colors.HexColor("#1B1E22"), spaceAfter=2, splitLongWords=1),
+        "Heading1": ParagraphStyle("H1VN", parent=base["Heading1"], fontName="TimesNewRoman-Bold", fontSize=16, leading=20, textColor=NAVY, spaceBefore=5*mm, spaceAfter=2.5*mm, keepWithNext=True),
+        "Heading2": ParagraphStyle("H2VN", parent=base["Heading2"], fontName="TimesNewRoman-Bold", fontSize=13, leading=16, textColor=colors.HexColor("#263746"), spaceBefore=4*mm, spaceAfter=2*mm, keepWithNext=True),
+        "Heading3": ParagraphStyle("H3VN", parent=base["Heading3"], fontName="TimesNewRoman-Bold", fontSize=11, leading=14, textColor=colors.HexColor("#394A5A"), spaceBefore=3*mm, spaceAfter=1.5*mm, keepWithNext=True),
+        "TableCell": ParagraphStyle("TableCellVN", fontName="TimesNewRoman", fontSize=8.5, leading=11, textColor=colors.HexColor("#202428"), splitLongWords=1),
+        "TableHead": ParagraphStyle("TableHeadVN", fontName="TimesNewRoman-Bold", fontSize=8.5, leading=11, textColor=colors.HexColor("#162B3B"), splitLongWords=1),
+        "TableCaption": ParagraphStyle("TableCaptionVN", fontName="TimesNewRoman-Bold", fontSize=9, leading=11, textColor=colors.HexColor("#394A5A"), spaceBefore=1*mm),
+        "Reference": ParagraphStyle("ReferenceVN", fontName="TimesNewRoman", fontSize=9.3, leading=11.2, textColor=colors.HexColor("#202428"), spaceAfter=1.2*mm, keepWithNext=True),
+        "FigureCaption": ParagraphStyle("FigureCaptionVN", fontName="TimesNewRoman", fontSize=9, leading=11, textColor=colors.HexColor("#333B44"), alignment=TA_LEFT, spaceBefore=1*mm),
+        "Console": ParagraphStyle("ConsoleVN", fontName="Consolas", fontSize=8.5, leading=11, textColor=colors.HexColor("#202428"), leftIndent=2*mm, splitLongWords=1),
+    }
+    manifest, by_exp, by_file = evidence_maps()
+    state = {"figure": 0, "table": 0, "heading": "Số liệu quan sát"}
+    figure_numbers = {}
+    # Count exactly the figures that will appear, in primary experiment order.
+    for exp in range(1, 14):
+        for item in by_exp.get(exp, []):
+            if item.get("file") and (ROOT / "evidence" / item["file"]).is_file():
+                state["figure"] += 1
+                figure_numbers[item["file"]] = state["figure"]
+    state["figure"] = 0
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    evidence_dir = ROOT / "evidence"
-    screenshot_files = sorted(evidence_dir.glob("*.png")) if evidence_dir.exists() else []
-    if screenshot_files:
-        manifest_note = (f"The report includes the capture appendices and an index of {len(screenshot_files)} marked screenshots mapped to Experiments 1–13. "
-                        "Caveats: the forced-TCP console timed out despite successful TCP exchanges in the capture, and the second fallback response is absent before capture end. "
-                        "This report does not claim every rubric item is satisfied; review the noted evidence gaps before submission.")
-    else:
-        manifest_note = "No marked Wireshark screenshots were supplied. Add screenshots with the exact answering field/value visibly marked."
-    doc = SimpleDocTemplate(str(OUT), pagesize=A4, rightMargin=19*mm, leftMargin=19*mm,
-                            topMargin=17*mm, bottomMargin=17*mm, title=TITLE,
-                            author="25120355, 25120362, 25120341")
-    story = [Paragraph(TITLE, ParagraphStyle("TitleCustom", parent=styles["Title"], fontName=bold, fontSize=22, leading=27, alignment=TA_CENTER, textColor=colors.HexColor("#17365d"))),
-        Spacer(1, 4*mm), Paragraph("Computer Networking · HK1 / 2026–2027", styles["BodyText"]),
-        Paragraph("Students: 25120355 · 25120362 · 25120341", styles["BodyText"]), Spacer(1, 4*mm),
-        Paragraph("Evidence and submission note: " + esc(manifest_note), styles["Missing"]),
-        Paragraph("Capture summary", styles["Heading1"])]
-    story.append(Paragraph("DNS: Package/dns_udp_tcp.pcapng; traceroute: Package/traceroute.pcapng; SMTP: smtp-2026.pcapng (provided). Measured results and exact packet references are reported in the three parts below; the raw analyzer JSON is a working aid, not the basis for unreviewed conclusions.", styles["BodyText"]))
-    story.append(Paragraph("Console logs", styles["Heading1"]))
-    logs_dir = ROOT / "logs"
-    logs = sorted(logs_dir.glob("*.txt")) if logs_dir.exists() else []
-    if logs:
-        for log in logs:
-            story.append(Paragraph(esc(log.name), styles["Heading3"]))
-            content = log.read_text(encoding="utf-8", errors="replace")[:16000]
-            for line in content.splitlines():
-                story.append(Paragraph(esc(line) if line.strip() else "&nbsp;", styles["Small"]))
-    else:
-        story.append(Paragraph("No logs/*.txt console transcripts found.", styles["Missing"]))
-    story.append(Paragraph("Marked packet screenshots", styles["Heading1"]))
-    if not screenshot_files:
-        story.append(Paragraph("No marked Wireshark screenshots were supplied. Add the screenshots with the specific answering field/value highlighted, circled, or boxed.", styles["Missing"]))
-    else:
-        story.extend(evidence_flowables(styles))
-    docx_docs = ROOT / "docs"
-    for part_title, filename in (("Part 1 — DNS", "part1-dns.md"),("Part 2 — SMTP", "part2-smtp.md"),("Part 3 — Traceroute", "part3-traceroute.md")):
-        story.append(PageBreak())
-        story.append(Paragraph(part_title, styles["Heading1"]))
-        path = docx_docs / filename
-        if path.exists():
-            story.extend(markdown_flowables(path.read_text(encoding="utf-8", errors="replace"), styles))
-        else:
-            story.append(Paragraph(f"{filename} not provided. Experiment results and write-up are unavailable.", styles["Missing"]))
-    def footer(canvas, document):
-        canvas.saveState(); canvas.setFont(base, 8); canvas.setFillColor(colors.HexColor("#64748b"))
-        canvas.drawString(19*mm, 9*mm, "Computer Networking · Evidence report")
-        canvas.drawRightString(A4[0]-19*mm, 9*mm, f"{document.page}")
+    doc = SimpleDocTemplate(str(OUT), pagesize=A4, rightMargin=MARGIN, leftMargin=MARGIN,
+        topMargin=18*mm, bottomMargin=18*mm, title=SUBTITLE,
+        author="25120355; 25120362; 25120341", subject="Computer Networking Project 2")
+    title_style = ParagraphStyle("TitleVN", fontName="TimesNewRoman-Bold", fontSize=24, leading=29, alignment=TA_CENTER, textColor=NAVY, spaceAfter=2*mm)
+    sub_style = ParagraphStyle("SubtitleVN", fontName="TimesNewRoman-Italic", fontSize=11, leading=14, alignment=TA_CENTER, textColor=MID)
+    authors_style = ParagraphStyle("AuthorsVN", fontName="TimesNewRoman", fontSize=11, leading=15, alignment=TA_CENTER, textColor=colors.HexColor("#202428"))
+    small_style = ParagraphStyle("FrontSmall", fontName="TimesNewRoman", fontSize=9.5, leading=13, alignment=TA_CENTER, textColor=MID)
+    story = [Spacer(1, 13*mm), Paragraph(TITLE, title_style), Paragraph(SUBTITLE, sub_style),
+        Spacer(1, 6*mm), Paragraph("Thành viên: 25120355 · 25120362 · 25120341", authors_style),
+        Paragraph("Computer Networking · HK1 / 2026–2027", small_style), Spacer(1, 12*mm),
+        Paragraph("Tóm tắt", styles["Heading1"]),
+        Paragraph(inline("Trong capture này, DNS trả cùng các bản ghi A qua UDP và TCP nhưng khác cách đóng gói; referral đầy đủ qua TCP dài 520 byte, còn phản hồi UDP bị cắt đặt cờ TC=1 và khiến client retry TCP. Capture SMTP cho phép đối chiếu Seq/Ack và lần truyền lại với các frame tiếp theo. Hai trace ghi nhận 60 UDP probe và 50 ICMP Echo Request; console ICMP dừng ở TTL 13. Kết quả được giới hạn theo capture và transcript thực tế."), styles["BodyText"]),
+        Spacer(1, 3*mm)]
+    story.extend(methods_flowables(styles))
+    part_specs = [("docs/part1-dns.md", 1), ("docs/part2-smtp.md", 6), ("docs/part3-traceroute.md", 10)]
+    for relpath, _first_exp in part_specs:
+        path = ROOT / relpath
+        story.extend(render_part(path, styles, state, by_exp, TEXT_W))
+    story.extend([Paragraph("Thảo luận và giới hạn", styles["Heading1"]),
+        Paragraph(inline("Ở DNS, console của lệnh `set vc` báo timeout dù capture có phản hồi TCP ở các frame 12 và 22; retry debug lần hai chỉ được ghi tới query frame 46, không có response trước khi capture kết thúc. Ở traceroute, console UDP in tới TTL 20 nhưng capture không có phản hồi đích tương ứng; ICMP Echo kết thúc tại TTL 13. Các kết quả này mô tả giới hạn quan sát của lần đo, không chứng minh rằng cùng kết quả sẽ lặp lại trên mạng khác."), styles["BodyText"]),
+        Paragraph("Kết luận", styles["Heading1"]),
+        Paragraph("Các capture cho thấy DNS giữ cùng nội dung bản ghi qua hai kiểu vận chuyển, trong khi TCP thêm framing, bắt tay và đóng kết nối. Truncation của referral quan sát được kích hoạt retry TCP. Ở SMTP, Seq/Ack giúp ghép trao đổi với luồng TCP và xác định lần truyền lại; ở traceroute, UDP và ICMP Echo nhận được phản hồi khác nhau. Các kết luận này mô tả ba nhóm thực nghiệm, có giữ riêng sai khác console–capture và response thứ hai chưa ghi nhận.", styles["BodyText"])])
+    story.extend(references(styles))
+    story.extend(console_appendix(styles))
+    story.extend(evidence_index(styles, manifest, figure_numbers, state))
+    story.extend(packet_details_appendix(styles, state))
+
+    def footer(canvas, page_doc):
+        canvas.saveState()
+        canvas.setStrokeColor(LIGHT_RULE); canvas.setLineWidth(0.35)
+        canvas.line(MARGIN, 13*mm, PAGE_W-MARGIN, 13*mm)
+        canvas.setFont("TimesNewRoman", 8.5); canvas.setFillColor(MID)
+        canvas.drawString(MARGIN, 8.5*mm, "Computer Networking · Báo cáo phân tích capture")
+        canvas.drawRightString(PAGE_W-MARGIN, 8.5*mm, str(page_doc.page))
         canvas.restoreState()
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
     return OUT
