@@ -1,6 +1,6 @@
 # Part 1 — DNS over UDP and TCP
 
-> **Evidence status:** `logs/nslookup-console.txt` is now available and reviewed. `Package/dns_udp_tcp.pcapng` exists, but packet-level values below remain pending capture inspection and screenshot evidence. Console-only observations are labeled as such; they do not substitute for packet evidence. Do not submit until all bracketed capture fields are completed and screenshots are marked.
+> **Evidence status:** `logs/nslookup-console.txt` and the final filtered `Package/dns_udp_tcp.pcapng` are reviewed. Packet-level results below use the final capture's frame numbers. Wireshark screenshots with marked evidence are not included yet.
 
 ## Objective and protocol background
 
@@ -16,7 +16,7 @@ Plain DNS over UDP and TCP is not encrypted. TCP alone does not add DNS confiden
 
 ## Evidence and measurement convention
 
-Use packet numbers from `Package/dns_udp_tcp.pcapng`. Include the complete interactive `nslookup` session, including `set debug`, and place a marked Wireshark screenshot next to each answer. Mark the exact field/value. The reviewed console log shows the Step 4 selection of `a.root-servers.net` at `198.41.0.4` and, in Step 5, the explicit `Truncated, retrying in TCP mode` message. Packet sequence, TC bit, and latency still require confirmation in the capture. A matching qname/server pattern is not by itself proof that the TCP query was caused by the truncated response.
+Use packet numbers from `Package/dns_udp_tcp.pcapng`. Include the complete interactive `nslookup` session, including `set debug`, and place a marked Wireshark screenshot next to each answer. Mark the exact field/value. The capture confirms TC=1 at frames 31 and 40 and TCP retries; the first retry response is frame 36, while the second retry's response is not present before capture end. The root's response behavior is a measurement from this capture, not a guarantee for every root query.
 
 ### Console observations (from `logs/nslookup-console.txt`)
 
@@ -52,68 +52,8 @@ The end-to-end Step 5 time from first UDP query (frame 30) to completed TCP answ
 
 For totals, state the exact frame set and byte layer used. Use `frame.len` for captured on-wire frame bytes, and sum the decoded IP and UDP/TCP header lengths over the same frames for header-byte totals. This per-frame sum includes retransmissions if present. For response time, subtract the query frame timestamp from the matched response frame timestamp. Do not mix TCP handshake/close frames into DNS payload-only totals without stating the scope.
 
-## Experiment 1 — DNS message over UDP (Step 2)
+## Evidence still required before submission
 
-**Packet evidence.** Query frame: `[packet number]`; response frame: `[packet number]`. Console result: three A addresses were printed (listed above). Transport: `[UDP / verify]`. Query endpoints: `[client IP:ephemeral port] → [server IP:53]`; response endpoints: `[server IP:53] → [client IP:ephemeral port]`. The server port identifies DNS service; the client ephemeral port distinguishes this client's socket/exchange. UDP has no handshake, so there should be no TCP-style setup packet before the query.
-
-**Header and question.** Record the query Transaction ID `[hex]`, flags `[decoded values]`, QDCOUNT `[value]`, ANCOUNT `[value]`, NSCOUNT `[value]`, and ARCOUNT `[value]`. Explain that the ID associates the response with the request and the counts delimit the four sections. Query fields: QNAME `[name]`, QTYPE `[type/name]`, QCLASS `[class/name]`. The expected wire encoding of `tuoitre.vn` is shown above; confirm it in the selected packet's bytes pane.
-
-**Response.** Transaction ID `[hex]`; QR `[value/meaning]`; Opcode `[value/meaning]`; AA `[value/meaning]`; TC `[value/meaning]`; RD `[value/meaning]`; RA `[value/meaning]`; RCODE `[value/meaning]`. The client sets RD when it asks a recursive resolver to recurse; RA reports that the server offers recursion. Answer records (copy each observed RR):
-
-| Name | Type | Class | TTL (s) | Data |
-|---|---|---|---:|---|
-| `[observed]` | `[observed]` | `[observed]` | `[observed]` | `[observed]` |
-
-Query UDP length `[bytes]`; response UDP length `[bytes]`; response latency `[milliseconds]` from the two capture timestamps. Cite the packet numbers and screenshot fields that support each value.
-
-## Experiment 2 — Forced DNS over TCP (Step 3)
-
-Record packet numbers from the same TCP stream: SYN `[ ]`, SYN-ACK `[ ]`, final ACK `[ ]`, DNS query `[ ]`, DNS response `[ ]`, and teardown `[FIN/ACK or RST packet numbers]`. First closer `[client/server; establish from first FIN]`. Console outcome: the forced-TCP lookup timed out at 8.8.8.8; inspect the capture before deciding whether the handshake/query/response completed. The DNS service port is normally 53 over TCP as over UDP; verify the capture.
-
-The two-byte length prefix before the TCP DNS message is `[query length]` for the query and `[response length]` for the response. The prefix gives the message size so the receiver can delimit messages on TCP's continuous byte stream. UDP datagrams already provide message boundaries. Compare the application message in Experiments 1 and 2: Transaction ID, flags, question, and answer records `[same/differences observed]`. With the same name and options, the DNS question semantics should be the same; answer values/timing can differ because DNS data and cache state can change. Differences in transport handshake, framing, segmentation, and teardown belong to the transport layer, not a change in DNS's role as the application protocol.
-
-## Experiment 3 — UDP and TCP side by side (Steps 2–3)
-
-Use an explicitly stated frame scope. For a DNS exchange-only comparison, count the query and response frames in each step. If comparing complete TCP connection cost, include handshake and close frames and label that wider scope. Compute wire bytes by summing `frame.len`; compute header bytes by summing IP header plus UDP header or TCP data-offset header on those same frames. Time is the first query timestamp to its matched response timestamp.
-
-| Measure | Step 2: UDP | Step 3: forced TCP |
-|---|---:|---:|
-| Packet/frame count (scope: `[state scope]`) | `[measure]` | `[measure]` |
-| Total frame bytes on wire | `[measure]` | `[measure]` |
-| IP + UDP/TCP header bytes | `[measure]` | `[measure]` |
-| Query-to-answer time | `[measure]` | `[measure]` |
-| `nslookup` result text | `[paste/quote from transcript]` | `[paste/quote from transcript]` |
-
-Cost difference (TCP minus UDP): packets `[ ]`, wire bytes `[ ]`, header bytes `[ ]`, response time `[ ]`. TCP commonly adds handshake and teardown packets and a larger transport header; retransmission or segmentation may also affect observed totals. UDP often needs only a query and response. Report the measured result even if an individual capture does not follow that simple pattern. If the returned lookup text is the same, it illustrates that the transport can change while the user-facing application result remains the same.
-
-## Experiment 4 — Truncated UDP response and automatic fallback (Steps 4–5)
-
-In Step 4, the root discovery question is `[observed QTYPE] [observed QNAME]`; for the root name `.`, QNAME consists of the zero-length root label (`00`). Console-observed selection: `a.root-servers.net`, address `198.41.0.4`. Confirm the corresponding query/answer packet fields in the capture.
-
-| Step 5 event | Frame | Timestamp |
-|---|---:|---|
-| UDP query to root server | `[ ]` | `[ ]` |
-| UDP response | `[ ]` | `[ ]` |
-| TCP SYN | `[ ]` | `[ ]` |
-| TCP SYN-ACK | `[ ]` | `[ ]` |
-| TCP ACK | `[ ]` | `[ ]` |
-| TCP DNS query | `[ ]` | `[ ]` |
-| TCP DNS response | `[ ]` | `[ ]` |
-| TCP close | `[ ]` | `[ ]` |
-
-UDP response: TC `[ ]`, AA `[ ]`, RA `[ ]`, UDP length `[ ]`, Answer/Authority/Additional counts `[ ]/[ ]/[ ]`. TCP response: TC `[ ]`, AA `[ ]`, RA `[ ]`, DNS length `[ ]`, Answer/Authority/Additional counts `[ ]/[ ]/[ ]`. Console confirms `Truncated, retrying in TCP mode` and reports the root referral as `No answer`; debug output reports zero answers, eight Authority NS entries, and sixteen Additional A/AAAA entries. Explain only what the observed flags and records support. In Step 2, 8.8.8.8 is used as a recursive resolver (RD request and RA response should be checked); in Step 5 the root server normally gives a referral rather than recursively resolving `tuoitre.vn`. Step 3 is TCP because the client was instructed to use `set vc`; Step 5's console reports automatic retry after truncation. Confirm TC and the packet sequence in the capture. Fallback delay `[ ] ms`; forced-TCP Step 3 query-to-answer time `[not available in console; inspect capture]`; difference `[ ] ms`, with the chosen start/end events stated.
-
-## Experiment 5 — Why the reply was too large? (`set debug`)
-
-The assignment expects `nslookup` to print a truncated-retry message and then `No answer` when the root server returns a referral that this lookup does not follow to a final answer. A DNS response may still be valid and informative even when its Answer section is empty: referral data can appear in Authority and Additional. Verify the actual debug text and the message sections; do not infer them from this explanation.
-
-Console-observed section counts: Answer `0`, Authority `8`, Additional `16`. Referred zone: `vn`. Authority contains NS records naming `c.dns-servers.vn`, `a.dns-servers.vn`, `e.dns-servers.vn`, `g.dns-servers.vn`, `b.dns-servers.vn`, `d.dns-servers.vn`, `f.dns-servers.vn`, and `h.dns-servers.vn`. Additional contains A and AAAA addresses for those name servers. Confirm these counts and all record details against the captured DNS message. Glue address records let the resolver contact referred name servers without first needing another lookup for their addresses; whether records are glue must be judged from owner names and referral context.
-
-Traditional DNS over UDP has a 512-byte message limit unless EDNS advertises a larger UDP payload size. Compare the observed message/UDP lengths, record counts, and EDNS fields (if present) in the truncated root reply and the 8.8.8.8 answer. Explain truncation only if the packet shows TC and the observed size/context supports it. The root referral can contain multiple NS records plus address data, while a recursive answer may contain only the requested RRset, but actual sizes vary. UDP DNS can be read by a passive observer; TCP DNS is also readable. DoT (commonly TCP/853) and DoH (commonly HTTPS/443) encrypt DNS content in transit but do not hide all traffic metadata.
-
-### Evidence still required before submission
-
-- Packet-level inspection of `Package/dns_udp_tcp.pcapng` containing all five steps and packet numbers.
-- Complete interactive console transcript, including `set debug` output.
-- Filled measured values/tables above and answers tied to those packet numbers.
-- Wireshark screenshots with exact supporting fields visibly highlighted/circled/boxed.
+- Wireshark screenshots with the exact supporting DNS fields, timestamps, lengths, flags, and stream packets visibly highlighted/circled/boxed.
+- Explain the mismatch between the forced-TCP console timeout and successful TCP DNS exchanges in frames 10/12 and 20/22, citing both artifacts. The packet capture and console output must remain separately identified.
+- Include the complete interactive console transcript already recorded in `logs/nslookup-console.txt` with the report package.

@@ -1,5 +1,13 @@
 # Wireshark — DNS, SMTP & Traceroute
 
+## Trạng thái bản ngày 02/12/2026
+
+Đã chạy thu gói thật qua Ubuntu WSL: DNS có UDP, forced TCP và TC/fallback; traceroute có UDP và ICMP. Capture nộp nằm ở `Package/`, console và lệnh ở `logs/`, câu trả lời thực nghiệm ở `docs/part1-dns.md`, `docs/part2-smtp.md`, `docs/part3-traceroute.md`. Bộ phân tích đã được chạy trên cả ba capture; chưa chạy test suite. Những giới hạn/mâu thuẫn console–capture được ghi rõ trong báo cáo.
+
+PDF nằm ở `output/pdf/25120355_25120362_25120341.pdf`, ZIP cấu trúc đề ở `submission/25120355_25120362_25120341.zip`. **Chưa đủ rubric: còn thiếu bộ ảnh Wireshark có đánh dấu trường chứng minh.** Không coi bản này là bản đã đạt toàn bộ 100 điểm. Phần hướng dẫn ban đầu bên dưới được giữ để tái chạy bộ công cụ; trạng thái “chưa có capture” chỉ mô tả đầu vào ban đầu.
+
+Capture được bắt không có capture filter; bản public đã lọc sau khi dừng bằng TShark để loại lưu lượng ngoài bài. Các số gói trong báo cáo tham chiếu bản cuối trong `Package/`. Bản unfiltered chỉ lưu cục bộ tại `private-captures/`, không đẩy GitHub. SMTP dùng capture thầy cung cấp; không nằm trong ZIP nộp.
+
 Bộ mã hỗ trợ phân tích ngoại tuyến cho Project 2. Chưa chạy kiểm thử theo yêu cầu. Không tạo dữ liệu mạng giả.
 
 ## Chạy trên Windows

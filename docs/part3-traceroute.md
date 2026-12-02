@@ -18,7 +18,7 @@ Mở pcapng trong Wireshark, lọc `ip.dst == 8.8.8.8 && udp`, `ip.dst == 8.8.8.
 
 ## Experiment 10 — UDP probes
 
-**Kết quả capture:** file `output/traceroute-packets.json` có 188 frames. Sáu probe UDP đầu tiên là frame 1–6; payload UDP 32 bytes (`udp.length` 40 bytes). TTL 1–9 có responder trong console; TTL 10–20 in `* * *`.
+**Kết quả capture:** file `output/traceroute-packets.json` có 188 frames. Sáu probe UDP đầu tiên là frame 1–6; payload UDP 32 bytes (`udp.length` 40 bytes). Lọc payload probe traceroute 32 byte (`A` đến `_`) cho 60 UDP probes; bốn UDP/53 khác trong capture là traffic DNS nền, không tính vào probe count. TTL 1–9 có responder trong console; TTL 10–20 in `* * *`.
 
 | Probe | Frame | TTL | IP nguồn | UDP source port | UDP destination port | UDP payload (bytes) | Phản hồi/frame |
 |---:|---:|---:|---|---:|---:|---:|---|
@@ -30,7 +30,7 @@ Mở pcapng trong Wireshark, lọc `ip.dst == 8.8.8.8 && udp`, `ip.dst == 8.8.8.
 | 6 | 6 | 2 | 172.27.85.97 | 47711 | 58 | 32 | ICMP frame 21, 192.168.1.1 |
 
 - Host IP nguồn: **172.27.85.97** (`ip.src`). Console in ba probe/TTL. Frame 1–3 là TTL 1; phản hồi đầu tiên frame 16 đến sau khi cả ba probe TTL 1 đã được phát. Ba probe đã gửi trước phản hồi đầu tiên; TTL probe cuối trước phản hồi là 1.
-- UDP là giao thức vận chuyển của probe. `-p 53` chọn cổng đích ban đầu theo cách triển khai `traceroute` trên hệ điều hành; nhiều bản Linux tăng cổng đích cho từng probe để phân biệt chúng. Cổng nguồn thường là cổng tạm. Ghi đúng chuỗi cổng quan sát được, rồi đối chiếu `man traceroute`/`traceroute --help` của máy thu: **[phiên bản + mô tả option + kết quả đối chiếu]**. Đừng kết luận mọi probe đi tới cổng 53 chỉ vì có `-p 53`.
+- UDP là giao thức vận chuyển của probe. Capture này cho thấy `-p 53` đặt destination port ban đầu là 53, rồi tăng từng probe (54, 55, ...); source ports là cổng tạm khác nhau. Hành vi quan sát được phù hợp với tùy chọn cổng khởi đầu, không có nghĩa mọi probe đều tới port 53. Đối chiếu bản `man traceroute` cài trên môi trường khác nếu cần tái lập chính xác vì implementation có thể khác.
 - Bộ lọc `dns`: frame 1–6 đi đến UDP ports 53–58; frame 2 (port 54) được Wireshark dissect như DNS do port-based decode, nhưng payload là chuỗi byte `A`–`_` dài 32 bytes và các count/flags hiện ra vô nghĩa. Đây không phải truy vấn DNS hợp lệ. Port 53 trên probe đầu cũng không đủ để gọi payload là DNS.
 
 ## Experiment 11 — ICMP Time Exceeded, ghép phản hồi và mất phản hồi
@@ -40,17 +40,17 @@ Mở pcapng trong Wireshark, lọc `ip.dst == 8.8.8.8 && udp`, `ip.dst == 8.8.8.
 | Hop dự kiến trong câu hỏi | Frame phản hồi | IP nguồn phản hồi | ICMP type/code | Frame probe gốc | Trường trích dẫn dùng để ghép | RTT từ timestamp (ms) |
 |---:|---:|---|---|---:|---|---:|
 | 1 | 16 | 172.27.80.1 | 11/0 | 3 | UDP 55663→55 | 0.767 |
-| 3 | [26] | 203.210.144.222 | 11/0 | [probe frame theo quote] | UDP quote đích port 59 | 6.398 ms từ frame 26 tới probe TTL3 port59 (RTT console 6.292 ms; lệch cần kiểm tra cùng probe/timestamp) |
+| 3 | 26 | 203.210.144.222 | 11/0 | 7 | UDP quote 33977→59 | 6.286 (console 6.292) |
 
-ICMP Time Exceeded thường là type 11 (code 0 khi TTL hết trên đường truyền). Bên trong có IP header gốc và phần đầu gói gốc: ghép UDP bằng IP nguồn/đích và source/destination port; ghép ICMP Echo bằng địa chỉ và identifier/sequence. Ghi code thực tế, không mặc định. Tính RTT = (timestamp phản hồi − timestamp probe) × 1000 ms. So sánh với số ms console in cho đúng probe: **[chênh lệch và nhận xét]**. Chỉ báo RTT khi có cặp frame duy nhất, timestamp hợp lệ và cùng lần chạy.
+ICMP Time Exceeded thường là type 11 (code 0 khi TTL hết trên đường truyền). Bên trong có IP header gốc và phần đầu gói gốc: ghép UDP bằng IP nguồn/đích và source/destination port; ghép ICMP Echo bằng địa chỉ và identifier/sequence. Ghi code thực tế, không mặc định. Tính RTT = (timestamp phản hồi − timestamp probe) × 1000 ms. Hai ví dụ trên lệch console lần lượt 0.003 ms và 0.006 ms; mức chênh nhỏ phù hợp với độ chính xác làm tròn của console.
 
-Chọn TTL 10 (`* * *`) trong UDP console; probe frame ứng với TTL này: **[lọc ip.dst==8.8.8.8 && udp && ip.ttl==10 trong pcap để chốt]**. Dùng `icmp.type == 3` và `icmp.type == 11`, kiểm tra quote; **chưa kết luận không có phản hồi chỉ từ console**. Timeout command là 0.5 s; nếu thấy response muộn trong pcap, so timestamp với timeout. Dấu sao không chứng minh probe không tới router.
+Chọn TTL 10 (`* * *`) trong UDP console; có ba probe TTL 10, lấy số frame bằng filter `ip.dst==8.8.8.8 && udp && ip.ttl==10`. Kiểm tra type 3/11 và quote cho đúng ba tuple. Timeout command là 0.5 s. Dấu sao chỉ cho biết không có phản hồi phù hợp trước timeout của traceroute.
 
 Console UDP có nhiều IP cùng TTL: TTL 4 (`172.17.5.1`, `172.17.5.146`), TTL 5 (`113.171.48.69`, `.93`, `.229`), TTL 7 (`113.171.146.65`, `.143.18`, `.14.250`) và TTL 8 (`113.171.33.31`, `113.171.8.186`). Console ICMP có một responder ở TTL 6 và hai timeout. Để nói probe nào tới router nào, ghép tuple quote trong pcap cho TTL tương ứng; không dựa riêng vào thứ tự console. Đây là dạng kết quả phù hợp với nhánh định tuyến/load balancing khác nhau giữa probes.
 
 ## Experiment 12 — ICMP Echo probes
 
-**Kết quả console:** ICMP Echo trace tới `8.8.8.8` ở TTL 13. Log cho thấy hop 1–13 có ít nhất một phản hồi; TTL 6 có một RTT và hai timeout. Echo Request thường type 8/code 0; TTL IP tăng theo hop, identifier/sequence kiểm tra theo pcap.
+**Kết quả console:** ICMP Echo trace tới `8.8.8.8` ở TTL 13. Log cho thấy hop 1–13 có ít nhất một phản hồi; TTL 6 có một RTT và hai probe timeout. Trong capture, request ID 498, sequence 1–39 là 39 probes của lần trace này; các request cùng ID có sequence 40–50 nằm ngoài số probe của console và không được tính. Echo Request type 8/code 0; TTL IP tăng theo hop.
 
 | Frame | TTL | ICMP type/code | Identifier | Sequence | IP đích | Phản hồi khớp/frame |
 |---:|---:|---|---:|---:|---|---|
@@ -58,23 +58,23 @@ Console UDP có nhiều IP cùng TTL: TTL 4 (`172.17.5.1`, `172.17.5.146`), TTL 
 
 Kết thúc theo console: `8.8.8.8` tại TTL 13, RTT 49.585, 49.555, 51.137 ms. Pcap ghép request frame 153 (TTL 13, ID 498, seq 39) với Echo Reply frame 176 (type 0, ID 498, seq 39); timestamp RTT là 51.116 ms, gần số console 51.137 ms. Số hop tới đích theo output là 13.
 
-Trên Windows, `tracert` tương ứng gần với trace dùng ICMP Echo Request (và thường không yêu cầu quyền quản trị), không phải Linux UDP `traceroute -p 53`. `tracert` không cung cấp cùng phép thử UDP với lựa chọn cổng đích `-p`; cần Linux/WSL hoặc công cụ hỗ trợ UDP để tái hiện Step 1. Nêu OS và command thực tế đã dùng: **[điền]**.
+Trên Windows, `tracert` tương ứng gần với trace dùng ICMP Echo Request, không phải Linux UDP `traceroute -p 53`. `tracert` không cung cấp cùng phép thử UDP với lựa chọn cổng đích `-p`; cần Linux/WSL hoặc công cụ hỗ trợ UDP để tái hiện Step 1. Thực nghiệm này chạy cả hai lệnh trong WSL2, không dùng `tracert`.
 
 ## Experiment 13 — So sánh hai phương thức
 
-**Bảng từ console WSL.** 20 dòng TTL được in trong UDP trace; ICMP dừng khi tới đích TTL 13. Tổng probe theo console là ba lần dò/TTL (60 UDP, 39 ICMP); pcap có 188 frame tổng cộng và có thể chứa traffic khác, nên dùng filter theo đúng tuple/time window để xác nhận số probe.
+**Bảng từ console WSL và flow đã lọc.** UDP trace in 20 dòng TTL; ICMP dừng khi tới đích TTL 13. Có 60 UDP probes traceroute nhận diện bằng payload 32 byte `A..._`, tách khỏi bốn gói DNS nền. Có 39 ICMP probes thuộc lần chạy này (ID 498, seq 1–39), tách khỏi seq 40–50 ngoài console. Tổng capture là 188 frame.
 
 | Chỉ số | UDP `traceroute -n -p 53` | ICMP `traceroute -n -I` |
 |---|---|---|
 | OS / command | WSL2; `traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8` | WSL2; `traceroute -n -I -w 0.5 -m 20 8.8.8.8` |
 | Số hop/dòng hiển thị | 20 | 13 |
 | Hop cuối có phản hồi | 9 (`113.171.37.71`) | 13 (`8.8.8.8`) |
-| Số probe timeout `*` | 34 | 2 |
-| Tổng probe theo console (3/TTL) | 60 | 39 |
+| Số probe timeout (`*`) | 34 (12 dòng TTL có sao) | 2 (một dòng TTL có sao) |
+| Tổng probe traceroute sau khi lọc flow | 60 (payload 32B A..._) | 39 (ID 498, sequence 1–39) |
 | Phản hồi kết thúc quan sát được | Không tới/không nhận phản hồi đích trong console; dừng max TTL | Echo trace in đích tại TTL 13; xác minh ICMP type 0 trong pcap |
 | Console cho thấy đích `8.8.8.8` trả lời? | Không | Có, TTL 13 |
 
-UDP trace không nhận được phản hồi từ đích trong console; hop cuối trả lời là 9. Chưa khẳng định probe không đến đích nếu chưa kiểm tra ICMP type 3/code 3 và quote trong pcap. Kỳ vọng nếu UDP đến host nhưng cổng không có dịch vụ là Destination Unreachable / Port Unreachable. Sáu probe đầu có port đích 53, 54, 55, 56, 57, 58; chỉ probe đầu nhắm 53. Gửi tới port 53 không biến payload thành DNS query: các probe có payload 32 byte `A...` (frame 1–6); Wireshark có thể dissect nhầm theo port 53. UDP/53 gần với DNS/UDP hơn khi đo tuyến; ICMP Echo kiểm tra khả năng phản hồi Echo. Firewall/router có thể lọc hoặc rate-limit hai loại khác nhau.
+UDP trace không nhận được phản hồi từ đích trong console; hop cuối trả lời là 9. Kỳ vọng nếu UDP đến host nhưng cổng không có dịch vụ là ICMP Destination Unreachable / Port Unreachable; phải đối chiếu quote type 3/code 3 trước khi kết luận probe có đến đích hay không. Sáu probe đầu có destination ports 53–58, payload 32 byte `A...` (frame 1–6), nên không phải DNS query dù Wireshark có thể dissect theo port. Bốn gói UDP DNS nền được loại khỏi 60-probe traceroute flow bằng payload. UDP/53 gần với DNS/UDP hơn khi đo tuyến; ICMP Echo kiểm tra khả năng phản hồi Echo. Firewall/router có thể lọc hoặc rate-limit hai loại khác nhau.
 
 ## Danh sách bằng chứng cần chèn trước khi nộp
 
