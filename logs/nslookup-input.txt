@@ -1,0 +1,16 @@
+set timeout=2
+set retry=1
+server 8.8.8.8
+tuoitre.vn
+set vc
+tuoitre.vn
+set novc
+set type=ns
+.
+set type=a
+a.root-servers.net
+server 198.41.0.4
+tuoitre.vn
+set debug
+tuoitre.vn
+exit

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+private-captures/
+Wireshark_Project_CODE_UNTESTED.zip
+output/*-packets.json
+tmp/
