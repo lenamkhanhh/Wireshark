@@ -17,7 +17,7 @@ def check(name,condition):
     checks[name]=bool(condition)
     if not condition:raise AssertionError(name)
 dns='Package/dns_udp_tcp.pcapng';trace='Package/traceroute.pcapng';smtp='smtp-2026.pcapng'
-for file,n in [(dns,100),(trace,188),(smtp,45)]:
+for file,n in [(dns,54),(trace,188),(smtp,45)]:
     check(file+'_count',len(a.fields(file,'frame.number',['frame.number']))==n)
 raw=(ROOT/dns).read_bytes(); offset=0; packets=[]; endian='<'
 while offset<len(raw):
@@ -29,15 +29,23 @@ while offset<len(raw):
         captured=struct.unpack_from(endian+'I',raw,offset+20)[0]
         packets.append(raw[offset+28:offset+28+captured])
     offset+=size
-check('DNS_legacy46_packet_bytes_unchanged',hashlib.sha256(b''.join(packets[:46])).hexdigest()=='cd5eaf74a46b1c350bb5b21763a2b27f928ba3e1842012dbe126eced72ab5694')
-verified=a.fields(dns,'frame.number == 78 || frame.number == 83 || frame.number == 90 || frame.number == 95',['frame.number','dns.flags.response','dns.flags.truncated','dns.count.auth_rr','dns.count.add_rr'])
-check('DNS_verified_both_fallback_responses',verified==[['78','True','True','8','15'],['83','True','False','8','16'],['90','True','True','8','15'],['95','True','False','8','16']])
-for scope,n,b,h in [('frame.number >= 3 && frame.number <= 6',4,393,112),('frame.number == 10 || frame.number == 12 || frame.number == 20 || frame.number == 22',4,497,208),('tcp && frame.number >= 7 && frame.number <= 27',20,1585,1072)]:
+check('DNS_primary_capture_sha256',hashlib.sha256(raw).hexdigest()=='3f4d823014e3937f80e982ce1619057f4d70a2b9aa0c32222d18349e20250453')
+check('DNS_primary_packet_wire_sha256',hashlib.sha256(b''.join(packets)).hexdigest()=='8a0c0cba4c152abc9871e6b93938242c41717154cd649852b6ac723fd597dfee')
+verified=a.fields(dns,'dns.flags.response == 1',['frame.number','dns.flags.truncated','dns.count.auth_rr','dns.count.add_rr'])
+check('DNS_primary_responses',verified==[['2','False','0','0'],['4','False','1','0'],['11','False','0','0'],['22','False','1','0'],['28','False','0','0'],['30','False','0','0'],['32','True','8','15'],['37','False','8','16'],['44','True','8','15'],['49','False','8','16']])
+check('root_NS_13_answers',a.fields(dns,'frame.number == 28',['dns.count.answers','dns.count.auth_rr','dns.count.add_rr'])==[['13','0','0']])
+dns_times={int(n):Decimal(t) for n,t in a.fields(dns,'frame.number',['frame.number','frame.time_relative'])}
+for first,last,ms in [(1,2,'136.952499'),(3,4,'95.963294'),(8,11,'46.830341'),
+                      (19,22,'104.514997'),(5,11,'106.729129'),(1,4,'234.500644'),
+                      (8,22,'250.272116'),(5,22,'310.170904'),(31,37,'408.853101'),
+                      (43,49,'491.526110')]:
+    check(f'DNS_timing_{first}_{last}',(dns_times[last]-dns_times[first])*1000==Decimal(ms))
+for scope,n,b,h in [('frame.number >= 1 && frame.number <= 4',4,393,112),('frame.number == 8 || frame.number == 11 || frame.number == 19 || frame.number == 22',4,497,208),('tcp.stream == 0 || tcp.stream == 1',22,1717,1176)]:
     rows=a.fields(dns,scope,['frame.number','frame.len','ip.hdr_len','tcp.hdr_len','udp.length'])
     check('DNS_bytes_'+str(b),len(rows)==n and sum(int(r[1]) for r in rows)==b and sum(int(r[2])+(int(r[3]) if r[3] else 8) for r in rows)==h)
     
-root=a.fields(dns,'frame.number == 31 || frame.number == 36',['frame.number','dns.flags.truncated','dns.flags.authoritative','dns.flags.recavail','dns.count.answers','dns.count.auth_rr','dns.count.add_rr','udp.length','dns.length'])
-check('root_counts_and_lengths',root==[['31','True','False','False','0','8','15','500',''],['36','False','False','False','0','8','16','','520']])
+root=a.fields(dns,'frame.number == 32 || frame.number == 37 || frame.number == 44 || frame.number == 49',['frame.number','dns.flags.truncated','dns.flags.authoritative','dns.flags.recavail','dns.count.answers','dns.count.auth_rr','dns.count.add_rr','udp.length','dns.length'])
+check('root_counts_and_lengths',root==[['32','True','False','False','0','8','15','500',''],['37','False','False','False','0','8','16','','520'],['44','True','False','False','0','8','15','500',''],['49','False','False','False','0','8','16','','520']])
 check('root_QNAME_00',bytes.fromhex(a.fields(dns,'frame.number == 25',['udp.payload'])[0][0])[12]==0)
 check('UDP_probe_count60',len([r for r in a.fields(trace,'udp && !icmp && ip.dst == 8.8.8.8',['udp.payload']) if r[0]==bytes(range(0x40,0x60)).hex()])==60)
 check('ICMP_probe_count50',len(a.fields(trace,'icmp.type == 8 && !(icmp.type == 11 || icmp.type == 3) && icmp.ident == 498',['frame.number']))==50)
@@ -55,6 +63,18 @@ check('PDF_pages_match_rebuild',len(doc)>0)
 check('PDF30figures',list(map(int,re.findall(r'Hình (\d+)\.',text)))==list(range(1,31)))
 tables=list(map(int,re.findall(r'Bảng (\d+)\.',text)));check('PDF_tables_sequential',len(tables)>=15 and tables==list(range(1,len(tables)+1)))
 check('all13experiments',all(re.search('Thực nghiệm '+str(i)+r'\s',text) for i in range(1,14)))
+question_counts={1:5,2:3,3:3,4:5,5:4,6:3,7:3,8:4,9:3,10:3,11:4,12:3,13:3}
+for experiment,count in question_counts.items():
+    check('PDF_all_questions_exp'+str(experiment),all(
+        re.search(r'Câu\s+'+str(experiment)+r'\.'+str(question)+r'\b',text)
+        for question in range(1,count+1)))
+check('PDF_no_superseded_DNS_metrics',not any(old in text for old in
+    ['61.516264','52.879895','806.198598','701.090868','114.190239','44185','frames 47–100']))
+normalized_pdf=' '.join(text.split())
+check('PDF_no_undefined_control_glyphs','\x00' not in text and '\ufffd' not in text)
+primary_transcript=(ROOT/'logs/verified-dns-20261208/nslookup-session.txt').read_text(encoding='utf-8')
+check('PDF_complete_primary_DNS_console',all(' '.join(line.split()) in normalized_pdf
+    for line in primary_transcript.splitlines() if line.strip()))
 check('PDF_text_in_page_bounds',all(15<=b[0] and b[2]<=p.rect.width-15 and 8<=b[1] and b[3]<=p.rect.height-8 for p in doc for b in p.get_text('blocks')))
 manifest=json.loads((ROOT/'evidence/manifest.json').read_text(encoding='utf-8'))
 layout=json.loads((ROOT/'tmp/layout-refresh/layout-audit.json').read_text(encoding='utf-8'))
@@ -98,6 +118,6 @@ with zipfile.ZipFile(ROOT/'submission'/(ids+'.zip')) as z:
 observed_dns_responses=len(a.fields(dns,'dns.flags.response == 1',['frame.number']))
 pipeline=json.loads((ROOT/'tmp/e2e-fixed/pipeline/analysis.json').read_text(encoding='utf-8'))
 auto=pipeline['dns']['analysis']['observed']['dns_messages']
-result={'date':'2026-12-08','read_only_checks':checks,'passed':len(checks),'native_DNS_responses':observed_dns_responses,'automatic_DNS_response_count':auto['udp_responses']+auto['tcp_responses'],'automatic_analyzer_semantically_correct':observed_dns_responses==auto['udp_responses']+auto['tcp_responses'],'pdf_sha256':hashlib.sha256(pdfpath.read_bytes()).hexdigest(),'observed_limits':['Legacy DNS frames1-46 retain the documented timeout and incomplete final retry. Verified separate run47-100 completes forcedTCP and both fallback responses.','UDP traceroute still does not reach destination; no response is fabricated.'],'pdf_pages':len(doc),'pdf_figures':30}
+result={'date':'2026-12-09','read_only_checks':checks,'passed':len(checks),'native_DNS_responses':observed_dns_responses,'automatic_DNS_response_count':auto['udp_responses']+auto['tcp_responses'],'automatic_analyzer_semantically_correct':observed_dns_responses==auto['udp_responses']+auto['tcp_responses'],'pdf_sha256':hashlib.sha256(pdfpath.read_bytes()).hexdigest(),'observed_limits':['The primary DNS capture contains both UDP-truncated and complete TCP referral responses in each root lookup; no A answer for tuoitre.vn is claimed from the referral.','No destination response is observed for UDP traceroute; arrival at the target is not established.'],'pdf_pages':len(doc),'pdf_figures':30}
 (ROOT/'tmp/e2e-fixed/results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
 check('automatic_analyzer_semantically_correct',result['automatic_analyzer_semantically_correct']); result['passed']=len(checks); (ROOT/'tmp/e2e-fixed/results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8'); print(json.dumps(result,ensure_ascii=False,indent=2))

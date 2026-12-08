@@ -86,7 +86,7 @@ PRIMARY_EXPERIMENT = {
     "dns-udp-record.png": 1, "dns-question-encoding.png": 1,
     "dns-tcp-session.png": 2, "dns-tcp-length28.png": 2,
     "dns-tcp-response76.png": 2, "dns-root-discovery.png": 4,
-    "dns-root-fallback-sequence.png": 4, "dns-31-truncated.png": 4,
+    "dns-root-fallback-sequence.png": 4, "dns-root-truncated.png": 4,
     "dns-root-referral.png": 5,
     "smtp-handshake-ack.png": 6, "smtp-greeting49.png": 6,
     "smtp-helo-sequence.png": 7, "smtp-250-sequence.png": 7,
@@ -149,17 +149,21 @@ def column_widths(rows, ncols):
     return [TEXT_W * x / total for x in weights]
 
 
-def make_table(rows, styles, state):
+def make_table(rows, styles, state, leading=None):
     if not rows:
         return []
     ncols = max(len(row) for row in rows)
     normalized = [row + [""] * (ncols - len(row)) for row in rows]
     state["table"] += 1
     caption = f"Bảng {state['table']}. {state.get('heading', 'Số liệu quan sát')}"
-    out = [Paragraph(esc(caption), styles["TableCaption"]), Spacer(1, 1.2 * mm)]
+    out = list(leading or []) + [Paragraph(esc(caption), styles["TableCaption"]), Spacer(1, 1.2 * mm)]
     data = [[Paragraph(inline(cell), styles["TableHead"] if r == 0 else styles["TableCell"])
              for cell in row] for r, row in enumerate(normalized)]
     widths = column_widths(normalized, ncols)
+    if ncols == 8 and normalized[0][:4] == ["Probe", "Frame", "TTL", "IP nguồn"]:
+        widths = [TEXT_W*w for w in [0.07, 0.075, 0.065, 0.16, 0.14, 0.15, 0.14, 0.20]]
+    if ncols == 7 and normalized[0][0] == "Hop dự kiến trong câu hỏi":
+        widths = [TEXT_W*w for w in [0.14, 0.095, 0.17, 0.105, 0.10, 0.21, 0.18]]
     if ncols == 6 and normalized[0][:3] == ["Dữ liệu", "Packet", "Seq"]:
         widths = [TEXT_W*w for w in [0.38, 0.08, 0.06, 0.14, 0.12, 0.22]]
     table = Table(data, colWidths=widths, repeatRows=1,
@@ -171,16 +175,16 @@ def make_table(rows, styles, state):
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 4),
         ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 3.2),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.2),
     ]
     if len(rows) > 2:
         for r in range(2, len(rows), 2):
             commands.append(("BACKGROUND", (0, r), (-1, r), colors.HexColor("#F7F8FA")))
     table.setStyle(TableStyle(commands))
-    block = [out[-2], out[-1], table] if len(out) >= 2 else [table]
+    block = list(out) + [table]
     if len(rows) <= 10:
-        out = out[:-2] if len(out) >= 2 else out
+        out = []
         out.append(KeepTogether(block))
     else:
         out.append(table)
@@ -358,7 +362,7 @@ def evidence_maps():
         by_file[file] = item
     reading_order = {
         1: ["dns-udp-query-header.png", "dns-question-encoding.png", "dns-udp-flags.png", "dns-udp-record.png"],
-        4: ["dns-root-discovery.png", "dns-root-qname.png", "dns-root-fallback-sequence.png", "dns-31-truncated.png"],
+        4: ["dns-root-discovery.png", "dns-root-qname.png", "dns-root-fallback-sequence.png", "dns-root-truncated.png"],
         12: ["trace-echo-early.png", "trace-echo-late.png", "trace-echo-destination.png"],
     }
     for experiment, names in reading_order.items():
@@ -395,7 +399,7 @@ def parse_markdown_section(lines, styles, state):
             text = " ".join(x.strip() for x in para).strip()
             if text:
                 out.append(Paragraph(inline(text), styles["BodyText"]))
-                out.append(Spacer(1, 2.2*mm))
+                out.append(Spacer(1, 1.2*mm))
             para.clear()
     def flush_list():
         if list_items:
@@ -410,7 +414,10 @@ def parse_markdown_section(lines, styles, state):
                 if all(re.fullmatch(r"[:\- ]+", cell or "-") for cell in cells):
                     continue
                 rows.append(cells)
-            out.extend(make_table(rows, styles, state))
+            leading = []
+            if out and isinstance(out[-1], Paragraph) and out[-1].style.name in ("H2VN", "H3VN"):
+                leading.append(out.pop())
+            out.extend(make_table(rows, styles, state, leading=leading))
             table_lines.clear()
     for raw in lines:
         line = raw.strip()
@@ -435,14 +442,53 @@ def parse_markdown_section(lines, styles, state):
     return out
 
 
+def evidence_context(context, smtp, styles):
+    """One genuine terminal/stream excerpt can accompany adjacent related figures."""
+    label = "Trích luồng SMTP offline" if smtp else "Console tương ứng"
+    source = context.get("source", "smtp-2026.pcapng được cung cấp" if smtp else "Phụ lục A")
+    out = [Paragraph(f"<b>{label}</b> · " + inline(source), styles["EvidenceSource"])]
+    excerpt = context.get("excerpt", "")
+    if isinstance(excerpt, list):
+        excerpt = "\n".join(excerpt)
+    if excerpt:
+        out.append(Preformatted(excerpt.expandtabs(8), styles["ConsoleExcerpt"], maxLineLength=95, splitChars=" \t-_/.:;"))
+    if context.get("note"):
+        out.append(Paragraph(inline(context["note"]), styles["EvidenceNote"]))
+    return out
+
+
+def evidence_height(flowables, text_width):
+    """Conservative height for a same-page evidence group, without rescaling."""
+    return sum(f.wrap(text_width, PAGE_H)[1] + f.getSpaceBefore() + f.getSpaceAfter()
+               for f in flowables)
+
+
 def append_figures(story, experiment, by_exp, styles, state, text_width):
     items = by_exp.get(experiment, [])
     console_map_path = ROOT / "docs" / "evidence-console.json"
     console_map = json.loads(console_map_path.read_text(encoding="utf-8")) if console_map_path.exists() else {}
+    group, group_files, group_key = [], [], None
+
+    def flush_group():
+        if group:
+            story.append(KeepTogether(list(group)))
+            state.setdefault("evidence_groups", []).append({
+                "experiment": experiment, "files": list(group_files),
+                "shared_console": len(group_files) > 1,
+                "estimated_height_pt": round(evidence_height(group, text_width), 2),
+            })
+            group.clear()
+            group_files.clear()
+
+    # Leave room for normal frame padding. A group keeps the full, legible
+    # screenshots and its single matching excerpt on one page.
+    # Leave space for a short preceding answer too; a near-full-page group
+    # otherwise strands that answer on an almost empty page.
+    maximum_group_height = min(PAGE_H - 43*mm - 28, 650)
     for item in items:
         path = ROOT / "evidence" / item["file"]
         if not path.is_file():
-            continue
+            raise FileNotFoundError(f"Required evidence screenshot not found: {path}")
         state["figure"] += 1
         fig = EvidenceFigure(path, item.get("boxes", []), item.get("caption", path.stem),
                              state["figure"], text_width, panels=item.get("panels"))
@@ -459,25 +505,21 @@ def append_figures(story, experiment, by_exp, styles, state, text_width):
         evidence = []
         if item.get("display_title"):
             evidence.append(Paragraph(inline(item["display_title"]), styles["EvidenceTitle"]))
-        if item["file"].startswith("smtp-"):
-            context = console_map.get(item["file"], {})
-            evidence.append(Paragraph("<b>Trích luồng SMTP offline</b> · " + inline(context.get("source", "smtp-2026.pcapng được cung cấp")), styles["EvidenceSource"]))
-            if context.get("excerpt"):
-                evidence.append(Preformatted(context["excerpt"], styles["ConsoleExcerpt"], maxLineLength=95, splitChars=" \t-_/.:;"))
-            evidence.append(Paragraph(inline(context.get("note", "Nguồn là capture được cung cấp, không phải phiên terminal mới.")), styles["EvidenceNote"]))
-        else:
-            context = console_map.get(item["file"])
-            if not context or not context.get("excerpt"):
-                raise ValueError(f"Missing adjacent console excerpt for {item['file']}; populate docs/evidence-console.json")
-            evidence.append(Paragraph("<b>Console tương ứng</b> · " + inline(context.get("source", "Phụ lục A")), styles["EvidenceSource"]))
-            excerpt = context["excerpt"]
-            if isinstance(excerpt, list):
-                excerpt = "\n".join(excerpt)
-            evidence.append(Preformatted(excerpt, styles["ConsoleExcerpt"], maxLineLength=95, splitChars=" \t-_/.:;"))
-            if context.get("note"):
-                evidence.append(Paragraph(inline(context["note"]), styles["EvidenceNote"]))
+        context = console_map.get(item["file"])
+        if not context or not context.get("excerpt"):
+            raise ValueError(f"Missing adjacent console excerpt for {item['file']}; populate docs/evidence-console.json")
+        smtp = item["file"].startswith("smtp-")
+        context_key = (smtp, json.dumps(context, ensure_ascii=False, sort_keys=True))
         evidence.extend([Spacer(1, 1*mm), fig, Spacer(1, 2*mm)])
-        story.append(KeepTogether(evidence))
+        if (group_key != context_key or
+                evidence_height(group + evidence, text_width) > maximum_group_height):
+            flush_group()
+        if not group:
+            group.extend(evidence_context(context, smtp, styles))
+            group_key = context_key
+        group.extend(evidence)
+        group_files.append(item["file"])
+    flush_group()
 
 
 def split_into_sections(md_text):
@@ -517,21 +559,18 @@ def console_appendix(styles):
     story = [PageBreak(), Paragraph("Phụ lục A — Nhật ký lệnh và phiên terminal", styles["Heading1"]),
              Paragraph("Bản ghi được chép nguyên văn từ các tệp log của lần đo; thứ tự và dấu thời gian trong từng log được giữ nguyên.", styles["BodyText"])]
     log_order = [
-        ("nslookup-input.txt", ROOT / "logs" / "nslookup-input.txt"),
-        ("nslookup-console.txt", ROOT / "logs" / "nslookup-console.txt"),
-        ("nslookup-session.txt — lần xác minh 08-12-2026", ROOT / "logs" / "verified-dns-20261208" / "nslookup-session.txt"),
-        ("capture-run.txt — lần xác minh 08-12-2026", ROOT / "logs" / "verified-dns-20261208" / "capture-run.txt"),
-        ("filter-run.txt — lần xác minh 08-12-2026", ROOT / "logs" / "verified-dns-20261208" / "filter-run.txt"),
+        ("nslookup-session.txt — phiên DNS chính 08-12-2026", ROOT / "logs" / "verified-dns-20261208" / "nslookup-session.txt"),
+        ("capture-run.txt — phiên DNS chính 08-12-2026", ROOT / "logs" / "verified-dns-20261208" / "capture-run.txt"),
+        ("filter-run.txt — phiên DNS chính 08-12-2026", ROOT / "logs" / "verified-dns-20261208" / "filter-run.txt"),
         ("traceroute-udp.txt", ROOT / "logs" / "traceroute-udp.txt"),
         ("traceroute-icmp.txt", ROOT / "logs" / "traceroute-icmp.txt"),
-        ("dns-capture.txt", ROOT / "logs" / "dns-capture.txt"),
         ("trace-capture.txt", ROOT / "logs" / "trace-capture.txt"),
     ]
     for title, path in log_order:
         if not path.exists():
             continue
         story.append(Paragraph(esc(title), styles["Heading2"]))
-        content = path.read_text(encoding="utf-8", errors="replace")
+        content = path.read_text(encoding="utf-8", errors="replace").expandtabs(8)
         lines = content.splitlines()
         for start in range(0, len(lines), 12):
             chunk = "\n".join(lines[start:start+12])
@@ -559,11 +598,11 @@ def evidence_index(styles, manifest, figure_numbers, state):
 
 def methods_flowables(styles):
     methods = [
-        "Báo cáo đối chiếu hai lần chạy DNS trong `Package/dns_udp_tcp.pcapng`: 46 frame legacy (1–46) và 54 DNS frame đã lọc, nối sau đó (47–100), lấy từ raw capture 80 frame ngày 08-12-2026. Prefix 46 frame được đối chiếu với bản sao lưu trước khi nối; thời gian của lần chạy mới tính từ frame 47, không cộng qua hai phiên. SMTP dùng capture `smtp-2026.pcapng` (45 frame); traceroute dùng capture UDP/ICMP trên WSL2 (188 frame). Terminal và capture được phân biệt khi không trùng nhau.",
-        "DNS: chạy phiên tương tác `nslookup`; lệnh gồm `server 8.8.8.8`, truy vấn `tuoitre.vn` qua UDP, `set vc` rồi truy vấn TCP, `set novc`, tra cứu NS cho `.` và A cho `a.root-servers.net`, sau đó chọn `server 198.41.0.4`, truy vấn A và lặp lại với `set debug`. Lần xác minh ghi nhận UDP TC=1 rồi TCP trả referral đầy đủ ở cả hai lượt root; transcript xác minh nằm ở Phụ lục A.",
+        "Báo cáo sử dụng một phiên DNS đã xác minh ngày 08-12-2026 trong `Package/dns_udp_tcp.pcapng`: 54 frame trao đổi DNS qua UDP/TCP, được lọc từ raw capture 80 frame. Frame được đánh số 1–54 trong tệp nộp; mọi tham chiếu DNS, hình và thời gian trong báo cáo đều thuộc phiên này. SMTP dùng capture `smtp-2026.pcapng` (45 frame); traceroute dùng capture UDP/ICMP trên WSL2 (188 frame).",
+        "DNS: chạy phiên tương tác `nslookup`; lệnh gồm `server 8.8.8.8`, truy vấn `tuoitre.vn` qua UDP, `set vc` rồi truy vấn TCP, `set novc`, tra cứu NS cho `.` và A cho `a.root-servers.net`, sau đó chọn `server 198.41.0.4`, truy vấn A và lặp lại với `set debug`. Console ghi forced TCP thành công và cả hai lượt UDP TC=1 chuyển sang TCP nhận referral; toàn bộ transcript xen kẽ lệnh và output nằm ở Phụ lục A.",
         "SMTP: phân tích offline toàn bộ 45 frame trong capture được cung cấp, từ SYN đến FIN/ACK cuối. Không khởi động kết nối SMTP mới.",
         "Traceroute: WSL2, interface capture `eth0`; UDP dùng `traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8`, ICMP Echo dùng `traceroute -n -I -w 0.5 -m 20 8.8.8.8`. Capture traceroute có 188 frame; phần phân tích probe phân biệt 60 UDP probe theo payload `0x40–0x5f` và 50 Echo Request theo ID/sequence của lần chạy.",
-        "DNS framing được đối chiếu với [1, 2], SMTP với [3], ICMP với [4]; các tùy chọn traceroute được kiểm tra trong manpage WSL2 [5]. Ở lần legacy, terminal báo timeout cho `set vc` dù capture có TCP response; lần xác minh ghi nhận cả hai retry TCP và response referral. Các khác biệt này được giữ theo từng lần chạy.",
+        "DNS framing được đối chiếu với [1, 2], SMTP với [3], ICMP với [4]; các tùy chọn traceroute được kiểm tra trong manpage WSL2 [5]. Mỗi ảnh đi cùng đoạn console của chính phép đo; SMTP dùng đoạn luồng ứng dụng trích từ capture offline. Các đoạn console được lược có dấu `[...]`; bản đầy đủ được giữ ở Phụ lục A.",
     ]
     story = [Paragraph("Phương pháp và phạm vi", styles["Heading1"])]
     for paragraph in methods:
@@ -664,9 +703,9 @@ def build():
         story.append(PageBreak())
         story.extend(render_part(path, styles, state, by_exp, TEXT_W))
     story.extend([Paragraph("Thảo luận và giới hạn", styles["Heading1"]),
-        Paragraph(inline("Trong lần DNS legacy (frames 1–46), console `set vc` báo timeout dù có phản hồi TCP ở frames 12/22; retry debug cuối dừng tại query frame 46. Phiên xác minh riêng (frames 47–100) có console forced TCP thành công và nhận đủ TCP referral ở cả hai lượt root (frames 83/95). Phiên mới không thay đổi lịch sử lần cũ; không tính thời gian xuyên hai phiên. Ở traceroute, UDP in tới TTL 20 nhưng không có phản hồi đích tương ứng; ICMP Echo tới đích tại TTL 13. Kết quả chỉ áp dụng cho lần đo, không bảo đảm lặp lại trên mạng khác."), styles["BodyText"]),
+        Paragraph(inline("Trong phiên DNS chính, console và capture cùng ghi nhận truy vấn forced TCP thành công; hai lượt hỏi root đều nhận UDP TC=1 rồi nhận TCP referral đầy đủ (frames 37 và 49). Dòng `No answer` ứng với referral không có A record cho tên hỏi, không biểu thị mất phản hồi TCP. Thời gian truy vấn phản ánh cache, trạng thái mạng và thời điểm đo; một lần đo không đủ để kết luận UDP luôn nhanh hơn TCP. Ở traceroute, UDP in tới TTL 20 nhưng không có phản hồi đích tương ứng; ICMP Echo tới đích tại TTL 13. Kết quả chỉ áp dụng cho lần đo, không bảo đảm lặp lại trên mạng khác."), styles["BodyText"]),
         Paragraph("Kết luận", styles["Heading1"]),
-        Paragraph("Các capture cho thấy DNS giữ cùng nội dung bản ghi qua hai kiểu vận chuyển, trong khi TCP thêm framing, bắt tay và đóng kết nối. Phiên DNS xác minh ghi đủ hai chuỗi truncation UDP và retry TCP nhận referral. Ở SMTP, Seq/Ack giúp ghép trao đổi và xác định lần truyền lại; ở traceroute, UDP và ICMP Echo nhận phản hồi khác nhau. Báo cáo tách số liệu của hai phiên DNS, giữ các giới hạn của phiên legacy và không suy diễn phản hồi traceroute không quan sát được.", styles["BodyText"])])
+        Paragraph("Các capture cho thấy DNS giữ cùng nội dung bản ghi qua hai kiểu vận chuyển, trong khi TCP thêm framing, bắt tay và đóng kết nối. Phiên DNS chính ghi đủ hai chuỗi truncation UDP và retry TCP nhận referral. Ở SMTP, Seq/Ack giúp ghép trao đổi và xác định lần truyền lại; ở traceroute, UDP và ICMP Echo nhận phản hồi khác nhau. Báo cáo đối chiếu kết luận với capture và console, đồng thời giữ giới hạn của phép đo và không suy diễn phản hồi traceroute không quan sát được.", styles["BodyText"])])
     story.extend(references(styles))
     story.extend(console_appendix(styles))
     story.extend(evidence_index(styles, manifest, figure_numbers, state))
@@ -691,7 +730,8 @@ def build():
     audit_dir = ROOT / "tmp" / "layout-refresh"
     audit_dir.mkdir(parents=True, exist_ok=True)
     audit = {"body_font": "Times New Roman", "body_font_pt": 11,
-             "screenshot_target_text_pt": 8, "figures": state.get("evidence_layout", [])}
+             "screenshot_target_text_pt": 8, "figures": state.get("evidence_layout", []),
+             "evidence_groups": state.get("evidence_groups", [])}
     (audit_dir / "layout-audit.json").write_text(json.dumps(audit, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     too_small = [x["file"] for x in audit["figures"] if x["text_at_least_8pt"] is False]
     if too_small:

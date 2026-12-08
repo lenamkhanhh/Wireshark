@@ -2,136 +2,88 @@
   "dns": {
     "status": "ANALYZED_NOT_REVIEWED",
     "source": "D:\\Code\\Code\\OnThi\\CK 4\\MMT\\Projects\\Wireshark\\Wireshark_Project\\Package\\dns_udp_tcp.pcapng",
-    "packet_count": 100,
+    "packet_count": 54,
     "analysis": {
       "observed": {
-        "packet_count": 100,
+        "packet_count": 54,
         "transport_packet_counts": {
-          "udp": 24,
-          "tcp": 75
+          "udp": 12,
+          "tcp": 42
         },
         "tcp_summary": {
-          "bidirectional_endpoint_stream_count": 8,
-          "syn_packets": 16,
-          "syn_ack_packets": 8,
-          "fin_packets": 14,
+          "bidirectional_endpoint_stream_count": 4,
+          "syn_packets": 8,
+          "syn_ack_packets": 4,
+          "fin_packets": 8,
           "rst_packets": 0
         },
         "dns_messages": {
-          "udp_requests": 13,
-          "udp_responses": 11,
-          "tcp_requests": 8,
-          "tcp_responses": 7
+          "udp_requests": 6,
+          "udp_responses": 6,
+          "tcp_requests": 4,
+          "tcp_responses": 4
         },
         "dns_exchanges": {
           "udp": [
             {
-              "request_frame": 3,
-              "response_frame": 4,
-              "transaction_id": "0x92ee",
-              "response_ms": 61.516
-            },
-            {
-              "request_frame": 5,
-              "response_frame": 6,
-              "transaction_id": "0x6c7b",
-              "response_ms": 51.671
-            },
-            {
-              "request_frame": 28,
-              "response_frame": 29,
-              "transaction_id": "0x78b6",
-              "response_ms": 66.814
-            },
-            {
-              "request_frame": 30,
-              "response_frame": 31,
-              "transaction_id": "0x7988",
-              "response_ms": 266.848
-            },
-            {
-              "request_frame": 39,
-              "response_frame": 40,
-              "transaction_id": "0x8995",
-              "response_ms": 256.556
-            },
-            {
-              "request_frame": 47,
-              "response_frame": 48,
+              "request_frame": 1,
+              "response_frame": 2,
               "transaction_id": "0x6de3",
               "response_ms": 136.952
             },
             {
-              "request_frame": 49,
-              "response_frame": 50,
+              "request_frame": 3,
+              "response_frame": 4,
               "transaction_id": "0x01d4",
               "response_ms": 95.963
             },
             {
-              "request_frame": 71,
-              "response_frame": 74,
+              "request_frame": 25,
+              "response_frame": 28,
               "transaction_id": "0x78fb",
               "response_ms": 89.38
             },
             {
-              "request_frame": 75,
-              "response_frame": 76,
+              "request_frame": 29,
+              "response_frame": 30,
               "transaction_id": "0x56fb",
               "response_ms": 74.874
             },
             {
-              "request_frame": 77,
-              "response_frame": 78,
+              "request_frame": 31,
+              "response_frame": 32,
               "transaction_id": "0x8d8f",
               "response_ms": 151.184
             },
             {
-              "request_frame": 89,
-              "response_frame": 90,
+              "request_frame": 43,
+              "response_frame": 44,
               "transaction_id": "0x97ad",
               "response_ms": 250.389
             }
           ],
           "tcp": [
             {
-              "request_frame": 10,
-              "response_frame": 12,
-              "transaction_id": "0x1d2e",
-              "response_ms": 52.88
-            },
-            {
-              "request_frame": 20,
-              "response_frame": 22,
-              "transaction_id": "0xe882",
-              "response_ms": 51.012
-            },
-            {
-              "request_frame": 35,
-              "response_frame": 36,
-              "transaction_id": "0x9c06",
-              "response_ms": 268.69
-            },
-            {
-              "request_frame": 54,
-              "response_frame": 57,
+              "request_frame": 8,
+              "response_frame": 11,
               "transaction_id": "0xfafd",
               "response_ms": 46.83
             },
             {
-              "request_frame": 65,
-              "response_frame": 68,
+              "request_frame": 19,
+              "response_frame": 22,
               "transaction_id": "0xf0a0",
               "response_ms": 104.515
             },
             {
-              "request_frame": 82,
-              "response_frame": 83,
+              "request_frame": 36,
+              "response_frame": 37,
               "transaction_id": "0xf3fb",
               "response_ms": 112.977
             },
             {
-              "request_frame": 94,
-              "response_frame": 95,
+              "request_frame": 48,
+              "response_frame": 49,
               "transaction_id": "0x103b",
               "response_ms": 101.523
             }
@@ -139,7 +91,7 @@
         },
         "tcp_dns_frames": [
           {
-            "frame": 10,
+            "frame": 8,
             "flags": {
               "syn": false,
               "ack": true,
@@ -150,7 +102,7 @@
             "tcp_payload_bytes": 30
           },
           {
-            "frame": 12,
+            "frame": 11,
             "flags": {
               "syn": false,
               "ack": true,
@@ -161,7 +113,7 @@
             "tcp_payload_bytes": 78
           },
           {
-            "frame": 20,
+            "frame": 19,
             "flags": {
               "syn": false,
               "ack": true,
@@ -183,17 +135,6 @@
             "tcp_payload_bytes": 95
           },
           {
-            "frame": 35,
-            "flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            },
-            "dns_length_prefix": "28",
-            "tcp_payload_bytes": 30
-          },
-          {
             "frame": 36,
             "flags": {
               "syn": false,
@@ -201,77 +142,11 @@
               "fin": false,
               "rst": false
             },
-            "dns_length_prefix": "520",
-            "tcp_payload_bytes": 522
-          },
-          {
-            "frame": 46,
-            "flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            },
             "dns_length_prefix": "28",
             "tcp_payload_bytes": 30
           },
           {
-            "frame": 54,
-            "flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            },
-            "dns_length_prefix": "28",
-            "tcp_payload_bytes": 30
-          },
-          {
-            "frame": 57,
-            "flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            },
-            "dns_length_prefix": "76",
-            "tcp_payload_bytes": 78
-          },
-          {
-            "frame": 65,
-            "flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            },
-            "dns_length_prefix": "28",
-            "tcp_payload_bytes": 30
-          },
-          {
-            "frame": 68,
-            "flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            },
-            "dns_length_prefix": "93",
-            "tcp_payload_bytes": 95
-          },
-          {
-            "frame": 82,
-            "flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            },
-            "dns_length_prefix": "28",
-            "tcp_payload_bytes": 30
-          },
-          {
-            "frame": 83,
+            "frame": 37,
             "flags": {
               "syn": false,
               "ack": true,
@@ -282,7 +157,7 @@
             "tcp_payload_bytes": 522
           },
           {
-            "frame": 94,
+            "frame": 48,
             "flags": {
               "syn": false,
               "ack": true,
@@ -293,7 +168,7 @@
             "tcp_payload_bytes": 30
           },
           {
-            "frame": 95,
+            "frame": 49,
             "flags": {
               "syn": false,
               "ack": true,
@@ -305,36 +180,20 @@
           }
         ],
         "dns_truncated_udp_response_frames": [
-          31,
-          40,
-          78,
-          90
+          32,
+          44
         ],
         "udp_to_tcp_fallback_candidates": [
           {
-            "udp_truncated_response_frame": 31,
-            "tcp_query_frame": 35,
-            "qname": "tuoitre.vn",
-            "delay_ms": 270.661,
-            "classification": "candidate_same_qname_server_within_10s"
-          },
-          {
-            "udp_truncated_response_frame": 40,
-            "tcp_query_frame": 46,
-            "qname": "tuoitre.vn",
-            "delay_ms": 269.206,
-            "classification": "candidate_same_qname_server_within_10s"
-          },
-          {
-            "udp_truncated_response_frame": 78,
-            "tcp_query_frame": 82,
+            "udp_truncated_response_frame": 32,
+            "tcp_query_frame": 36,
             "qname": "tuoitre.vn",
             "delay_ms": 144.692,
             "classification": "candidate_same_qname_server_within_10s"
           },
           {
-            "udp_truncated_response_frame": 90,
-            "tcp_query_frame": 94,
+            "udp_truncated_response_frame": 44,
+            "tcp_query_frame": 48,
             "qname": "tuoitre.vn",
             "delay_ms": 139.614,
             "classification": "candidate_same_qname_server_within_10s"
@@ -342,2266 +201,13 @@
         ],
         "traffic_totals": {
           "scope": "all decoded packets; wire bytes are frame.len; header bytes sum IP header + UDP header or TCP data-offset header where decoded",
-          "frame_wire_bytes": 11324,
-          "decoded_ip_transport_header_bytes": 4704
+          "frame_wire_bytes": 6267,
+          "decoded_ip_transport_header_bytes": 2576
         },
         "frames": [
           {
             "frame": 1,
             "time": 0.0,
-            "wire_bytes": 74,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 40983,
-            "dst_port": 53,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x4041",
-              "response": false,
-              "truncated": true,
-              "opcode": "8",
-              "rcode": null,
-              "questions": [],
-              "counts": {
-                "queries": "17477",
-                "answers": "17991",
-                "auth_rr": "18505",
-                "additional": "19019"
-              },
-              "records": {},
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 2,
-            "time": 0.000930852,
-            "wire_bytes": 102,
-            "ip": {
-              "src": "172.27.80.1",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": null,
-            "src_port": 0,
-            "dst_port": 0,
-            "transport_header_bytes": 0,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": null
-          },
-          {
-            "frame": 3,
-            "time": 0.033231587,
-            "wire_bytes": 70,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 44185,
-            "dst_port": 53,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x92ee",
-              "response": false,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": null,
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type A, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                }
-              },
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 4,
-            "time": 0.094747851,
-            "wire_bytes": 118,
-            "ip": {
-              "src": "8.8.8.8",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 53,
-            "dst_port": 44185,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x92ee",
-              "response": true,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": "0",
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "3",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type A, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                },
-                "Answers": {
-                  "tuoitre.vn: type A, class IN, addr 14.225.199.147": {
-                    "dns.resp.name": "tuoitre.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "300",
-                    "dns.resp.len": "4",
-                    "dns.a": "14.225.199.147"
-                  },
-                  "tuoitre.vn: type A, class IN, addr 123.30.151.125": {
-                    "dns.resp.name": "tuoitre.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "300",
-                    "dns.resp.len": "4",
-                    "dns.a": "123.30.151.125"
-                  },
-                  "tuoitre.vn: type A, class IN, addr 14.225.10.24": {
-                    "dns.resp.name": "tuoitre.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "300",
-                    "dns.resp.len": "4",
-                    "dns.a": "14.225.10.24"
-                  }
-                }
-              },
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 5,
-            "time": 0.095750329,
-            "wire_bytes": 70,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 33646,
-            "dst_port": 53,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x6c7b",
-              "response": false,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": null,
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "28",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type AAAA, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "28",
-                    "dns.qry.class": "0x0001"
-                  }
-                }
-              },
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 6,
-            "time": 0.147421826,
-            "wire_bytes": 135,
-            "ip": {
-              "src": "8.8.8.8",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 53,
-            "dst_port": 33646,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x6c7b",
-              "response": true,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": "0",
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "28",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "1",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type AAAA, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "28",
-                    "dns.qry.class": "0x0001"
-                  }
-                },
-                "Authoritative nameservers": {
-                  "tuoitre.vn: type SOA, class IN, mname deborah.ns.cloudflare.com": {
-                    "dns.resp.name": "tuoitre.vn",
-                    "dns.resp.type": "6",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "1022",
-                    "dns.resp.len": "53",
-                    "dns.soa.mname": "deborah.ns.cloudflare.com",
-                    "dns.soa.rname": "dns.cloudflare.com",
-                    "dns.soa.rname.name": "dns@cloudflare.com",
-                    "dns.soa.serial_number": "2421690384",
-                    "dns.soa.refresh_interval": "10000",
-                    "dns.soa.retry_interval": "2400",
-                    "dns.soa.expire_limit": "604800",
-                    "dns.soa.minimum_ttl": "1800"
-                  }
-                }
-              },
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 7,
-            "time": 0.149305867,
-            "wire_bytes": 74,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33827,
-            "dst_port": 53,
-            "transport_header_bytes": 40,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": true,
-              "ack": false,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 8,
-            "time": 0.201215723,
-            "wire_bytes": 74,
-            "ip": {
-              "src": "8.8.8.8",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 33827,
-            "transport_header_bytes": 40,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": true,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 9,
-            "time": 0.201360996,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33827,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 10,
-            "time": 0.201533702,
-            "wire_bytes": 96,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33827,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x1d2e",
-              "response": false,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": null,
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type A, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                }
-              },
-              "tcp_payload_bytes": 30,
-              "dns_length": "28"
-            },
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 11,
-            "time": 0.251947807,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "8.8.8.8",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 33827,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 12,
-            "time": 0.254413597,
-            "wire_bytes": 144,
-            "ip": {
-              "src": "8.8.8.8",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 33827,
-            "transport_header_bytes": 32,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x1d2e",
-              "response": true,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": "0",
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "3",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type A, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                },
-                "Answers": {
-                  "tuoitre.vn: type A, class IN, addr 14.225.199.147": {
-                    "dns.resp.name": "tuoitre.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "300",
-                    "dns.resp.len": "4",
-                    "dns.a": "14.225.199.147"
-                  },
-                  "tuoitre.vn: type A, class IN, addr 14.225.10.24": {
-                    "dns.resp.name": "tuoitre.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "300",
-                    "dns.resp.len": "4",
-                    "dns.a": "14.225.10.24"
-                  },
-                  "tuoitre.vn: type A, class IN, addr 123.30.151.125": {
-                    "dns.resp.name": "tuoitre.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "300",
-                    "dns.resp.len": "4",
-                    "dns.a": "123.30.151.125"
-                  }
-                }
-              },
-              "tcp_payload_bytes": 78,
-              "dns_length": "76"
-            },
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 13,
-            "time": 0.254510202,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33827,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 14,
-            "time": 0.255161914,
-            "wire_bytes": 74,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33832,
-            "dst_port": 53,
-            "transport_header_bytes": 40,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": true,
-              "ack": false,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 15,
-            "time": 0.255195238,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33827,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": true,
-              "rst": false
-            }
-          },
-          {
-            "frame": 16,
-            "time": 0.303819703,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "8.8.8.8",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 33827,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": true,
-              "rst": false
-            }
-          },
-          {
-            "frame": 17,
-            "time": 0.30387418,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33827,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 18,
-            "time": 0.303981785,
-            "wire_bytes": 74,
-            "ip": {
-              "src": "8.8.8.8",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 33832,
-            "transport_header_bytes": 40,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": true,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 19,
-            "time": 0.304068148,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33832,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 20,
-            "time": 0.304194768,
-            "wire_bytes": 96,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33832,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": true,
-            "dns_detail": {
-              "id": "0xe882",
-              "response": false,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": null,
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "28",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type AAAA, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "28",
-                    "dns.qry.class": "0x0001"
-                  }
-                }
-              },
-              "tcp_payload_bytes": 30,
-              "dns_length": "28"
-            },
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 21,
-            "time": 0.353820506,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "8.8.8.8",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 33832,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 22,
-            "time": 0.355206859,
-            "wire_bytes": 161,
-            "ip": {
-              "src": "8.8.8.8",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 33832,
-            "transport_header_bytes": 32,
-            "dns": true,
-            "dns_detail": {
-              "id": "0xe882",
-              "response": true,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": "0",
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "28",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "1",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type AAAA, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "28",
-                    "dns.qry.class": "0x0001"
-                  }
-                },
-                "Authoritative nameservers": {
-                  "tuoitre.vn: type SOA, class IN, mname deborah.ns.cloudflare.com": {
-                    "dns.resp.name": "tuoitre.vn",
-                    "dns.resp.type": "6",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "1026",
-                    "dns.resp.len": "53",
-                    "dns.soa.mname": "deborah.ns.cloudflare.com",
-                    "dns.soa.rname": "dns.cloudflare.com",
-                    "dns.soa.rname.name": "dns@cloudflare.com",
-                    "dns.soa.serial_number": "2421690384",
-                    "dns.soa.refresh_interval": "10000",
-                    "dns.soa.retry_interval": "2400",
-                    "dns.soa.expire_limit": "604800",
-                    "dns.soa.minimum_ttl": "1800"
-                  }
-                }
-              },
-              "tcp_payload_bytes": 95,
-              "dns_length": "93"
-            },
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 23,
-            "time": 0.355279992,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33832,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 24,
-            "time": 0.355852889,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33832,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": true,
-              "rst": false
-            }
-          },
-          {
-            "frame": 25,
-            "time": 0.356536708,
-            "wire_bytes": 59,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 34278,
-            "dst_port": 53,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0xbec1",
-              "response": false,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": null,
-              "questions": [
-                {
-                  "name": "<Root>",
-                  "type": "2",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "<Root>: type NS, class IN": {
-                    "dns.qry.name": "<Root>",
-                    "dns.qry.name.len": "6",
-                    "dns.count.labels": "1",
-                    "dns.qry.type": "2",
-                    "dns.qry.class": "0x0001"
-                  }
-                }
-              },
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 26,
-            "time": 0.408838458,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "8.8.8.8",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 33832,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": true,
-              "rst": false
-            }
-          },
-          {
-            "frame": 27,
-            "time": 0.408873337,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 33832,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 28,
-            "time": 2.359580669,
-            "wire_bytes": 78,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "8.8.8.8",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 45930,
-            "dst_port": 53,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x78b6",
-              "response": false,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": null,
-              "questions": [
-                {
-                  "name": "a.root-servers.net",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "a.root-servers.net: type A, class IN": {
-                    "dns.qry.name": "a.root-servers.net",
-                    "dns.qry.name.len": "18",
-                    "dns.count.labels": "3",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                }
-              },
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 29,
-            "time": 2.426394314,
-            "wire_bytes": 94,
-            "ip": {
-              "src": "8.8.8.8",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 53,
-            "dst_port": 45930,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x78b6",
-              "response": true,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": "0",
-              "questions": [
-                {
-                  "name": "a.root-servers.net",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "1",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "a.root-servers.net: type A, class IN": {
-                    "dns.qry.name": "a.root-servers.net",
-                    "dns.qry.name.len": "18",
-                    "dns.count.labels": "3",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                },
-                "Answers": {
-                  "a.root-servers.net: type A, class IN, addr 198.41.0.4": {
-                    "dns.resp.name": "a.root-servers.net",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "259190",
-                    "dns.resp.len": "4",
-                    "dns.a": "198.41.0.4"
-                  }
-                }
-              },
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 30,
-            "time": 2.428284535,
-            "wire_bytes": 70,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "198.41.0.4",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 59458,
-            "dst_port": 53,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x7988",
-              "response": false,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": null,
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type A, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                }
-              },
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 31,
-            "time": 2.695132356,
-            "wire_bytes": 534,
-            "ip": {
-              "src": "198.41.0.4",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 53,
-            "dst_port": 59458,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x7988",
-              "response": true,
-              "truncated": true,
-              "opcode": "0",
-              "rcode": "0",
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "8",
-                "additional": "15"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type A, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                },
-                "Authoritative nameservers": {
-                  "vn: type NS, class IN, ns c.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.ns": "c.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns a.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "a.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns e.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "e.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns g.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "g.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns b.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "b.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns d.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "d.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns f.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "f.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns h.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "h.dns-servers.vn"
-                  }
-                },
-                "Additional records": {
-                  "c.dns-servers.vn: type A, class IN, addr 203.119.38.105": {
-                    "dns.resp.name": "c.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.38.105"
-                  },
-                  "c.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:c000:7::105": {
-                    "dns.resp.name": "c.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:c000:7::105"
-                  },
-                  "a.dns-servers.vn: type A, class IN, addr 194.0.1.18": {
-                    "dns.resp.name": "a.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "194.0.1.18"
-                  },
-                  "a.dns-servers.vn: type AAAA, class IN, addr 2001:678:4::12": {
-                    "dns.resp.name": "a.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:678:4::12"
-                  },
-                  "e.dns-servers.vn: type A, class IN, addr 203.119.60.105": {
-                    "dns.resp.name": "e.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.60.105"
-                  },
-                  "e.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:1000:2::105": {
-                    "dns.resp.name": "e.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:1000:2::105"
-                  },
-                  "g.dns-servers.vn: type A, class IN, addr 204.61.216.115": {
-                    "dns.resp.name": "g.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "204.61.216.115"
-                  },
-                  "g.dns-servers.vn: type AAAA, class IN, addr 2001:500:14:6115:ad::1": {
-                    "dns.resp.name": "g.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:500:14:6115:ad::1"
-                  },
-                  "b.dns-servers.vn: type A, class IN, addr 203.119.73.105": {
-                    "dns.resp.name": "b.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.73.105"
-                  },
-                  "b.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:1:2::105": {
-                    "dns.resp.name": "b.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:1:2::105"
-                  },
-                  "d.dns-servers.vn: type A, class IN, addr 203.119.44.105": {
-                    "dns.resp.name": "d.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.44.105"
-                  },
-                  "d.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:8000:2::105": {
-                    "dns.resp.name": "d.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:8000:2::105"
-                  },
-                  "f.dns-servers.vn: type A, class IN, addr 203.119.68.105": {
-                    "dns.resp.name": "f.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.68.105"
-                  },
-                  "f.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:d000:2::105": {
-                    "dns.resp.name": "f.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:d000:2::105"
-                  },
-                  "h.dns-servers.vn: type A, class IN, addr 202.47.142.105": {
-                    "dns.resp.name": "h.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "202.47.142.105"
-                  }
-                }
-              },
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 32,
-            "time": 2.696356945,
-            "wire_bytes": 74,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "198.41.0.4",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 34037,
-            "dst_port": 53,
-            "transport_header_bytes": 40,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": true,
-              "ack": false,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 33,
-            "time": 2.965585183,
-            "wire_bytes": 70,
-            "ip": {
-              "src": "198.41.0.4",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 34037,
-            "transport_header_bytes": 36,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": true,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 34,
-            "time": 2.965684026,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "198.41.0.4",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 34037,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 35,
-            "time": 2.965793428,
-            "wire_bytes": 96,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "198.41.0.4",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 34037,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x9c06",
-              "response": false,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": null,
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type A, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                }
-              },
-              "tcp_payload_bytes": 30,
-              "dns_length": "28"
-            },
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 36,
-            "time": 3.234483133,
-            "wire_bytes": 588,
-            "ip": {
-              "src": "198.41.0.4",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 34037,
-            "transport_header_bytes": 32,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x9c06",
-              "response": true,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": "0",
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "8",
-                "additional": "16"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type A, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                },
-                "Authoritative nameservers": {
-                  "vn: type NS, class IN, ns c.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.ns": "c.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns a.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "a.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns e.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "e.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns g.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "g.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns b.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "b.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns d.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "d.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns f.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "f.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns h.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "h.dns-servers.vn"
-                  }
-                },
-                "Additional records": {
-                  "c.dns-servers.vn: type A, class IN, addr 203.119.38.105": {
-                    "dns.resp.name": "c.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.38.105"
-                  },
-                  "c.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:c000:7::105": {
-                    "dns.resp.name": "c.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:c000:7::105"
-                  },
-                  "a.dns-servers.vn: type A, class IN, addr 194.0.1.18": {
-                    "dns.resp.name": "a.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "194.0.1.18"
-                  },
-                  "a.dns-servers.vn: type AAAA, class IN, addr 2001:678:4::12": {
-                    "dns.resp.name": "a.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:678:4::12"
-                  },
-                  "e.dns-servers.vn: type A, class IN, addr 203.119.60.105": {
-                    "dns.resp.name": "e.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.60.105"
-                  },
-                  "e.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:1000:2::105": {
-                    "dns.resp.name": "e.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:1000:2::105"
-                  },
-                  "g.dns-servers.vn: type A, class IN, addr 204.61.216.115": {
-                    "dns.resp.name": "g.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "204.61.216.115"
-                  },
-                  "g.dns-servers.vn: type AAAA, class IN, addr 2001:500:14:6115:ad::1": {
-                    "dns.resp.name": "g.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:500:14:6115:ad::1"
-                  },
-                  "b.dns-servers.vn: type A, class IN, addr 203.119.73.105": {
-                    "dns.resp.name": "b.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.73.105"
-                  },
-                  "b.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:1:2::105": {
-                    "dns.resp.name": "b.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:1:2::105"
-                  },
-                  "d.dns-servers.vn: type A, class IN, addr 203.119.44.105": {
-                    "dns.resp.name": "d.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.44.105"
-                  },
-                  "d.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:8000:2::105": {
-                    "dns.resp.name": "d.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:8000:2::105"
-                  },
-                  "f.dns-servers.vn: type A, class IN, addr 203.119.68.105": {
-                    "dns.resp.name": "f.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.68.105"
-                  },
-                  "f.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:d000:2::105": {
-                    "dns.resp.name": "f.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:d000:2::105"
-                  },
-                  "h.dns-servers.vn: type A, class IN, addr 202.47.142.105": {
-                    "dns.resp.name": "h.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "202.47.142.105"
-                  },
-                  "h.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:6000::105": {
-                    "dns.resp.name": "h.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:6000::105"
-                  }
-                }
-              },
-              "tcp_payload_bytes": 522,
-              "dns_length": "520"
-            },
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 37,
-            "time": 3.234517009,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "198.41.0.4",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 34037,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 38,
-            "time": 3.234973685,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "198.41.0.4",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 34037,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": true,
-              "rst": false
-            }
-          },
-          {
-            "frame": 39,
-            "time": 3.235271194,
-            "wire_bytes": 70,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "198.41.0.4",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 55503,
-            "dst_port": 53,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x8995",
-              "response": false,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": null,
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type A, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                }
-              },
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 40,
-            "time": 3.491826784,
-            "wire_bytes": 534,
-            "ip": {
-              "src": "198.41.0.4",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "udp",
-            "src_port": 53,
-            "dst_port": 55503,
-            "transport_header_bytes": 8,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x8995",
-              "response": true,
-              "truncated": true,
-              "opcode": "0",
-              "rcode": "0",
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "8",
-                "additional": "15"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type A, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                },
-                "Authoritative nameservers": {
-                  "vn: type NS, class IN, ns c.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.ns": "c.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns a.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "a.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns e.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "e.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns g.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "g.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns b.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "b.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns d.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "d.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns f.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "f.dns-servers.vn"
-                  },
-                  "vn: type NS, class IN, ns h.dns-servers.vn": {
-                    "dns.resp.name": "vn",
-                    "dns.resp.type": "2",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.ns": "h.dns-servers.vn"
-                  }
-                },
-                "Additional records": {
-                  "c.dns-servers.vn: type A, class IN, addr 203.119.38.105": {
-                    "dns.resp.name": "c.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.38.105"
-                  },
-                  "c.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:c000:7::105": {
-                    "dns.resp.name": "c.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:c000:7::105"
-                  },
-                  "a.dns-servers.vn: type A, class IN, addr 194.0.1.18": {
-                    "dns.resp.name": "a.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "194.0.1.18"
-                  },
-                  "a.dns-servers.vn: type AAAA, class IN, addr 2001:678:4::12": {
-                    "dns.resp.name": "a.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:678:4::12"
-                  },
-                  "e.dns-servers.vn: type A, class IN, addr 203.119.60.105": {
-                    "dns.resp.name": "e.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.60.105"
-                  },
-                  "e.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:1000:2::105": {
-                    "dns.resp.name": "e.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:1000:2::105"
-                  },
-                  "g.dns-servers.vn: type A, class IN, addr 204.61.216.115": {
-                    "dns.resp.name": "g.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "204.61.216.115"
-                  },
-                  "g.dns-servers.vn: type AAAA, class IN, addr 2001:500:14:6115:ad::1": {
-                    "dns.resp.name": "g.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:500:14:6115:ad::1"
-                  },
-                  "b.dns-servers.vn: type A, class IN, addr 203.119.73.105": {
-                    "dns.resp.name": "b.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.73.105"
-                  },
-                  "b.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:1:2::105": {
-                    "dns.resp.name": "b.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:1:2::105"
-                  },
-                  "d.dns-servers.vn: type A, class IN, addr 203.119.44.105": {
-                    "dns.resp.name": "d.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.44.105"
-                  },
-                  "d.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:8000:2::105": {
-                    "dns.resp.name": "d.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:8000:2::105"
-                  },
-                  "f.dns-servers.vn: type A, class IN, addr 203.119.68.105": {
-                    "dns.resp.name": "f.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "203.119.68.105"
-                  },
-                  "f.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:d000:2::105": {
-                    "dns.resp.name": "f.dns-servers.vn",
-                    "dns.resp.type": "28",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "16",
-                    "dns.aaaa": "2001:dc8:d000:2::105"
-                  },
-                  "h.dns-servers.vn: type A, class IN, addr 202.47.142.105": {
-                    "dns.resp.name": "h.dns-servers.vn",
-                    "dns.resp.type": "1",
-                    "dns.resp.class": "0x0001",
-                    "dns.resp.ttl": "172800",
-                    "dns.resp.len": "4",
-                    "dns.a": "202.47.142.105"
-                  }
-                }
-              },
-              "tcp_payload_bytes": null,
-              "dns_length": null
-            },
-            "tcp_flags": null
-          },
-          {
-            "frame": 41,
-            "time": 3.492264821,
-            "wire_bytes": 74,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "198.41.0.4",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 34039,
-            "dst_port": 53,
-            "transport_header_bytes": 40,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": true,
-              "ack": false,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 42,
-            "time": 3.502323824,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "198.41.0.4",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 34037,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": true,
-              "rst": false
-            }
-          },
-          {
-            "frame": 43,
-            "time": 3.502428741,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "198.41.0.4",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 34037,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 44,
-            "time": 3.760798436,
-            "wire_bytes": 70,
-            "ip": {
-              "src": "198.41.0.4",
-              "dst": "172.27.85.97",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 53,
-            "dst_port": 34039,
-            "transport_header_bytes": 36,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": true,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 45,
-            "time": 3.760919585,
-            "wire_bytes": 66,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "198.41.0.4",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 34039,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": false,
-            "dns_detail": null,
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 46,
-            "time": 3.761033202,
-            "wire_bytes": 96,
-            "ip": {
-              "src": "172.27.85.97",
-              "dst": "198.41.0.4",
-              "version": 4,
-              "header_bytes": 20
-            },
-            "transport": "tcp",
-            "src_port": 34039,
-            "dst_port": 53,
-            "transport_header_bytes": 32,
-            "dns": true,
-            "dns_detail": {
-              "id": "0x4a6c",
-              "response": false,
-              "truncated": false,
-              "opcode": "0",
-              "rcode": null,
-              "questions": [
-                {
-                  "name": "tuoitre.vn",
-                  "type": "1",
-                  "class": "0x0001"
-                }
-              ],
-              "counts": {
-                "queries": "1",
-                "answers": "0",
-                "auth_rr": "0",
-                "additional": "0"
-              },
-              "records": {
-                "Queries": {
-                  "tuoitre.vn: type A, class IN": {
-                    "dns.qry.name": "tuoitre.vn",
-                    "dns.qry.name.len": "10",
-                    "dns.count.labels": "2",
-                    "dns.qry.type": "1",
-                    "dns.qry.class": "0x0001"
-                  }
-                }
-              },
-              "tcp_payload_bytes": 30,
-              "dns_length": "28"
-            },
-            "tcp_flags": {
-              "syn": false,
-              "ack": true,
-              "fin": false,
-              "rst": false
-            }
-          },
-          {
-            "frame": 47,
-            "time": 511142.18771021,
             "wire_bytes": 70,
             "ip": {
               "src": "172.27.85.97",
@@ -2650,8 +256,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 48,
-            "time": 511142.324662709,
+            "frame": 2,
+            "time": 0.136952499,
             "wire_bytes": 118,
             "ip": {
               "src": "8.8.8.8",
@@ -2726,8 +332,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 49,
-            "time": 511142.32624756,
+            "frame": 3,
+            "time": 0.13853735,
             "wire_bytes": 70,
             "ip": {
               "src": "172.27.85.97",
@@ -2776,8 +382,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 50,
-            "time": 511142.422210854,
+            "frame": 4,
+            "time": 0.234500644,
             "wire_bytes": 135,
             "ip": {
               "src": "8.8.8.8",
@@ -2843,8 +449,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 51,
-            "time": 511142.500334002,
+            "frame": 5,
+            "time": 0.312623792,
             "wire_bytes": 74,
             "ip": {
               "src": "172.27.85.97",
@@ -2866,8 +472,8 @@
             }
           },
           {
-            "frame": 52,
-            "time": 511142.560019805,
+            "frame": 6,
+            "time": 0.372309595,
             "wire_bytes": 74,
             "ip": {
               "src": "8.8.8.8",
@@ -2889,8 +495,8 @@
             }
           },
           {
-            "frame": 53,
-            "time": 511142.560084697,
+            "frame": 7,
+            "time": 0.372374487,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -2912,8 +518,8 @@
             }
           },
           {
-            "frame": 54,
-            "time": 511142.56023279,
+            "frame": 8,
+            "time": 0.37252258,
             "wire_bytes": 96,
             "ip": {
               "src": "172.27.85.97",
@@ -2967,8 +573,8 @@
             }
           },
           {
-            "frame": 55,
-            "time": 511142.607062801,
+            "frame": 9,
+            "time": 0.419352591,
             "wire_bytes": 66,
             "ip": {
               "src": "8.8.8.8",
@@ -2990,8 +596,8 @@
             }
           },
           {
-            "frame": 56,
-            "time": 511142.607063096,
+            "frame": 10,
+            "time": 0.419352886,
             "wire_bytes": 66,
             "ip": {
               "src": "8.8.8.8",
@@ -3013,8 +619,8 @@
             }
           },
           {
-            "frame": 57,
-            "time": 511142.607063131,
+            "frame": 11,
+            "time": 0.419352921,
             "wire_bytes": 144,
             "ip": {
               "src": "8.8.8.8",
@@ -3094,8 +700,8 @@
             }
           },
           {
-            "frame": 58,
-            "time": 511142.607129451,
+            "frame": 12,
+            "time": 0.419419241,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -3117,8 +723,8 @@
             }
           },
           {
-            "frame": 59,
-            "time": 511142.60793028,
+            "frame": 13,
+            "time": 0.42022007,
             "wire_bytes": 74,
             "ip": {
               "src": "172.27.85.97",
@@ -3140,8 +746,8 @@
             }
           },
           {
-            "frame": 60,
-            "time": 511142.607980689,
+            "frame": 14,
+            "time": 0.420270479,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -3163,8 +769,8 @@
             }
           },
           {
-            "frame": 61,
-            "time": 511142.663239441,
+            "frame": 15,
+            "time": 0.475529231,
             "wire_bytes": 66,
             "ip": {
               "src": "8.8.8.8",
@@ -3186,8 +792,8 @@
             }
           },
           {
-            "frame": 62,
-            "time": 511142.663308302,
+            "frame": 16,
+            "time": 0.475598092,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -3209,8 +815,8 @@
             }
           },
           {
-            "frame": 63,
-            "time": 511142.705676987,
+            "frame": 17,
+            "time": 0.517966777,
             "wire_bytes": 74,
             "ip": {
               "src": "8.8.8.8",
@@ -3232,8 +838,8 @@
             }
           },
           {
-            "frame": 64,
-            "time": 511142.705809747,
+            "frame": 18,
+            "time": 0.518099537,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -3255,8 +861,8 @@
             }
           },
           {
-            "frame": 65,
-            "time": 511142.705989909,
+            "frame": 19,
+            "time": 0.518279699,
             "wire_bytes": 96,
             "ip": {
               "src": "172.27.85.97",
@@ -3310,8 +916,8 @@
             }
           },
           {
-            "frame": 66,
-            "time": 511142.810504628,
+            "frame": 20,
+            "time": 0.622794418,
             "wire_bytes": 66,
             "ip": {
               "src": "8.8.8.8",
@@ -3333,8 +939,8 @@
             }
           },
           {
-            "frame": 67,
-            "time": 511142.81050487,
+            "frame": 21,
+            "time": 0.62279466,
             "wire_bytes": 66,
             "ip": {
               "src": "8.8.8.8",
@@ -3356,8 +962,8 @@
             }
           },
           {
-            "frame": 68,
-            "time": 511142.810504906,
+            "frame": 22,
+            "time": 0.622794696,
             "wire_bytes": 161,
             "ip": {
               "src": "8.8.8.8",
@@ -3428,8 +1034,8 @@
             }
           },
           {
-            "frame": 69,
-            "time": 511142.810577206,
+            "frame": 23,
+            "time": 0.622866996,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -3451,8 +1057,8 @@
             }
           },
           {
-            "frame": 70,
-            "time": 511142.811060497,
+            "frame": 24,
+            "time": 0.623350287,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -3474,8 +1080,8 @@
             }
           },
           {
-            "frame": 71,
-            "time": 511143.003648529,
+            "frame": 25,
+            "time": 0.815938319,
             "wire_bytes": 59,
             "ip": {
               "src": "172.27.85.97",
@@ -3524,8 +1130,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 72,
-            "time": 511143.092950929,
+            "frame": 26,
+            "time": 0.905240719,
             "wire_bytes": 66,
             "ip": {
               "src": "8.8.8.8",
@@ -3547,8 +1153,8 @@
             }
           },
           {
-            "frame": 73,
-            "time": 511143.093002348,
+            "frame": 27,
+            "time": 0.905292138,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -3570,8 +1176,8 @@
             }
           },
           {
-            "frame": 74,
-            "time": 511143.093028929,
+            "frame": 28,
+            "time": 0.905318719,
             "wire_bytes": 270,
             "ip": {
               "src": "8.8.8.8",
@@ -3726,8 +1332,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 75,
-            "time": 511143.216700632,
+            "frame": 29,
+            "time": 1.028990422,
             "wire_bytes": 78,
             "ip": {
               "src": "172.27.85.97",
@@ -3776,8 +1382,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 76,
-            "time": 511143.29157483,
+            "frame": 30,
+            "time": 1.10386462,
             "wire_bytes": 94,
             "ip": {
               "src": "8.8.8.8",
@@ -3836,8 +1442,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 77,
-            "time": 511143.429115633,
+            "frame": 31,
+            "time": 1.241405423,
             "wire_bytes": 70,
             "ip": {
               "src": "172.27.85.97",
@@ -3886,8 +1492,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 78,
-            "time": 511143.580299503,
+            "frame": 32,
+            "time": 1.392589293,
             "wire_bytes": 534,
             "ip": {
               "src": "198.41.0.4",
@@ -4124,8 +1730,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 79,
-            "time": 511143.580974381,
+            "frame": 33,
+            "time": 1.393264171,
             "wire_bytes": 74,
             "ip": {
               "src": "172.27.85.97",
@@ -4147,8 +1753,8 @@
             }
           },
           {
-            "frame": 80,
-            "time": 511143.724833783,
+            "frame": 34,
+            "time": 1.537123573,
             "wire_bytes": 70,
             "ip": {
               "src": "198.41.0.4",
@@ -4170,8 +1776,8 @@
             }
           },
           {
-            "frame": 81,
-            "time": 511143.724924387,
+            "frame": 35,
+            "time": 1.537214177,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -4193,8 +1799,8 @@
             }
           },
           {
-            "frame": 82,
-            "time": 511143.724991429,
+            "frame": 36,
+            "time": 1.537281219,
             "wire_bytes": 96,
             "ip": {
               "src": "172.27.85.97",
@@ -4248,8 +1854,8 @@
             }
           },
           {
-            "frame": 83,
-            "time": 511143.837968734,
+            "frame": 37,
+            "time": 1.650258524,
             "wire_bytes": 588,
             "ip": {
               "src": "198.41.0.4",
@@ -4499,8 +2105,8 @@
             }
           },
           {
-            "frame": 84,
-            "time": 511143.838047133,
+            "frame": 38,
+            "time": 1.650336923,
             "wire_bytes": 66,
             "ip": {
               "src": "198.41.0.4",
@@ -4522,8 +2128,8 @@
             }
           },
           {
-            "frame": 85,
-            "time": 511143.838190162,
+            "frame": 39,
+            "time": 1.650479952,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -4545,8 +2151,8 @@
             }
           },
           {
-            "frame": 86,
-            "time": 511143.839542363,
+            "frame": 40,
+            "time": 1.651832153,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -4568,8 +2174,8 @@
             }
           },
           {
-            "frame": 87,
-            "time": 511143.956856008,
+            "frame": 41,
+            "time": 1.769145798,
             "wire_bytes": 66,
             "ip": {
               "src": "198.41.0.4",
@@ -4591,8 +2197,8 @@
             }
           },
           {
-            "frame": 88,
-            "time": 511143.956905027,
+            "frame": 42,
+            "time": 1.769194817,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -4614,8 +2220,8 @@
             }
           },
           {
-            "frame": 89,
-            "time": 511144.005616099,
+            "frame": 43,
+            "time": 1.817905889,
             "wire_bytes": 70,
             "ip": {
               "src": "172.27.85.97",
@@ -4664,8 +2270,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 90,
-            "time": 511144.256005317,
+            "frame": 44,
+            "time": 2.068295107,
             "wire_bytes": 534,
             "ip": {
               "src": "198.41.0.4",
@@ -4902,8 +2508,8 @@
             "tcp_flags": null
           },
           {
-            "frame": 91,
-            "time": 511144.257176562,
+            "frame": 45,
+            "time": 2.069466352,
             "wire_bytes": 74,
             "ip": {
               "src": "172.27.85.97",
@@ -4925,8 +2531,8 @@
             }
           },
           {
-            "frame": 92,
-            "time": 511144.39539339,
+            "frame": 46,
+            "time": 2.20768318,
             "wire_bytes": 70,
             "ip": {
               "src": "198.41.0.4",
@@ -4948,8 +2554,8 @@
             }
           },
           {
-            "frame": 93,
-            "time": 511144.395492227,
+            "frame": 47,
+            "time": 2.207782017,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -4971,8 +2577,8 @@
             }
           },
           {
-            "frame": 94,
-            "time": 511144.395619385,
+            "frame": 48,
+            "time": 2.207909175,
             "wire_bytes": 96,
             "ip": {
               "src": "172.27.85.97",
@@ -5026,8 +2632,8 @@
             }
           },
           {
-            "frame": 95,
-            "time": 511144.497142209,
+            "frame": 49,
+            "time": 2.309431999,
             "wire_bytes": 588,
             "ip": {
               "src": "198.41.0.4",
@@ -5277,8 +2883,8 @@
             }
           },
           {
-            "frame": 96,
-            "time": 511144.497143293,
+            "frame": 50,
+            "time": 2.309433083,
             "wire_bytes": 66,
             "ip": {
               "src": "198.41.0.4",
@@ -5300,8 +2906,8 @@
             }
           },
           {
-            "frame": 97,
-            "time": 511144.497184432,
+            "frame": 51,
+            "time": 2.309474222,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -5323,8 +2929,8 @@
             }
           },
           {
-            "frame": 98,
-            "time": 511144.500032916,
+            "frame": 52,
+            "time": 2.312322706,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",
@@ -5346,8 +2952,8 @@
             }
           },
           {
-            "frame": 99,
-            "time": 511144.635724121,
+            "frame": 53,
+            "time": 2.448013911,
             "wire_bytes": 66,
             "ip": {
               "src": "198.41.0.4",
@@ -5369,8 +2975,8 @@
             }
           },
           {
-            "frame": 100,
-            "time": 511144.635937093,
+            "frame": 54,
+            "time": 2.448226883,
             "wire_bytes": 66,
             "ip": {
               "src": "172.27.85.97",

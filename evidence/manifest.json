@@ -1,7 +1,7 @@
 [
   {
-    "file": "dns-31-truncated.png",
-    "caption": "Phản hồi UDP của root (khung 31): TC=1, AA=0, RA=0. Byte độ dài UDP 01 f4 = 500; các bộ đếm DNS trên dây 00 00 / 00 08 / 00 0f tương ứng Answer/Authority/Additional = 0/8/15.",
+    "file": "dns-root-truncated.png",
+    "caption": "Root UDP response khung 32: TC=1, AA=0, RA=0; UDP length 500 byte và DNS counts Answer/Authority/Additional = 0/8/15.",
     "boxes": [
       [
         83,
@@ -48,12 +48,12 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/dns_udp_tcp.pcapng",
-    "source_filter": "frame.number == 31",
-    "selected_frame": 31
+    "source_filter": "frame.number == 32",
+    "selected_frame": 32
   },
   {
     "file": "dns-udp-flags.png",
-    "caption": "DNS phản hồi khung 4: mã giao dịch 0x92ee và các cờ QR/Opcode/AA/TC/RD/RA/RCODE được mở để đối chiếu với truy vấn khung 3.",
+    "caption": "UDP response khung 2: ID=0x6de3; các cờ QR/Opcode/AA/TC/RD/RA/RCODE được mở để đối chiếu với query khung 1.",
     "boxes": [
       [
         47,
@@ -100,12 +100,12 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/dns_udp_tcp.pcapng",
-    "source_filter": "frame.number == 3 || frame.number == 4",
-    "selected_frame": 4
+    "source_filter": "frame.number == 1 || frame.number == 2",
+    "selected_frame": 2
   },
   {
     "file": "dns-udp-record.png",
-    "caption": "DNS khung 4: các trường bản ghi A gồm tên, kiểu, lớp, TTL=300, RDLENGTH=4 và địa chỉ; thời gian phản hồi 61.516 ms.",
+    "caption": "UDP response khung 2: ba RR A/IN, TTL=300 s, RDLENGTH=4 và địa chỉ IPv4; thời gian query 1 → response 2 là 136.952499 ms.",
     "boxes": [
       [
         160,
@@ -128,7 +128,7 @@
       [
         87,
         2035,
-        580,
+        599,
         41
       ]
     ],
@@ -151,17 +151,17 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/dns_udp_tcp.pcapng",
-    "source_filter": "frame.number == 4",
-    "selected_frame": 4
+    "source_filter": "frame.number == 2",
+    "selected_frame": 2
   },
   {
     "file": "dns-tcp-session.png",
-    "caption": "DNS TCP khung 7–17: SYN/SYN-ACK/ACK, truy vấn/phản hồi, FIN từ client ở khung 15 và đóng kết nối ở khung 16/17; khung 14 thuộc kết nối thứ hai bị chồng lấp.",
+    "caption": "DNS TCP stream 0: handshake 5/6/7; query/response 8/11; client gửi FIN 14, server FIN/ACK 15, client ACK 16. Khung 13 mở stream 1 nên không nằm trong bộ lọc này.",
     "boxes": [
       [
         8,
         218,
-        1363,
+        1364,
         431
       ]
     ],
@@ -173,7 +173,7 @@
       [
         0,
         174,
-        1379,
+        1380,
         485
       ]
     ],
@@ -185,17 +185,17 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/dns_udp_tcp.pcapng",
-    "source_filter": "frame.number >= 7 && frame.number <= 17",
-    "selected_frame": 10
+    "source_filter": "tcp.stream == 0",
+    "selected_frame": 8
   },
   {
     "file": "dns-tcp-length28.png",
-    "caption": "DNS khung 10: tiền tố độ dài thông điệp TCP 0x001c = 28 byte, đứng trước mã giao dịch 0x1d2e.",
+    "caption": "TCP query khung 8: tiền tố DNS length 00 1c = 28 byte, đứng trước Transaction ID 0xfafd; TCP payload dài 30 byte.",
     "boxes": [
       [
         80,
         934,
-        438,
+        437,
         41
       ],
       [
@@ -236,12 +236,12 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/dns_udp_tcp.pcapng",
-    "source_filter": "frame.number == 10",
-    "selected_frame": 10
+    "source_filter": "frame.number == 8",
+    "selected_frame": 8
   },
   {
     "file": "dns-question-encoding.png",
-    "caption": "DNS Question của truy vấn UDP khung 3: tuoitre.vn, kiểu A/lớp IN; các nhãn độ dài 07 và 02 cùng byte kết thúc 00 được chọn trong packet bytes.",
+    "caption": "Question của UDP query khung 1: tuoitre.vn, kiểu A/lớp IN. Packet bytes chọn các nhãn 07, 02 và nhãn gốc kết thúc 00.",
     "boxes": [
       [
         160,
@@ -282,18 +282,18 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/dns_udp_tcp.pcapng",
-    "source_filter": "frame.number == 3",
-    "selected_frame": 3
+    "source_filter": "frame.number == 1",
+    "selected_frame": 1
   },
   {
     "file": "dns-root-fallback-sequence.png",
-    "caption": "DNS chuyển sang TCP tại các khung 30–38: UDP ở khung 30/31, sau đó SYN 32, SYN-ACK 33, ACK 34, truy vấn 35 và phản hồi 36.",
+    "caption": "Fallback root lần đầu: UDP query/TC response 31/32, TCP handshake 33/34/35 rồi DNS query/response 36/37. TCP response nhận được đầy đủ.",
     "boxes": [
       [
         8,
         218,
-        1363,
-        355
+        1364,
+        279
       ]
     ],
     "experiments": [
@@ -303,8 +303,8 @@
       [
         0,
         174,
-        1379,
-        409
+        1380,
+        333
       ]
     ],
     "text_px": 32,
@@ -315,12 +315,12 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/dns_udp_tcp.pcapng",
-    "source_filter": "frame.number >= 30 && frame.number <= 38",
-    "selected_frame": 36
+    "source_filter": "frame.number >= 31 && frame.number <= 37",
+    "selected_frame": 37
   },
   {
     "file": "dns-root-referral.png",
-    "caption": "DNS phản hồi TCP khung 36: Length=520, Answer=0, Authority=8, Additional=16; danh sách NS giới thiệu zone vn và các bản ghi glue A/AAAA.",
+    "caption": "TCP response khung 49 của lượt set debug: DNS length 520, TC=0, Answer=0, Authority=8, Additional=16; NS referral cho vn cùng glue A/AAAA.",
     "boxes": [
       [
         83,
@@ -367,8 +367,8 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/dns_udp_tcp.pcapng",
-    "source_filter": "frame.number == 36",
-    "selected_frame": 36
+    "source_filter": "frame.number == 49",
+    "selected_frame": 49
   },
   {
     "file": "smtp-handshake-ack.png",
@@ -1015,7 +1015,7 @@
   },
   {
     "file": "dns-root-discovery.png",
-    "caption": "DNS khung 25/28/29: truy vấn NS cho <Root>, tra cứu A của a.root-servers.net, câu trả lời 198.41.0.4 và TTL=259190.",
+    "caption": "Root discovery: NS query/response 25/28 cho tên gốc; A query/response 29/30 cho a.root-servers.net. Response 30 trả 198.41.0.4, TTL=259181 s.",
     "boxes": [
       [
         87,
@@ -1055,8 +1055,8 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/dns_udp_tcp.pcapng",
-    "source_filter": "frame.number == 25 || frame.number == 28 || frame.number == 29",
-    "selected_frame": 29
+    "source_filter": "frame.number == 25 || frame.number == 28 || frame.number == 29 || frame.number == 30",
+    "selected_frame": 30
   },
   {
     "file": "smtp-helo-sequence.png",
@@ -1214,7 +1214,7 @@
   },
   {
     "file": "dns-udp-query-header.png",
-    "caption": "DNS UDP khung 3/4: cổng client 44185 ↔ server 53 và UDP length 36/84. Truy vấn khung 3 có ID=0x92ee, flags=0x0100, số lượng bản ghi 1/0/0/0.",
+    "caption": "Phiên DNS xác minh, khung 1/2: client UDP 50860 ↔ server 53, UDP length 36/84. Query khung 1 có ID=0x6de3, flags=0x0100 và counts 1/0/0/0.",
     "boxes": [
       [
         8,
@@ -1260,17 +1260,17 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/dns_udp_tcp.pcapng",
-    "source_filter": "frame.number == 3 || frame.number == 4",
-    "selected_frame": 3
+    "source_filter": "frame.number == 1 || frame.number == 2",
+    "selected_frame": 1
   },
   {
     "file": "dns-tcp-response76.png",
-    "caption": "DNS phản hồi TCP khung 12: độ dài được giải mã là 76 (0x004c), ID=0x1d2e và ba bản ghi Answer.",
+    "caption": "TCP response khung 11: DNS length 00 4c = 76 byte, Transaction ID 0xfafd và ba Answer RR A/IN; TCP payload dài 78 byte.",
     "boxes": [
       [
         80,
         896,
-        438,
+        437,
         79
       ],
       [
@@ -1282,13 +1282,13 @@
       [
         160,
         1466,
-        457,
+        419,
         41
       ],
       [
         160,
         1732,
-        419,
+        457,
         41
       ],
       [
@@ -1317,16 +1317,16 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/dns_udp_tcp.pcapng",
-    "source_filter": "frame.number == 12",
-    "selected_frame": 12
+    "source_filter": "frame.number == 11",
+    "selected_frame": 11
   },
   {
     "file": "dns-root-qname.png",
-    "caption": "Truy vấn NS root ở khung 25: Name=<Root>, Type=NS, Class=IN; QNAME được chọn chỉ chiếm một byte 00 trong packet bytes. Ảnh Wireshark trên màn hình ảo WSL, đọc lại capture thật.",
+    "caption": "NS query khung 25: Name=<Root>, Type=NS, Class=IN. QNAME được chọn chỉ chiếm một byte 00 trong packet bytes.",
     "boxes": [
       [
         160,
-        1466,
+        1314,
         780,
         78
       ],
@@ -1349,7 +1349,7 @@
     "panels": [
       [
         0,
-        1278,
+        1126,
         1180,
         268
       ],
@@ -1357,7 +1357,7 @@
         1924,
         705,
         1640,
-        162
+        174
       ]
     ],
     "text_px": 32,

@@ -18,7 +18,7 @@ SMTP dùng `smtp-2026.pcapng` thầy cho, không nộp lại trong ZIP. Số gó
 
 Thu trên eth0 Ubuntu WSL, không capture filter. Sau khi dừng, TShark lọc lưu lượng liên quan tạo bản public. Bản chưa lọc chỉ giữ cục bộ tại private-captures/, loại khỏi Git. Các bảng tách DNS nền và flow traceroute.
 
-Bản DNS gồm hai lần đo: khung 1–46 là lần cũ, khung 47–100 là phiên xác minh hoàn chỉnh ngày 08/12/2026. Giữ nguyên byte và số thứ tự 46 khung cũ để kiểm chứng ảnh/số liệu. Lần cũ có console TCP timeout và thiếu response debug cuối; phiên mới chờ từng lệnh hoàn tất, có phản hồi forced TCP và đủ cả hai fallback. Không trộn hai lần đo để tính RTT. Transcript mới: `logs/verified-dns-20261208/nslookup-session.txt`. UDP trace dừng TTL20, ICMP tới đích TTL13.
+Bản DNS nộp chỉ chứa phiên xác minh hoàn chỉnh ngày 08/12/2026: **54 frame**, đánh số 1–54. Từng byte packet và timestamp gốc được giữ nguyên khi lọc từ capture không đặt capture filter (80 frame). Phiên này có UDP, forced TCP thành công và đủ hai lượt TC/fallback, khớp transcript `logs/verified-dns-20261208/nslookup-session.txt`. Toàn bộ ảnh, bảng và phân tích DNS dùng cùng phiên này. Lịch sử lần đo cũ chỉ còn trong Git/log cũ; không dùng làm bằng chứng trong PDF hiện tại. UDP trace dừng TTL20, ICMP tới đích TTL13.
 
 ## Tái tạo
 
@@ -37,4 +37,4 @@ main.py tạo JSON/HTML hỗ trợ; PDF dùng các phần phân tích đã đố
 
 ## Bản rà cuối và dàn trang
 
-Bản PDF dùng bìa tham khảo báo cáo OOP được cung cấp, mục lục có liên kết, bố cục một cột và Times New Roman 11 pt; bảng/caption đồng nhất. Mỗi ảnh DNS/traceroute đi liền console thật; SMTP đi liền trích luồng offline được ghi rõ nguồn. Log đầy đủ vẫn ở phụ lục. Đã sửa tổng ICMP probes thành 50, thời gian UDP A+AAAA thành 114.190239 ms và cách so thời gian fallback. Toàn bộ 30 ảnh GUI, kể cả QNAME root byte00 và Echo probes đầu/cuối, được chụp lại trong Xvfb riêng của WSL, không điều khiển desktop Windows; nguồn ảnh tại `docs/VIRTUAL_SCREENSHOT_PROVENANCE.md`. Các bảng byte/trường ở phụ lục C vẫn giữ để đối chiếu. Chi tiết từng câu: `docs/SUBMISSION_REVIEW.md`; lần rà mới nhất: `docs/E2E_REVIEW_2026-12-08.md`.
+Bản PDF dùng bìa tham khảo báo cáo OOP được cung cấp, mục lục có liên kết, bố cục một cột và Times New Roman 11 pt; bảng/caption đồng nhất. Các câu được đánh số theo 13 thí nghiệm. Ảnh có chung console được gom cùng trang để giảm lặp; mỗi ảnh vẫn đi liền caption và console thật, hoặc trích luồng SMTP offline được ghi rõ nguồn. Log đầy đủ ở phụ lục. Đã tính lại toàn bộ số liệu DNS từ phiên 54 frame; phân biệt dữ liệu quan sát với giả thuyết về retransmission và chênh lệch RTT. Toàn bộ 30 ảnh GUI là PNG 3840×2400, cùng theme/font, chụp trong Xvfb riêng của WSL, không điều khiển desktop Windows; nguồn ảnh tại `docs/VIRTUAL_SCREENSHOT_PROVENANCE.md`. Các bảng byte/trường ở phụ lục C vẫn giữ để đối chiếu. Chi tiết: `docs/SUBMISSION_REVIEW.md`, `docs/FINAL_HD_REVIEW.md` và `docs/E2E_REVIEW_2026-12-08.md`.

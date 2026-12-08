@@ -2,8 +2,8 @@
   {
     "file": "dns-udp-query-header.png",
     "source": "Package/dns_udp_tcp.pcapng",
-    "filter": "frame.number == 3 || frame.number == 4",
-    "frame": 3,
+    "filter": "frame.number == 1 || frame.number == 2",
+    "frame": 1,
     "expand": [
       "Domain Name System"
     ],
@@ -20,8 +20,8 @@
   {
     "file": "dns-udp-flags.png",
     "source": "Package/dns_udp_tcp.pcapng",
-    "filter": "frame.number == 3 || frame.number == 4",
-    "frame": 4,
+    "filter": "frame.number == 1 || frame.number == 2",
+    "frame": 2,
     "expand": [
       "Domain Name System"
     ],
@@ -40,8 +40,8 @@
   {
     "file": "dns-udp-record.png",
     "source": "Package/dns_udp_tcp.pcapng",
-    "filter": "frame.number == 4",
-    "frame": 4,
+    "filter": "frame.number == 2",
+    "frame": 2,
     "expand": [
       "Domain Name System"
     ],
@@ -64,8 +64,8 @@
   {
     "file": "dns-question-encoding.png",
     "source": "Package/dns_udp_tcp.pcapng",
-    "filter": "frame.number == 3",
-    "frame": 3,
+    "filter": "frame.number == 1",
+    "frame": 1,
     "expand": [
       "Domain Name System"
     ],
@@ -83,8 +83,8 @@
   {
     "file": "dns-tcp-session.png",
     "source": "Package/dns_udp_tcp.pcapng",
-    "filter": "frame.number >= 7 && frame.number <= 17",
-    "frame": 10,
+    "filter": "tcp.stream == 0",
+    "frame": 8,
     "expand": [],
     "targets": [
       "\\[SYN\\]",
@@ -98,8 +98,8 @@
   {
     "file": "dns-tcp-length28.png",
     "source": "Package/dns_udp_tcp.pcapng",
-    "filter": "frame.number == 10",
-    "frame": 10,
+    "filter": "frame.number == 8",
+    "frame": 8,
     "expand": [
       "Domain Name System"
     ],
@@ -113,8 +113,8 @@
   {
     "file": "dns-tcp-response76.png",
     "source": "Package/dns_udp_tcp.pcapng",
-    "filter": "frame.number == 12",
-    "frame": 12,
+    "filter": "frame.number == 11",
+    "frame": 11,
     "expand": [
       "Domain Name System"
     ],
@@ -132,8 +132,8 @@
   {
     "file": "dns-root-discovery.png",
     "source": "Package/dns_udp_tcp.pcapng",
-    "filter": "frame.number == 25 || frame.number == 28 || frame.number == 29",
-    "frame": 29,
+    "filter": "frame.number == 25 || frame.number == 28 || frame.number == 29 || frame.number == 30",
+    "frame": 30,
     "expand": [
       "Domain Name System"
     ],
@@ -173,8 +173,8 @@
   {
     "file": "dns-root-fallback-sequence.png",
     "source": "Package/dns_udp_tcp.pcapng",
-    "filter": "frame.number >= 30 && frame.number <= 38",
-    "frame": 36,
+    "filter": "frame.number >= 31 && frame.number <= 37",
+    "frame": 37,
     "expand": [],
     "targets": [
       "Truncated",
@@ -186,10 +186,10 @@
     "columns": "\"No.\",\"%m\",\"Time\",\"%t\",\"Proto\",\"%p\",\"QR\",\"%Cus:dns.flags.response:0:U\",\"TC\",\"%Cus:dns.flags.truncated:0:U\",\"TCP flags\",\"%Cus:tcp.flags:0:U\",\"DNS length\",\"%Cus:dns.length:0:U\",\"Context\",\"%i\""
   },
   {
-    "file": "dns-31-truncated.png",
+    "file": "dns-root-truncated.png",
     "source": "Package/dns_udp_tcp.pcapng",
-    "filter": "frame.number == 31",
-    "frame": 31,
+    "filter": "frame.number == 32",
+    "frame": 32,
     "expand": [
       "User Datagram Protocol",
       "Domain Name System"
@@ -207,8 +207,8 @@
   {
     "file": "dns-root-referral.png",
     "source": "Package/dns_udp_tcp.pcapng",
-    "filter": "frame.number == 36",
-    "frame": 36,
+    "filter": "frame.number == 49",
+    "frame": 49,
     "expand": [
       "Domain Name System"
     ],

@@ -4,7 +4,11 @@
 
 ## Thực nghiệm 6 — Kết nối và cổng
 
+**Câu 6.1 — Giao thức, cổng và vai trò.**
+
 SMTP chạy trên TCP. Client dùng cổng nguồn tạm thời 51319 và kết nối tới cổng dịch vụ 25 của server. TCP cung cấp luồng byte tin cậy, có thứ tự, phát hiện mất segment và truyền lại; SMTP dựa vào luồng này để trao đổi các lệnh và phản hồi theo đúng thứ tự.
+
+**Câu 6.2 — Yêu cầu kết nối, bắt tay và MSS.**
 
 Packet 1 là yêu cầu kết nối của client (SYN), tức “telnet request” trong câu hỏi. Cờ SYN đánh dấu bước bắt đầu thiết lập kết nối. Bắt tay ba bước:
 
@@ -14,15 +18,23 @@ Packet 1 là yêu cầu kết nối của client (SYN), tức “telnet request�
 | 2 | Server → client | SYN, ACK | 0 | 1 | 1363 byte |
 | 3 | Client → server | ACK | 1 | 1 | Không có MSS trong packet này |
 
-MSS xuất hiện trong tùy chọn TCP của hai SYN: client quảng bá 1460 byte (packet 1), server quảng bá 1363 byte (packet 2). Packet 4 là lời chào SMTP `220 smtp-unencrypted.stanford.edu ESMTP Postfix` từ server. Server gửi thông điệp ứng dụng đầu tiên; client gửi lệnh sau lời chào.
+MSS xuất hiện trong tùy chọn TCP của hai SYN: client quảng bá 1460 byte (packet 1), server quảng bá 1363 byte (packet 2).
+
+**Câu 6.3 — Lời chào ứng dụng đầu tiên.**
+
+Packet 4 là lời chào SMTP `220 smtp-unencrypted.stanford.edu ESMTP Postfix` từ server. Server gửi thông điệp ứng dụng đầu tiên; client gửi lệnh sau lời chào.
 
 ## Thực nghiệm 7 — Số thứ tự và xác nhận
 
+**Câu 7.1 — ACK của lời chào 220.**
+
 Client xác nhận lời chào `220` trong packet 5 với `ACK=50`. Lời chào ở packet 4 có `Seq=1` và `TCP payload length=49`, vì vậy byte kế tiếp server sẽ gửi có số thứ tự `1 + 49 = 50`; ACK 50 xác nhận đã nhận đủ 49 byte.
+
+**Câu 7.2 — Số thứ tự mà SYN chiếm.**
 
 Không có byte payload ứng dụng nào đứng trước lời chào. SYN của server ở packet 2 chiếm một số thứ tự TCP dù không mang dữ liệu SMTP; vì vậy payload đầu tiên bắt đầu tại Seq 1, dài 49 byte và kết thúc ở ACK 50. Tương tự, packet 5 của client có `Seq=1`: SYN của client ở packet 1 chiếm Seq 0; packet 5 không có payload.
 
-Độ dài TCP 49 byte của lời chào ở packet 4 cùng ACK 50 ở packet 5 được thể hiện trong `evidence/smtp-greeting49.png`.
+**Câu 7.3 — Kiểm tra Seq + Len ở hai chiều.**
 
 | Dữ liệu | Packet | Seq | TCP payload | Seq kế tiếp | Packet ACK xác nhận |
 |---|---:|---:|---:|---:|---:|
@@ -32,6 +44,8 @@ Không có byte payload ứng dụng nào đứng trước lời chào. SYN củ
 Hai phép tính khớp: `1 + 30 = 31` và `50 + 35 = 85`.
 
 ## Thực nghiệm 8 — Trao đổi SMTP
+
+**Câu 8.1 — Số packet, lệnh/phản hồi và lớp mã trả lời.**
 
 Bộ lọc `tcp.len > 0` cho **19 packet**. Trong đó có lệnh/phản hồi SMTP, các đoạn dữ liệu email và một lần gửi lại TCP (packet 15). Bảng liệt kê toàn bộ trao đổi ứng dụng theo thứ tự; các packet ACK không payload không được tính trong 19 packet.
 
@@ -59,13 +73,21 @@ Bộ lọc `tcp.len > 0` cho **19 packet**. Trong đó có lệnh/phản hồi S
 
 Các mã phản hồi lớp **2xx** cho biết thao tác thành công; **3xx** yêu cầu client tiếp tục cung cấp thông tin hoặc dữ liệu; **4xx** là lỗi tạm thời (có thể thử lại sau); **5xx** là lỗi lâu dài/từ chối thao tác trong trạng thái hiện tại.
 
-**Envelope và header thư:** `MAIL FROM` ở packet 10 đặt người gửi là `ms.frizzle@MagicSchoolBus.com`; `RCPT TO` ở packet 14 đặt người nhận là `emarx1@stanford.edu`. Sau DATA, packet 24 và 26 có header `From: ms.frizzle@MagicSchoolBus.com` và `To: emarx1@stanford.edu`; packet 28 có `Subject: Field trip`. Server định tuyến thư theo envelope SMTP (`MAIL FROM`/`RCPT TO`), còn header From/To/Subject là thông tin thư người nhận đọc được. Giá trị From/To trong capture này trùng với địa chỉ envelope tương ứng.
+**Câu 8.2 — Envelope và header thư.**
+
+`MAIL FROM` ở packet 10 đặt người gửi là `ms.frizzle@MagicSchoolBus.com`; `RCPT TO` ở packet 14 đặt người nhận là `emarx1@stanford.edu`. Sau DATA, packet 24 và 26 có header `From: ms.frizzle@MagicSchoolBus.com` và `To: emarx1@stanford.edu`; packet 28 có `Subject: Field trip`. Server định tuyến thư theo envelope SMTP (`MAIL FROM`/`RCPT TO`), còn header From/To/Subject là thông tin thư người nhận đọc được. Giá trị From/To trong capture này trùng với địa chỉ envelope tương ứng.
+
+**Câu 8.3 — Dấu kết thúc DATA và packet IMF.**
 
 Sau phản hồi 354 ở packet 22, nội dung được gửi trong các packet 24, 26, 28, 30, 32 và 34. Packet 34 có TCP payload `2e:0d:0a`, tức `.<CR><LF>` (`.\r\n`), là dấu kết thúc nội dung DATA. SMTP dùng dòng chỉ có dấu chấm này để báo rằng phần thân thư đã xong. Wireshark reassemble nội dung và hiển thị lớp IMF ở packet 34: From, To, Subject và message text. Capture đánh dấu packet này có `smtp.eom`; nội dung IMF được reassemble từ sáu fragment.
 
-Capture là SMTP không mã hóa: người quan sát lưu lượng có thể đọc lệnh, địa chỉ envelope, header và nội dung thư; ví dụ capture này để lộ chủ đề `Field trip` và phần thân `Today we're going inside a TCP packet. Seat belts, everyone!`. Lệnh `AUTH` dùng để xác thực tài khoản và cho server áp dụng quyền gửi tương ứng; bản thân AUTH không mã hóa phiên. Nếu AUTH được gửi khi chưa có TLS, thông tin xác thực có thể bị đọc trên đường truyền. STARTTLS nâng kết nối SMTP hiện tại lên TLS sau bước thương lượng; từ đó TLS mã hóa thông tin xác thực và nội dung ứng dụng trên đường truyền. Không thấy lệnh AUTH hay mật khẩu trong các packet đã giải mã, nên capture này không cho thấy thông tin xác thực đã được gửi hoặc bị lộ. Cổng 25 thường dùng cho truyền thư giữa máy chủ; gửi thư có xác thực (submission) thường dùng cổng 587 với STARTTLS hoặc cổng 465 với implicit TLS. Capture hiện tại chỉ chứng minh kết nối tới cổng 25 và không cho thấy STARTTLS/TLS.
+**Câu 8.4 — Nội dung lộ ra và bảo mật submission.**
+
+Capture là SMTP không mã hóa: người quan sát lưu lượng có thể đọc lệnh, địa chỉ envelope, header và nội dung thư; ví dụ chủ đề `Field trip` và phần thân `Today we're going inside a TCP packet. Seat belts, everyone!`. `AUTH` xác thực tài khoản và quyền gửi, nhưng tự nó không mã hóa phiên. Nếu chưa có TLS, thông tin xác thực có thể bị đọc trên đường truyền. STARTTLS nâng kết nối hiện tại lên TLS sau thương lượng; TLS mã hóa thông tin xác thực và nội dung ứng dụng. Cổng 25 thường dùng truyền thư giữa máy chủ; submission có xác thực thường dùng 587 với STARTTLS hoặc 465 với implicit TLS. Capture này chỉ có kết nối cổng 25, không thấy AUTH, mật khẩu hay STARTTLS/TLS, nên không kết luận thông tin xác thực đã được gửi hoặc bị lộ.
 
 ## Thực nghiệm 9 — Truyền lại, ACK lặp và đóng kết nối
+
+**Câu 9.1 — Các packet bị Wireshark đánh dấu.**
 
 Wireshark đánh dấu packet 15 là **TCP Retransmission (suspected retransmission)** của packet 14; packet 17 là **Duplicate ACK (#1)** của ACK trong packet 16. So sánh:
 
@@ -76,7 +98,13 @@ Wireshark đánh dấu packet 15 là **TCP Retransmission (suspected retransmiss
 | 16 | ACK đầu, được Wireshark gắn với packet 14 | 99 | 103 | 0 | 997623249 |
 | 17 | Duplicate ACK #1, ACK trùng packet 16 | 99 | 103 | 0 | 997623294 |
 
-Packet 14 và 15 có cùng Seq, Ack và chiều dài payload: cả hai mang cùng 30 byte, bắt đầu tại Seq 73. Packet 16 xác nhận đến byte kế tiếp 103 (`73 + 30`), nên packet 14 đã tới được server. TSecr của packet 16 là `997623249`, bằng TSval của packet 14; TSecr của packet 17 là `997623294`, bằng TSval của packet 15. Thời điểm cũng cho thấy vì sao đã có lần gửi lại: packet 15 xuất hiện 44.983 ms sau packet 14, còn ACK 16 tới sau packet 14 46.644 ms — ACK gốc chỉ về client khoảng 1.661 ms sau khi client đã gửi lại segment. Packet 17 theo sau packet 16 khoảng 4 µs, lặp ACK 103; TSecr khớp TSval của packet 15, cho thấy server đã nhận bản gửi lại và ACK lặp lại. Vì vậy packet 14 không bị mất tại đường truyền tới server; client gửi lại vì ACK xác nhận packet 14 chưa quay về trước khi bộ định thời truyền lại hết hạn. Wireshark đánh dấu packet 15 là retransmission nghi ngờ; phản hồi `250 2.1.5 Ok` ở packet 18 (ACK 103) tiếp tục xác nhận lệnh RCPT đã được nhận.
+**Câu 9.2 — Bản gốc có bị mất và vì sao có ACK lặp?**
+
+Packet 14 và 15 cùng mang 30 byte từ Seq 73. ACK 16 xác nhận byte kế tiếp 103 (`73 + 30`); TSecr `997623249` của nó khớp TSval packet 14. TSecr `997623294` của ACK 17 khớp TSval packet 15. Các ACK/TSecr này cho thấy bản gốc đã tới server; packet 17 lặp ACK 103 sau khi server nhận lại cùng dữ liệu từ packet 15. Phản hồi `250 2.1.5 Ok` ở packet 18 (ACK 103) tiếp tục xác nhận lệnh RCPT đã được nhận.
+
+Packet 15 xuất hiện 44.983 ms sau packet 14, còn ACK 16 xuất hiện sau packet 14 46.644 ms: bản truyền lại đã được gửi trước ACK gốc khoảng 1.661 ms. Packet 17 theo sau packet 16 khoảng 4 µs. Quan sát phù hợp với một lần truyền lại sớm khi ACK chưa quay về. Pcap không ghi trạng thái bộ định thời hay quyết định nội bộ của TCP, nên chưa xác định chắc tác nhân kích hoạt packet 15.
+
+**Câu 9.3 — Bên đóng trước và chuỗi FIN/ACK.**
 
 Sau phản hồi `221 2.0.0 Bye` ở packet 40 và ACK của client ở packet 41, **server gửi FIN trước** ở packet 42 (`Seq=202`, `Ack=265`). Client xác nhận FIN bằng packet 43 (`Ack=203`), rồi gửi FIN ở packet 44 (`Seq=265`, `Ack=203`). Server xác nhận FIN của client bằng packet 45 (`Ack=266`). FIN tiêu thụ một số thứ tự, nên ACK tăng thêm 1: packet 43 xác nhận FIN server (202 → 203), packet 45 xác nhận FIN client (265 → 266). Đây là quá trình đóng TCP bốn bước sau khi trao đổi SMTP kết thúc.
 

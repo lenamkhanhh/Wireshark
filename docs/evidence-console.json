@@ -1,63 +1,58 @@
 {
   "dns-udp-query-header.png": {
-    "source": "logs/nslookup-input.txt:3,4; nslookup-console.txt:6,7,9,10,11",
-    "excerpt": "server 8.8.8.8\ntuoitre.vn\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.199.147",
-    "note": "Lệnh và output trích riêng từ hai log legacy (khung 1–46); [...] đánh dấu phần lược. Các trường giao thức được chứng minh bằng ảnh capture."
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:14,19–25",
+    "excerpt": "[INPUT] tuoitre.vn\n[...]\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.199.147\nName:\ttuoitre.vn\nAddress: 14.225.10.24\nName:\ttuoitre.vn\nAddress: 123.30.151.125",
+    "note": "Phiên DNS chính: query 1 và response 2 qua UDP, resolver 8.8.8.8. Các trường header và QNAME được kiểm bằng capture; [...] đánh dấu phần lược trong console."
   },
   "dns-udp-flags.png": {
-    "source": "logs/nslookup-input.txt:3,4; nslookup-console.txt:6,7,9,10,11",
-    "excerpt": "server 8.8.8.8\ntuoitre.vn\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.199.147",
-    "note": "Lệnh và output trích riêng từ hai log legacy (khung 1–46); [...] đánh dấu phần lược. Các trường giao thức được chứng minh bằng ảnh capture."
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:14,19–25",
+    "excerpt": "[INPUT] tuoitre.vn\n[...]\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.199.147\nName:\ttuoitre.vn\nAddress: 14.225.10.24\nName:\ttuoitre.vn\nAddress: 123.30.151.125",
+    "note": "Phiên DNS chính: query 1 và response 2 qua UDP, resolver 8.8.8.8. Các trường header và QNAME được kiểm bằng capture; [...] đánh dấu phần lược trong console."
   },
   "dns-question-encoding.png": {
-    "source": "logs/nslookup-input.txt:3,4; nslookup-console.txt:6,7,9,10,11",
-    "excerpt": "server 8.8.8.8\ntuoitre.vn\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.199.147",
-    "note": "Lệnh và output trích riêng từ hai log legacy (khung 1–46); [...] đánh dấu phần lược. Các trường giao thức được chứng minh bằng ảnh capture."
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:14,19–25",
+    "excerpt": "[INPUT] tuoitre.vn\n[...]\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.199.147\nName:\ttuoitre.vn\nAddress: 14.225.10.24\nName:\ttuoitre.vn\nAddress: 123.30.151.125",
+    "note": "Phiên DNS chính: query 1 và response 2 qua UDP, resolver 8.8.8.8. Các trường header và QNAME được kiểm bằng capture; [...] đánh dấu phần lược trong console."
   },
   "dns-udp-record.png": {
-    "source": "logs/nslookup-input.txt:3,4; nslookup-console.txt:10,11,13,15",
-    "excerpt": "server 8.8.8.8\ntuoitre.vn\n[...]\nName:\ttuoitre.vn\nAddress: 14.225.199.147\nAddress: 123.30.151.125\nAddress: 14.225.10.24",
-    "note": "Lệnh và output trích riêng từ hai log legacy (khung 1–46); [...] đánh dấu phần lược. Các trường giao thức được chứng minh bằng ảnh capture."
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:14,19–25",
+    "excerpt": "[INPUT] tuoitre.vn\n[...]\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.199.147\nName:\ttuoitre.vn\nAddress: 14.225.10.24\nName:\ttuoitre.vn\nAddress: 123.30.151.125",
+    "note": "Phiên DNS chính: query 1 và response 2 qua UDP, resolver 8.8.8.8. Các trường header và QNAME được kiểm bằng capture; [...] đánh dấu phần lược trong console."
   },
   "dns-tcp-session.png": {
-    "source": "logs/nslookup-input.txt:5,6,7; nslookup-console.txt:16,17,26,27",
-    "excerpt": "set vc\ntuoitre.vn\nset novc\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\n;; communications error to 8.8.8.8#53: timed out\n;; no servers could be reached",
-    "note": "Legacy khung 1–46: console ghi timeout nhưng capture có TCP response 12/22; log không gắn prompt với từng output. [...] là phần lược. Không dùng console xác minh mới để thay log này."
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:27,30,35–41",
+    "excerpt": "[INPUT] set vc\n[...]\n[INPUT] tuoitre.vn\n[...]\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.10.24\n[...]",
+    "note": "set vc thành công: TCP query A 8 → response 11. Ba địa chỉ A khớp UDP, đổi thứ tự. [...] là phần lược; toàn bộ output ở Phụ lục A."
   },
   "dns-tcp-length28.png": {
-    "source": "logs/nslookup-input.txt:5,6,7; nslookup-console.txt:16,17,26,27",
-    "excerpt": "set vc\ntuoitre.vn\nset novc\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\n;; communications error to 8.8.8.8#53: timed out\n;; no servers could be reached",
-    "note": "Legacy khung 1–46: console ghi timeout nhưng capture có TCP response 12/22; log không gắn prompt với từng output. [...] là phần lược. Không dùng console xác minh mới để thay log này."
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:27,30,35–41",
+    "excerpt": "[INPUT] set vc\n[...]\n[INPUT] tuoitre.vn\n[...]\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.10.24\n[...]",
+    "note": "set vc thành công: TCP query A 8 → response 11. Ba địa chỉ A khớp UDP, đổi thứ tự. [...] là phần lược; toàn bộ output ở Phụ lục A."
   },
   "dns-tcp-response76.png": {
-    "source": "logs/nslookup-input.txt:5,6,7; nslookup-console.txt:16,17,26,27",
-    "excerpt": "set vc\ntuoitre.vn\nset novc\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\n;; communications error to 8.8.8.8#53: timed out\n;; no servers could be reached",
-    "note": "Legacy khung 1–46: console ghi timeout nhưng capture có TCP response 12/22; log không gắn prompt với từng output. [...] là phần lược. Không dùng console xác minh mới để thay log này."
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:27,30,35–41",
+    "excerpt": "[INPUT] set vc\n[...]\n[INPUT] tuoitre.vn\n[...]\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.10.24\n[...]",
+    "note": "set vc thành công: TCP query A 8 → response 11. Ba địa chỉ A khớp UDP, đổi thứ tự. [...] là phần lược; toàn bộ output ở Phụ lục A."
   },
   "dns-root-discovery.png": {
-    "source": "logs/nslookup-input.txt:8,9,10,11; nslookup-console.txt:32,33",
-    "excerpt": "set type=ns\n.\nset type=a\na.root-servers.net\n[...]\nName:\ta.root-servers.net\nAddress: 198.41.0.4",
-    "note": "Lệnh và output trích riêng từ hai log legacy (khung 1–46); [...] đánh dấu phần lược. Các trường giao thức được chứng minh bằng ảnh capture."
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:46,49,66,71,74,80–81",
+    "excerpt": "[INPUT] set type=ns\n[INPUT] .\n[...]\n.\tnameserver = a.root-servers.net.\n[...]\n[INPUT] set type=a\n[INPUT] a.root-servers.net\n[...]\nName:\ta.root-servers.net\nAddress: 198.41.0.4",
+    "note": "Truy vấn NS cho tên gốc ở frame 25, response 28; truy vấn A cho a.root-servers.net ở 29, response 30. QNAME của dấu chấm là byte 00. [...] đánh dấu phần lược trong console."
   },
   "dns-root-qname.png": {
-    "source": "logs/nslookup-input.txt:8,9",
-    "excerpt": "set type=ns\n.",
-    "note": "Lệnh NS cho tên gốc “.” trích từ log legacy. QNAME byte 00 được chứng minh bằng packet bytes khung 25, không suy từ output terminal."
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:46,49,66,71,74,80–81",
+    "excerpt": "[INPUT] set type=ns\n[INPUT] .\n[...]\n.\tnameserver = a.root-servers.net.\n[...]\n[INPUT] set type=a\n[INPUT] a.root-servers.net\n[...]\nName:\ta.root-servers.net\nAddress: 198.41.0.4",
+    "note": "Truy vấn NS cho tên gốc ở frame 25, response 28; truy vấn A cho a.root-servers.net ở 29, response 30. QNAME của dấu chấm là byte 00. [...] đánh dấu phần lược trong console."
   },
   "dns-root-fallback-sequence.png": {
-    "source": "logs/nslookup-input.txt:12,13; nslookup-console.txt:34,36,41",
-    "excerpt": "server 198.41.0.4\ntuoitre.vn\n[...]\nDefault server: 198.41.0.4\n;; Truncated, retrying in TCP mode.\n*** Can't find tuoitre.vn: No answer",
-    "note": "Legacy khung 30–36 có đủ fallback đầu tiên. Console ghi retry TCP; No answer là referral không có Answer A, không phải thiếu TCP response. [...] đánh dấu phần lược."
-  },
-  "dns-31-truncated.png": {
-    "source": "logs/nslookup-input.txt:12,13; nslookup-console.txt:34,36,41",
-    "excerpt": "server 198.41.0.4\ntuoitre.vn\n[...]\nDefault server: 198.41.0.4\n;; Truncated, retrying in TCP mode.\n*** Can't find tuoitre.vn: No answer",
-    "note": "Legacy khung 30–36 có đủ fallback đầu tiên. Console ghi retry TCP; No answer là referral không có Answer A, không phải thiếu TCP response. [...] đánh dấu phần lược."
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:83,88,90,95",
+    "excerpt": "[INPUT] server 198.41.0.4\n[...]\n[INPUT] tuoitre.vn\ntuoitre.vn\n;; Truncated, retrying in TCP mode.\n[...]\n*** Can't find tuoitre.vn: No answer",
+    "note": "UDP query 31 → response 32 có TC=1; retry TCP query 36 → response referral 37. No answer nghĩa là không có A answer cho tên hỏi; TCP đã nhận phản hồi. [...] đánh dấu phần lược trong console."
   },
   "dns-root-referral.png": {
-    "source": "logs/nslookup-input.txt:14,15; nslookup-console.txt:47,48,50,51,52",
-    "excerpt": "set debug\ntuoitre.vn\n[...]\n    QUESTIONS:\n\ttuoitre.vn, type = A, class = IN\n    AUTHORITY RECORDS:\n    ->  vn\n\tnameserver = c.dns-servers.vn.",
-    "note": "Ảnh là TCP referral khung 36; debug console cùng phiên legacy giải thích referral. Không coi output này là phản hồi cho query cuối khung 46 vốn chưa được capture ghi nhận. [...] là phần lược."
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:97,100,102,107–113,185–186",
+    "excerpt": "[INPUT] set debug\n[INPUT] tuoitre.vn\n;; Truncated, retrying in TCP mode.\n[...]\n    QUESTIONS:\n\ttuoitre.vn, type = A, class = IN\n    ANSWERS:\n    AUTHORITY RECORDS:\n    ->  vn\n\tnameserver = c.dns-servers.vn.\n\tttl = 172800\n[...]\nNon-authoritative answer:\n*** Can't find tuoitre.vn: No answer",
+    "note": "Lượt set debug của cùng phiên: UDP 43/44 chuyển sang TCP 48/49. Ảnh frame 49 và console đều ghi referral cho vn, không có Answer A; [...] đánh dấu phần lược, toàn bộ NS và glue nằm ở Phụ lục A."
   },
   "trace-udp-first6.png": {
     "source": "logs/traceroute-udp.txt:2–3,4–5",
@@ -72,7 +67,7 @@
   "trace-icmp-quote-hop1.png": {
     "source": "logs/traceroute-udp.txt:2–3,4–4",
     "excerpt": "traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 1  172.27.80.1  1.009 ms  0.796 ms  0.770 ms",
-    "note": "Probe khung 3 → ICMP reply khung 16; RTT từ capture 0.767 ms gần với giá trị console của probe thứ ba 0.770 ms, khác biệt do mốc timestamp/cách đo."
+    "note": "Probe khung 3 → ICMP reply khung 16; RTT từ capture 0.767 ms gần với giá trị console của probe thứ ba 0.770 ms. Mốc timestamp hoặc cách đo có thể khác nhau; chưa đo riêng nguyên nhân chênh lệch."
   },
   "trace-icmp-quote-hop3.png": {
     "source": "logs/traceroute-udp.txt:2–3,6–6",
@@ -148,5 +143,10 @@
     "source": "smtp-2026.pcapng; TCP stream 0; payload khung 38, 40",
     "excerpt": "QUIT\n221 2.0.0 Bye",
     "note": "Phân tích offline: luồng SMTP trích từ capture được cung cấp, không phải console mới. QUIT/221 là trao đổi ứng dụng trước khi đóng. Server FIN khung 42, client ACK 43 và FIN 44, server ACK 45; những khung đóng không có payload ứng dụng."
+  },
+  "dns-root-truncated.png": {
+    "source": "logs/verified-dns-20261208/nslookup-session.txt:83,88,90,95",
+    "excerpt": "[INPUT] server 198.41.0.4\n[...]\n[INPUT] tuoitre.vn\ntuoitre.vn\n;; Truncated, retrying in TCP mode.\n[...]\n*** Can't find tuoitre.vn: No answer",
+    "note": "UDP query 31 → response 32 có TC=1; retry TCP query 36 → response referral 37. No answer nghĩa là không có A answer cho tên hỏi; TCP đã nhận phản hồi. [...] đánh dấu phần lược trong console."
   }
 }

@@ -1,98 +1,96 @@
 # Phần 1 — Phân tích DNS qua UDP và TCP
 
-## Phạm vi và cách đọc số liệu
+## Phạm vi và quy ước đo
 
-Capture `Package/dns_udp_tcp.pcapng` hiện ghép hai lần chạy độc lập. Frames **1–46** là capture legacy ban đầu; phần phân tích chính của thí nghiệm 1–5 phía sau và các frame 1–46 được tham chiếu chỉ thuộc lần chạy này. Frames **47–100** là 54 frame DNS đã lọc từ lần chạy xác minh ngày 08-12-2026; capture unfiltered gốc của lần này có 80 frame. Thời gian trong bảng của lần xác minh được tính tương đối từ frame 47. Không cộng thời gian của hai lần chạy với nhau. Ở capture legacy, console báo timeout cho `set vc` dù capture có response TCP; ở lần xác minh, console và capture đều ghi nhận TCP thành công.
-
-DNS dùng Transaction ID 16 bit cùng chiều trao đổi và hai đầu IP/cổng để ghép câu trả lời với truy vấn. Header có bốn bộ đếm QDCOUNT, ANCOUNT, NSCOUNT, ARCOUNT cho Question, Answer, Authority, Additional. QNAME được mã hóa theo nhãn có byte độ dài; truy vấn tên gốc `.` chỉ có nhãn rỗng `00`. Trường TTL của resource record (RR) là thời gian tính bằng giây mà resolver có thể lưu bản ghi vào cache. Cổng dịch vụ DNS là 53; client dùng cổng nguồn tạm thời. UDP không cần bắt tay. TCP dùng luồng byte nên mỗi DNS message được mở đầu bằng độ dài 2 byte.
+Toàn bộ phần này dùng một phiên `nslookup` xác minh ngày 08-12-2026: `Package/dns_udp_tcp.pcapng`, **54 frame**, và transcript `logs/verified-dns-20261208/nslookup-session.txt`. Phiên gồm UDP, `set vc`, tìm root và hai lần fallback, lần cuối bật `set debug`; mọi truy vấn đều có phản hồi. Frame đánh số từ 1, thời gian tương đối từ frame 1. Capture gốc không đặt capture filter, có 80 frame; bản nộp giữ đủ 54 frame thuộc phiên DNS, gồm cả bắt tay, ACK và đóng TCP. Các số đo được tính trực tiếp từ capture bằng TShark, lưu tại `docs/primary-dns-metrics.json`.
 
 ## Experiment 1 — DNS message qua UDP (Step 2)
 
-Truy vấn và phản hồi là frame **3** và **4**, giao thức UDP. Client `172.27.85.97:44185` gửi tới DNS resolver `8.8.8.8:53`; phản hồi đi ngược lại. Cổng 53 là cổng dịch vụ của máy chủ; cổng 44185 là cổng tạm thời của client để phân biệt socket/trao đổi. Frame 1 có một gói UDP/DNS-like không liên quan, frame 2 là ICMP; không gói nào là bắt tay hay thiết lập kết nối. UDP không có bước thiết lập kết nối.
+**Câu 1.1 — Gói tin, endpoint và thiết lập kết nối.** Query/response A là frames **1/2**, dùng UDP giữa client `172.27.85.97:50860` và resolver `8.8.8.8:53`. Cổng đích 53 nhận diện dịch vụ DNS ở server; cổng tạm thời 50860 phân biệt socket của client và nhận reply. UDP không bắt tay, nên không có gói thiết lập kết nối trước query.
 
-Frame 3 có Transaction ID `0x92ee`, Flags `0x0100` (QR=0, Opcode=0, TC=0, RD=1), QDCOUNT=1, ANCOUNT=0, NSCOUNT=0, ARCOUNT=0. QDCOUNT cho biết có một câu hỏi; ba bộ đếm còn lại cho biết truy vấn chưa có bản ghi trả lời, ủy quyền hay bổ sung. Client ghép frame 4 nhờ ID `0x92ee` và cặp endpoint đảo chiều. Question là QNAME `tuoitre.vn`, QTYPE A (1), QCLASS IN (1). Trên dây, QNAME là `07 74 75 6f 69 74 72 65 02 76 6e 00`: nhãn `tuoitre` dài 7 byte, nhãn `vn` dài 2 byte, kết thúc bằng nhãn gốc rỗng.
+**Câu 1.2 — DNS query header và ghép phản hồi.** Frame 1 có Transaction ID **`0x6de3`**, Flags **`0x0100`**, Questions/Answer RRs/Authority RRs/Additional RRs **1/0/0/0**. ID nhận diện giao dịch; Flags cho biết loại message và các yêu cầu/trạng thái xử lý; bốn bộ đếm xác định số mục ở từng section. Query có một Question và chưa có RR ở ba section còn lại. Client ghép response frame 2 bằng ID, Question và cặp IP/cổng đảo chiều, thay vì chỉ dựa vào ID 16 bit.
 
-Frame 4 có QR=1 (response), Opcode=0 (standard query), AA=0 (không tự khẳng định là authoritative), TC=0 (không bị cắt), RD=1 (client đã yêu cầu recursion), RA=1 (resolver báo có hỗ trợ recursion), RCODE=0 (NoError). Resolver trả ba RR A/IN; mỗi RR có TTL 300 giây và RDLENGTH 4 byte:
+**Câu 1.3 — Question và mã hóa tên.** Question là `tuoitre.vn`, Type **A (1)**, Class **IN (1)**. QNAME trên dây: `07 74 75 6f 69 74 72 65 02 76 6e 00`; byte `07` mở nhãn `tuoitre`, `02` mở nhãn `vn`, `00` kết thúc tên ở nhãn gốc rỗng.
+
+**Câu 1.4 — Response flags và recursion.** Frame 2 có Flags **`0x8180`**: QR=1 (response), Opcode=0 (standard query), AA=0 (không khẳng định authoritative), TC=0 (không cắt), RD=1 (client yêu cầu recursion), RA=1 (server báo có hỗ trợ recursion), RCODE=0 (NoError). Chính client đặt RD trong query; resolver phản ánh RD và đặt RA trong response.
+
+**Câu 1.5 — Answer RR, TTL, kích thước và thời gian.** Frame 2 trả ba RR dưới đây, mỗi RR có RDLENGTH 4 byte. TTL 300 giây là thời gian RR có thể được lưu trong cache, không phải IP TTL giới hạn số hop.
 
 | Name | Type | Class | TTL (s) | Data |
 |---|---|---|---:|---|
 | tuoitre.vn | A | IN | 300 | 14.225.199.147 |
-| tuoitre.vn | A | IN | 300 | 123.30.151.125 |
 | tuoitre.vn | A | IN | 300 | 14.225.10.24 |
+| tuoitre.vn | A | IN | 300 | 123.30.151.125 |
 
-UDP length của truy vấn/phản hồi lần lượt là **36/84 byte**; frame 3→4 mất **61.516264 ms**. DNS body phản hồi là 76 byte, nhỏ hơn giới hạn UDP truyền thống 512 byte. Ảnh: [header và flags của truy vấn UDP](../evidence/dns-udp-query-header.png), [header, flags và endpoint UDP](../evidence/dns-udp-flags.png), [các trường RR và TTL](../evidence/dns-udp-record.png), [QNAME trên dây trong truy vấn DNS](../evidence/dns-question-encoding.png). Ảnh encoding hiện có hiển thị frame 10; chuỗi byte cũng áp dụng cho QNAME trong frame 3.
+UDP length query/response là **36/84 byte**, gồm UDP header 8 byte; DNS message tương ứng 28/76 byte. Thời gian frame 1→2 là **136.952499 ms**. `nslookup` còn hỏi AAAA ở frames **3/4**: response không có AAAA Answer, có một SOA trong Authority, TTL 343 giây; query→response mất 95.963294 ms. Ảnh: [query header](../evidence/dns-udp-query-header.png), [response flags và UDP length](../evidence/dns-udp-flags.png), [A RR và TTL](../evidence/dns-udp-record.png), [QNAME bytes](../evidence/dns-question-encoding.png).
 
 ## Experiment 2 — Buộc DNS qua TCP (Step 3)
 
-Trong TCP stream 0, bắt tay là SYN/SYN-ACK/ACK ở frames **7/8/9**. Truy vấn A là frame **10**, phản hồi là frame **12**. Client gửi FIN trước ở frame **15**; server FIN ở frame 16 và client ACK ở frame 17. Hai endpoint là `172.27.85.97:33827` và `8.8.8.8:53`; server vẫn dùng cổng 53 như DNS qua UDP.
+**Câu 2.1 — Bắt tay, trao đổi DNS và đóng kết nối.** TCP stream **0** nối `172.27.85.97:37684` với `8.8.8.8:53`. SYN/SYN-ACK/ACK là frames **5/6/7**, DNS A query/response **8/11**. Client đóng trước: FIN/ACK **14** (Seq 31, Ack 79), server FIN/ACK **15** (Seq 79, Ack 32), client ACK **16** (Seq 32, Ack 80). Trao đổi AAAA dùng stream **1**: SYN/SYN-ACK/ACK **13/17/18**, query/response **19/22**, đóng **24/26/27**.
 
-Hai byte Length của DNS/TCP query và response lần lượt biểu diễn **28** (`0x001c`) và **76** (`0x004c`) byte DNS. TCP payload của chúng là 30 và 78 byte vì có thêm prefix 2 byte. Prefix cho phép bên nhận tách message trên một luồng TCP; UDP datagram vốn đã có ranh giới message. DNS A response có ID `0x1d2e`, các flag tương ứng như UDP và cùng ba A record/TTL 300, chỉ khác thứ tự record. Vì vậy nội dung ứng dụng vẫn là DNS; bắt tay, framing và đóng kết nối thuộc vận chuyển. Capture còn có trao đổi AAAA qua TCP ở frames 20/22: response có một SOA trong Authority, TTL 1026, và không có AAAA answer.
+**Câu 2.2 — Length prefix.** Trước DNS header, frame 8 có prefix **`00 1c` = 28 byte**, frame 11 có **`00 4c` = 76 byte**. TCP payload là 30/78 byte, gồm prefix 2 byte. TCP cung cấp luồng byte, nên prefix xác định ranh giới DNS message; UDP datagram đã có ranh giới riêng.
 
-Console lại ghi `communications error to 8.8.8.8#53: timed out` và `no servers could be reached`, trái với phản hồi thành công trong frames 12 và 22. Đây là sai khác giữa hai artifact; không nên xóa bỏ một phía để ép chúng khớp nhau. Ảnh: [TCP handshake, DNS trao đổi và đóng kết nối](../evidence/dns-tcp-session.png), [Length 28 của query](../evidence/dns-tcp-length28.png), [Question và encoding](../evidence/dns-question-encoding.png), [Length 76 của response](../evidence/dns-tcp-response76.png).
+**Câu 2.3 — Cổng dịch vụ và phân lớp.** DNS/TCP cũng dùng server port **53**. A query/response dùng ID **`0xfafd`**, khác ID `0x6de3` của UDP, nhưng cùng Question A/IN `tuoitre.vn`, query Flags `0x0100`, response Flags `0x8180`, query counts 1/0/0/0 và response counts 1/3/0/0. Cả hai trả cùng ba A/IN, TTL 300; TCP đổi thứ tự hai địa chỉ đầu. DNS message giữ ý nghĩa ứng dụng, còn bắt tay, framing, ACK và đóng kết nối do lớp vận chuyển đảm nhiệm. Response AAAA frame 22 có một SOA Authority, TTL 476, không có AAAA Answer. Ảnh: [TCP session](../evidence/dns-tcp-session.png), [query Length 28](../evidence/dns-tcp-length28.png), [response Length 76](../evidence/dns-tcp-response76.png).
 
 ## Experiment 3 — So sánh UDP và TCP (Steps 2–3)
 
-`nslookup` phát sinh hai câu hỏi A và AAAA mỗi bước. Bảng tách tổng các frame DNS khỏi toàn bộ frame TCP của Step 3. Tổng TCP đầy đủ gồm mọi frame TCP 7–27, **loại frame UDP 25** (truy vấn NS gốc của Step 4 xen giữa). Wire bytes là tổng `frame.len`; header bytes là tổng IP header cộng UDP/TCP header trên cùng các frame. Thời gian A+AAAA là từ truy vấn đầu tiên tới câu trả lời cuối; với TCP đầy đủ, thời gian bổ sung bên dưới đo từ SYN đầu tiên tới DNS response cuối.
+**Câu 3.1 — Bảng đối chiếu.** Mỗi lệnh `tuoitre.vn` ở hai bước đều phát sinh A và AAAA. Wire bytes là tổng `frame.len`; header bytes là tổng IP + UDP/TCP header, không gồm Ethernet hay DNS. Cột TCP đầy đủ gồm mọi frame của streams 0/1, cả ACK và đóng kết nối; đó là frames 5–27 **trừ UDP frame 25** xen giữa. Mốc thời gian kết thúc tại DNS response cuối, không phải FIN cuối.
 
-| Số liệu | Step 2: DNS/UDP frames 3–6 | Step 3: chỉ DNS/TCP frames 10,12,20,22 | Step 3: mọi frame TCP 7–27, bỏ UDP 25 |
-|---|---:|---:|---:|
-| Số frame | 4 | 4 | 20 |
-| Tổng frame bytes trên dây | 393 | 497 | 1,585 |
-| IP + UDP/TCP header bytes | 112 | 208 | 1,072 |
-| A query → A response | 61.516264 ms | 52.879895 ms | SYN frame 7 → A response frame 12: 105.107730 ms |
-| A query đầu → AAAA response cuối | 114.190239 ms | 153.673157 ms | SYN frame 7 → response cuối frame 22: 205.900992 ms |
+| Số liệu, phạm vi A + AAAA | Step 2: UDP 1–4 | Step 3: TCP streams 0/1 |
+|---|---:|---:|
+| Số frame toàn bộ | 4 | 22 |
+| Tổng wire bytes | 393 | 1,717 |
+| IP + UDP/TCP header bytes | 112 | 1,176 |
+| Query A → response A | 136.952499 ms (1→2) | 46.830341 ms (8→11) |
+| Query A đầu → response AAAA cuối | 234.500644 ms (1→4) | 250.272116 ms (8→22) |
+| Gói đầu → response cuối | 234.500644 ms (1→4) | 310.170904 ms (5→22) |
 
-Nếu chỉ tính các DNS frame, TCP tốn thêm **104 byte trên dây** và **96 byte header** cho hai trao đổi; nếu tính cả TCP handshake/teardown, tổng là 20 frame, 1,585 byte và 1,072 byte header. Theo chi phí frame/byte, UDP rẻ hơn ở capture này. A query RTT của TCP (52.879895 ms) không tính handshake; để đo từ khi TCP bắt đầu, dùng SYN frame 7→response frame 12 là 105.107730 ms. Bảng cũng cho thấy các khoảng thời gian khác nhau tùy mốc đo. Console Step 2 in ba địa chỉ A; console Step 3 báo timeout, trong khi capture có response TCP. Do sai khác artifact, không thể kết luận người dùng chắc chắn thấy cùng output; về giao thức, DNS application message vẫn tách biệt với cơ chế vận chuyển. Ảnh: [UDP header/flags](../evidence/dns-udp-flags.png), [TCP session](../evidence/dns-tcp-session.png).
+**Câu 3.2 — Chi phí và nguyên nhân.** Toàn bộ TCP A+AAAA tốn thêm **18 frame, 1,324 wire byte, 1,064 header byte**; thời gian quan sát tăng **75.670260 ms** khi tính từ gói đầu tới answer cuối. Nếu chỉ lấy bốn frame mang DNS **8/11/19/22**, TCP có 497 wire byte và 208 header byte: hơn UDP **104/96 byte**, phần chênh còn lại là bốn prefix 2 byte. Các frame bổ sung xuất phát từ bắt tay, ACK và đóng hai kết nối; TCP header cũng lớn hơn UDP header.
+
+Riêng giao dịch A: UDP 1/2 có **2 frame, 188 wire byte, 56 header byte**; toàn stream TCP 0 có **11 frame, 850 wire byte, 588 header byte** — tăng **9 frame, 662/532 byte**. SYN 5→answer 11 mất **106.729129 ms**, gồm 59.898788 ms từ SYN đến query, nhưng vẫn ngắn hơn UDP A **30.223370 ms** ở lần đo này. Vì độ trễ mạng/cache biến động, chi phí bắt tay không đồng nghĩa mọi phép đo TCP đều chậm hơn UDP.
+
+**Câu 3.3 — Kết quả người dùng nhìn thấy.** Transcript cho cả Step 2 và Step 3 đều in `Non-authoritative answer` và cùng ba địa chỉ A; chỉ thứ tự hai địa chỉ đầu đổi. Không có timeout. Người dùng nhận cùng nội dung phân giải dù cơ chế vận chuyển và chi phí trên dây khác nhau.
 
 ## Experiment 4 — UDP truncation và tự chuyển TCP (Steps 4–5)
 
-Ở Step 4, truy vấn NS cho tên gốc `.` xuất hiện ở frame **25**. QNAME của root là nhãn rỗng duy nhất, mã hóa một byte `00`; `a.root-servers.net` được truy vấn kiểu A ở frame 28 và phản hồi frame 29 trả về **198.41.0.4**, TTL 259190. Ảnh: [truy vấn root, tìm a.root-servers.net và địa chỉ trả về](../evidence/dns-root-discovery.png).
+**Câu 4.1 — Tìm root server.** `set type=ns` và tên **`.`** tạo query NS/IN frame **25**, response **28** có 13 NS Answer. QNAME root chỉ là byte **`00`** ở offset 12 trong DNS message, tiếp theo QTYPE `00 02`, QCLASS `00 01`. Chọn **`a.root-servers.net`**: A query/response **29/30** trả **`198.41.0.4`**, TTL **259181 giây**. Ảnh: [root QNAME bytes](../evidence/dns-root-qname.png), [root discovery và địa chỉ](../evidence/dns-root-discovery.png).
 
-Step 5, lần thử đầu tới root `198.41.0.4:53`:
+**Câu 4.2 — Trình tự và timestamp.** Sau `server 198.41.0.4`, lần hỏi A đầu tiên có chuỗi sau; thời gian tính từ frame 1:
 
-| Sự kiện | Frame | Thời gian tương đối (s) |
+| Sự kiện | Frame | Thời gian (s) |
 |---|---:|---:|
-| UDP query A | 30 | 2.428284535 |
-| UDP response, TC=1 | 31 | 2.695132356 |
-| TCP SYN | 32 | 2.696356945 |
-| TCP SYN-ACK | 33 | 2.965585183 |
-| TCP ACK | 34 | 2.965684026 |
-| TCP DNS query A | 35 | 2.965793428 |
-| TCP DNS response | 36 | 3.234483133 |
-| TCP close (client FIN; server FIN/ACK) | 38, 42–43 | 3.234973685–3.502428741 |
+| UDP query A | 31 | 1.241405423 |
+| UDP response, TC=1 | 32 | 1.392589293 |
+| TCP SYN | 33 | 1.393264171 |
+| TCP SYN-ACK | 34 | 1.537123573 |
+| TCP ACK | 35 | 1.537214177 |
+| TCP DNS query A | 36 | 1.537281219 |
+| TCP DNS response | 37 | 1.650258524 |
 
-UDP response frame 31 có TC=1, AA=0, RA=0, RCODE=0, UDP length **500**, section counts Answer/Authority/Additional **0/8/15**. TCP response frame 36 có TC=0, AA=0, RA=0, RCODE=0; DNS message length **520** (prefix `0x0208`; TCP payload 522 byte), counts **0/8/16**. UDP query→reply là 266.847821 ms; TCP query→reply là 268.689705 ms. Ảnh: [TC và section counts frame 31](../evidence/dns-31-truncated.png), [chuỗi fallback frame 30–38](../evidence/dns-root-fallback-sequence.png), [referral đầy đủ frame 36](../evidence/dns-root-referral.png).
+UDP dùng client port 59867, ID `0x8d8f`; TCP stream 2 dùng client port 51132, ID mới `0xf3fb`, server port vẫn 53. UDP RTT **151.183870 ms**, TCP DNS RTT **112.977305 ms**. Ảnh: [chuỗi UDP→TCP](../evidence/dns-root-fallback-sequence.png).
 
-RD=1 trong truy vấn client ở cả Step 2 và Step 5: client yêu cầu recursion. 8.8.8.8 trả lời Step 2 với RA=1 và các A record cần tìm. Root trả lời Step 5 với RA=0, không thực hiện recursion, mà giới thiệu zone `vn`; đó là hướng giải lặp (iterative/referral). Step 3 dùng TCP do người dùng đặt `set vc`; Step 5, client `nslookup` tự retry sau khi nhận TC=1. So sánh thời gian cần cẩn trọng: fallback từ UDP query frame 30 tới TCP answer frame 36 mất **806.198598 ms**. Với Step 3, thời gian đồng mốc từ SYN frame 7 đến A response frame 12 là **105.107730 ms**, nên fallback dài hơn **701.090868 ms** trong quan sát này. Đây là so sánh giữa hai server khác nhau (root `198.41.0.4` và resolver `8.8.8.8`), không phải phép đo kiểm soát cùng endpoint; A-query RTT TCP Step 3 riêng là 52.879895 ms.
+**Câu 4.3 — Flags, kích thước và số RR.** UDP response **32** có Flags `0x8300`, **TC=1, AA=0, RA=0**, RD=1, RCODE=0, counts Answer/Authority/Additional **0/8/15**. UDP length **500** gồm DNS body **492 byte**. TCP response **37** có Flags `0x8100`, **TC=0, AA=0, RA=0**, RD=1, RCODE=0, counts **0/8/16**; DNS message **520 byte**, prefix `02 08`, TCP payload **522 byte**. Ảnh: [TC và counts của UDP frame 32](../evidence/dns-root-truncated.png).
 
-Console debug lặp lại truy vấn: UDP frames 39/40 có TC=1; TCP handshake frames 41/44/45 và query frame 46 có trong capture, nhưng capture kết thúc trước response thứ hai. Chỉ fallback đầu tiên (30→36) có đủ response để tính thời gian. Root server không được giả định luôn trả TC hoặc luôn gây fallback; kết luận ở đây chỉ áp dụng cho hai phản hồi quan sát được.
+**Câu 4.4 — Recursive và iterative resolution.** Client đặt **RD=1** ở cả hai truy vấn. Resolver 8.8.8.8 trả **RA=1** cùng địa chỉ cần tìm; root trả **RA=0**, không thực hiện recursion, mà cung cấp referral tới zone `vn`. Resolver có thể tiếp tục hỏi các nameserver được giới thiệu theo cách iterative. RD là yêu cầu của client, không chứng minh root đã giải đệ quy.
 
-## Experiment 5 — Lý do referral bị cắt và bảo mật DNS (`set debug`)
+**Câu 4.5 — Ai chọn TCP và thêm bao nhiêu thời gian?** Step 3 do người dùng đặt `set vc`, nên client dùng TCP ngay. Step 5 do `nslookup` tự quyết định retry TCP sau khi thấy **TC=1**; console in `Truncated, retrying in TCP mode`. Từ UDP query 31 tới TCP answer 37 mất **408.853101 ms**, dài hơn SYN 5→A answer 11 của forced TCP (**106.729129 ms**) **302.123972 ms**. Đây là chênh lệch quan sát giữa root và resolver khác nhau, không phải chi phí transport thuần trong một phép đo cùng server. Lần lặp với `set debug` cũng hoàn tất: UDP **43/44**, handshake **45/46/47**, TCP DNS **48/49**, đóng **52/53/54**; tổng 43→49 **491.526110 ms**.
 
-`nslookup` in `Can't find tuoitre.vn: No answer` vì response của root không có Answer RR cho A của `tuoitre.vn`; response vẫn có thông tin referral có ích trong Authority và Additional. Frame 36 và debug console cho Answer/Authority/Additional **0/8/16** (UDP frame 31 bị cắt nên chỉ giải mã được **0/8/15**). Authority chỉ tới zone `vn` qua tám NS record: `c.dns-servers.vn`, `a.dns-servers.vn`, `e.dns-servers.vn`, `g.dns-servers.vn`, `b.dns-servers.vn`, `d.dns-servers.vn`, `f.dns-servers.vn`, `h.dns-servers.vn`. NS chỉ ra máy chủ tên có thẩm quyền cho zone; Additional có các bản ghi A (địa chỉ IPv4) và AAAA (IPv6) làm glue, giúp resolver liên hệ các nameserver được giới thiệu mà không phải tra cứu địa chỉ của chúng trước.
+## Experiment 5 — Kích thước referral và bảo mật DNS (`set debug`)
 
-Referral đầy đủ qua TCP có DNS message 520 byte, vượt giới hạn UDP DNS truyền thống 512 byte. Truncated response có UDP length 500 (DNS body 492 byte) và TC=1, thiếu một Additional RR so với TCP response; không nên nói rằng chính datagram UDP 500 byte vượt 512. Ngược lại, response của 8.8.8.8 ở Step 2 chỉ có UDP length 84 byte (DNS body 76 byte), ba A record, không có Authority/Additional, nên nhỏ hơn 512 byte. Ảnh referral đầy đủ: [frame 36, length và section counts](../evidence/dns-root-referral.png); ảnh truncation: [frame 31](../evidence/dns-31-truncated.png).
+**Câu 5.1 — Vì sao có response nhưng “No answer”?** TCP response **49** của chính lần `set debug` có Answer/Authority/Additional **0/8/16**. Console báo `Can't find tuoitre.vn: No answer` vì không có A Answer cho tên cần tìm; response vẫn hợp lệ và chứa referral. UDP response 44 trước đó bị cắt, counts **0/8/15**. Cả hai lần fallback đều nhận TCP response, không phải thiếu phản hồi.
 
-Wireshark đọc được nội dung DNS trên cả UDP và TCP vì hai giao thức đều không mã hóa DNS. DNS over TCP không riêng tư hơn UDP. DNS over TLS thường dùng TCP/853; DNS over HTTPS dùng HTTPS, thường TCP/443. Hai cách này mã hóa nội dung DNS khi truyền, nhưng địa chỉ endpoint, thời điểm và lượng traffic vẫn có thể lộ.
+**Câu 5.2 — Zone, loại RR và glue.** Authority giới thiệu zone **`vn`** bằng tám NS: `c`, `a`, `e`, `g`, `b`, `d`, `f`, `h` dưới `dns-servers.vn`. NS chỉ máy chủ tên của zone. Additional chứa **8 A** (IPv4) và **8 AAAA** (IPv6), cung cấp địa chỉ để liên hệ các NS mà không cần tra cứu địa chỉ trước; các RR referral có TTL **172800 giây**. Tên, địa chỉ và TTL hiện đầy đủ trong console debug và [TCP referral frame 49](../evidence/dns-root-referral.png).
 
-## Lần chạy xác minh — lặp lại UDP, TCP và hai lần fallback (frames 47–100)
+**Câu 5.3 — Giải thích giới hạn 512 byte bằng số đo.** Đếm NAME đã nén, TYPE, CLASS, TTL, RDLENGTH và RDATA trên dây của frame 49:
 
-Phiên mới dùng `set timeout=3`, `set retry=2`, server `8.8.8.8`, rồi thực hiện lại truy vấn A/AAAA qua UDP và TCP; tiếp theo truy vấn NS cho `.` và A cho `a.root-servers.net`, chuyển sang `198.41.0.4`, rồi truy vấn `tuoitre.vn` hai lần, lần thứ hai bật `set debug`. Transcript đầy đủ ở `logs/verified-dns-20261208/nslookup-session.txt`. Frame IDs dưới đây là số toàn cục sau khi ghép với 46 frame legacy.
+| Thành phần DNS | Số RR | Byte |
+|---|---:|---:|
+| Header + Question | — | 28 |
+| Authority: NS | 8 | 140 |
+| Additional: A | 8 | 128 |
+| Additional: AAAA | 8 | 224 |
+| Tổng referral DNS | 24 | **520** |
 
-| Trao đổi | Frames toàn cục | ID | Kết quả đo được |
-|---|---:|---|---|
-| UDP A qua 8.8.8.8 | 47–48 | `0x6de3` | UDP length 36/84; ba A record, TTL 300 s; RTT 136.952 ms |
-| UDP AAAA qua 8.8.8.8 | 49–50 | `0x01d4` | UDP length 36/101; Answer/Authority/Additional 0/1/0, SOA TTL 343 s; RTT 95.963 ms |
-| TCP A qua 8.8.8.8 | handshake 51–53; query/response 54/57 | `0xfafd`, stream 4 | Cổng client 37684 → 53; DNS Length 28/76; ba A record TTL 300 s; RTT 46.830 ms |
-| TCP AAAA qua 8.8.8.8 | handshake 59/63/64; query/response 65/68 | `0xf0a0`, stream 5 | Cổng client 37686 → 53; DNS Length 28/93; Answer/Authority/Additional 0/1/0, SOA TTL 476 s; RTT 104.515 ms |
-| Tra cứu NS `.` rồi A `a.root-servers.net` | 71/74; 75/76 | `0x78fb`; `0x56fb` | Frame 74 trả 13 NS answer; frame 76 trả `198.41.0.4`, TTL 259181 s |
-| Fallback root lần 1 | UDP 77/78; TCP handshake 79–81; DNS 82/83 | `0x8d8f`, stream 6 | UDP query→response 151.184 ms; TCP query→response 112.977 ms; từ UDP query đến TCP response 408.853 ms |
-| Fallback root lần 2 (`set debug`) | UDP 89/90; TCP handshake 91–93; DNS 94/95 | `0x97ad`, stream 7 | UDP query→response 250.389 ms; TCP query→response 101.523 ms; từ UDP query đến TCP response 491.526 ms |
+DNS message 520 byte vượt giới hạn UDP DNS truyền thống **512 byte**; prefix TCP 2 byte nằm ngoài con số này. UDP chỉ mang DNS 492 byte, thiếu một AAAA RR 28 byte và đặt TC=1. Không phải chính UDP length 500 vượt 512. Trong Step 2, response từ 8.8.8.8 chỉ có header + Question 28 byte và ba A RR 48 byte, tổng DNS **76 byte**, nên không cần truncation. Giới hạn 512 là DNS/UDP truyền thống, không phải trần chung cho UDP hay các trao đổi có EDNS.
 
-Ở cả hai lần hỏi root, UDP response đặt **TC=1, AA=0, RA=0**, UDP length 500, Answer/Authority/Additional **0/8/15**; TCP response có **TC=0, AA=0, RA=0**, DNS message 520 byte (TCP payload 522 byte gồm prefix), counts **0/8/16**. Như vậy capture xác nhận cả hai UDP response đều dẫn tới TCP retry và cả hai TCP referral đều được nhận. `nslookup` vẫn in `No answer` vì referral không chứa A answer cho `tuoitre.vn`; đây là response DNS hợp lệ mang referral, không phải thiếu TCP response.
-
-Lần xác minh đối chiếu được timeout discrepancy của run legacy: transcript lần mới hiện rõ `Truncated, retrying in TCP mode` và console debug nhận đủ referral ở cả hai lượt; các frame 83 và 95 xác nhận TCP responses tương ứng. Các frame 47–100 là DNS-only subset của raw capture 80 frame, nên chỉ thể hiện các gói khớp hai endpoint DNS đã chọn.
-
-## Giới hạn quan sát của lần chạy legacy
-
-Trong frames 1–46, capture legacy chứa response TCP đầu tiên từ root nhưng chỉ tới TCP query frame 46 ở retry debug thứ hai; không có response thứ hai trong lần chạy đó. Console legacy báo timeout cho `set vc`, trong khi frames 12/22 cho thấy TCP responses. Lần xác minh frames 47–100 là phép đo khác và không thay đổi lịch sử đó. Transcript legacy nằm tại `logs/nslookup-console.txt`.
+**Câu 5.4 — Quyền riêng tư.** DNS qua UDP và TCP đều truyền rõ tên truy vấn; TCP thông thường không mã hóa nên không riêng tư hơn UDP. DNS over TLS mã hóa DNS bằng TLS, thường dùng **TCP/853**; DNS over HTTPS mang DNS trong HTTPS, thường dùng **443**. Các cách này bảo vệ nội dung trên đường truyền, nhưng không che hoàn toàn endpoint, thời điểm và lượng traffic.

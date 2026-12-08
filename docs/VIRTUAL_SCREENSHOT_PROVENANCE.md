@@ -6,7 +6,7 @@ Các màn hình ảo `:92` đến `:96` không dùng màn hình Windows hay WSLg
 
 Nguồn dữ liệu mở trong GUI:
 
-- DNS: `Package/dns_udp_tcp.pcapng`, các frame legacy 1–46 giữ nguyên byte. Phiên mới 47–100 được phân tích riêng, không ghép console mới cho ảnh cũ.
+- DNS: `Package/dns_udp_tcp.pcapng`, chỉ phiên xác minh hoàn chỉnh 54 frame, đánh số 1–54. Đã chụp lại đủ 12 ảnh DNS sau khi chuyển sang capture này; không dùng ảnh hay console của lần đo cũ trong PDF. Byte và timestamp của từng packet giữ nguyên từ bản thu không lọc 80 frame. Script `scripts/measure_primary_dns.py` xuất toàn bộ số liệu và hash vào `docs/primary-dns-metrics.json`.
 - SMTP: `smtp-2026.pcapng` được cung cấp trong đề; không tạo phiên SMTP mới.
 - Traceroute: `Package/traceroute.pcapng` của hai lần trace đã ghi.
 

@@ -1,91 +1,109 @@
-"""Reproduce the final report's critical observations from the submitted captures."""
+"""Read-only audit of the primary captures' critical packet observations."""
 from pathlib import Path
-import csv, io, json, subprocess
-import struct
+import csv, io, json, subprocess, struct, hashlib
 from collections import defaultdict
 from decimal import Decimal
 
-ROOT=Path(__file__).resolve().parents[1]
-TSHARK=r'C:\Program Files\Wireshark\tshark.exe'
+ROOT = Path(__file__).resolve().parents[1]
+TSHARK = r'C:\Program Files\Wireshark\tshark.exe'
+
 
 def fields(file, display_filter, names):
-    command=[TSHARK,'-n','-2','-r',str(ROOT/file),'-Y',display_filter,'-T','fields']
-    for n in names:command+=['-e',n]
-    result=subprocess.run(command,capture_output=True,text=True,encoding='utf-8',check=True)
-    return list(csv.reader(io.StringIO(result.stdout),delimiter='\t'))
+    command = [TSHARK, '-n', '-2', '-r', str(ROOT / file), '-Y', display_filter, '-T', 'fields']
+    for name in names:
+        command += ['-e', name]
+    result = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', check=True)
+    return list(csv.reader(io.StringIO(result.stdout), delimiter='\t'))
 
-def legacy_dns_filter(display_filter):
-    """Keep frame-number assertions tied to the preserved original 1–46 prefix."""
-    return f'frame.number >= 1 && frame.number <= 46 && ({display_filter})'
 
 def record_sizes(message):
+    """Return DNS header/question bytes and per-section RR counts/encoded bytes."""
     def name_end(pos):
         while message[pos]:
-            if message[pos] & 0xc0 == 0xc0:return pos+2
-            pos+=1+message[pos]
-        return pos+1
-    _,_,questions,answers,authority,additional=struct.unpack('!6H',message[:12])
-    pos=12
-    for _ in range(questions):pos=name_end(pos)+4
-    overhead=pos
-    totals=defaultdict(lambda:[0,0])
-    for section,count in [('Answer',answers),('Authority',authority),('Additional',additional)]:
+            if message[pos] & 0xc0 == 0xc0:
+                return pos + 2
+            pos += 1 + message[pos]
+        return pos + 1
+    _, _, questions, answers, authority, additional = struct.unpack('!6H', message[:12])
+    pos = 12
+    for _ in range(questions):
+        pos = name_end(pos) + 4
+    overhead = pos
+    totals = defaultdict(lambda: [0, 0])
+    for section, count in [('Answer', answers), ('Authority', authority), ('Additional', additional)]:
         for _ in range(count):
-            start=pos; pos=name_end(pos)
-            kind,cls,ttl,length=struct.unpack('!HHIH',message[pos:pos+10])
-            pos+=10+length
-            totals[(section,kind)][0]+=1; totals[(section,kind)][1]+=pos-start
-    assert pos==len(message)
-    return overhead,totals
+            start = pos
+            pos = name_end(pos)
+            _, _, _, length = struct.unpack('!HHIH', message[pos:pos + 10])
+            pos += 10 + length
+            totals[(section, struct.unpack('!H', message[pos - length - 10:pos - length - 8])[0])][0] += 1
+            kind = struct.unpack('!H', message[pos - length - 10:pos - length - 8])[0]
+            totals[(section, kind)][1] += pos - start
+    assert pos == len(message), (pos, len(message))
+    return overhead, totals
+
+
+def _packet_bytes(path):
+    raw = path.read_bytes()
+    offset, packets, endian = 0, [], '<'
+    while offset < len(raw):
+        if raw[offset:offset + 4] == b'\x0a\x0d\x0d\x0a':
+            endian = '<' if raw[offset + 8:offset + 12] == b'\x4d\x3c\x2b\x1a' else '>'
+        kind, size = struct.unpack_from(endian + 'II', raw, offset)
+        if size < 12 or offset + size > len(raw):
+            raise ValueError(f'malformed pcapng block at {offset}')
+        if kind == 6:
+            captured = struct.unpack_from(endian + 'I', raw, offset + 20)[0]
+            packets.append(raw[offset + 28:offset + 28 + captured])
+        offset += size
+    return raw, packets
+
 
 def main():
-    dns='Package/dns_udp_tcp.pcapng'; trace='Package/traceroute.pcapng'
-    rows=fields(dns,legacy_dns_filter('frame.number == 3 || frame.number == 4 || frame.number == 6 || frame.number == 7 || frame.number == 12 || frame.number == 22 || frame.number == 30 || frame.number == 36'),['frame.number','frame.time_relative'])
-    times={int(x[0]):Decimal(x[1]) for x in rows}
-    durations={name:float((times[b]-times[a])*1000) for name,a,b in [('udp_A_ms',3,4),('udp_A_AAAA_ms',3,6),('forced_TCP_start_to_A_ms',7,12),('forced_TCP_start_to_last_ms',7,22),('fallback_start_to_answer_ms',30,36)]}
-    q=fields(dns,legacy_dns_filter('frame.number == 25'),['udp.payload'])[0][0]
-    wire=bytes.fromhex(q)
-    assert wire[12]==0 and wire[13:15]==b'\x00\x02' and wire[15:17]==b'\x00\x01'
-    echo=fields(trace,'icmp.type == 8 && !(icmp.type == 11 || icmp.type == 3) && ip.dst == 8.8.8.8 && icmp.ident == 498',['frame.number','ip.ttl','icmp.seq'])
-    assert len(echo)==50
-    udp=fields(trace,'udp && !icmp && ip.dst == 8.8.8.8',['frame.number','udp.payload'])
-    probes=[r for r in udp if len(r)>1 and r[1].replace(':','')==bytes(range(0x40,0x60)).hex()]
-    assert len(probes)==60
-    assert not fields(trace,'icmp.type == 3',['frame.number'])
-    sample=fields(trace,'frame.number == 90 || frame.number == 153 || frame.number == 154 || frame.number == 176',['frame.number','frame.time_relative','ip.ttl','icmp.type','icmp.code','icmp.ident','icmp.seq'])
-    root_payload=bytes.fromhex(fields(dns,legacy_dns_filter('frame.number == 36'),['tcp.payload'])[0][0])
-    root_size,root_records=record_sizes(root_payload[2:])
-    google_payload=bytes.fromhex(fields(dns,legacy_dns_filter('frame.number == 4'),['udp.payload'])[0][0])
-    google_size,google_records=record_sizes(google_payload)
-    extra=['# Dữ liệu đối chiếu bổ sung','',
-           'Các bảng dưới đây được xuất trực tiếp bằng TShark. DNS lấy từ capture chính, chỉ giới hạn prefix legacy frames 1–46; traceroute lấy từ capture traceroute hiện hành. Đây là bảng trường/byte, không phải ảnh chụp giao diện Wireshark.','',
-           'Phạm vi DNS: `Package/dns_udp_tcp.pcapng`, legacy frames 1–46; các session được append ở frames sau không tham gia các số liệu DNS trong phụ lục này.','',
-           '## Root QNAME (DNS frame 25)','',
-           '| Thành phần | Offset trong DNS message (từ 0) | Byte trên dây | Ý nghĩa |',
-           '|---|---:|---|---|',
-           f'| Header | 0–11 | `{wire[:12].hex(" ")}` | ID, flags và bốn section counts |',
-           '| QNAME | 12 | `00` | Nhãn gốc rỗng; tên `.` |',
-           '| QTYPE | 13–14 | `00 02` | NS |',
-           '| QCLASS | 15–16 | `00 01` | IN |','',
-           '## ICMP: probe đã phát và dòng console','',
-           '| Frame | Thời gian (s) | IP TTL | Type | Code | Identifier | Sequence |',
-           '|---:|---:|---:|---:|---:|---:|---:|']
-    extra += ['| '+' | '.join(row)+' |' for row in sample]
-    extra += ['', 'Frame 154 (TTL 14/sequence 40) được gửi trước Echo Reply frame 176 cho sequence 39 ở TTL 13. Vì vậy số dòng in ra không phải tổng số probe đã được phát. Flow có 50 Echo Request, còn console chỉ in 13 hop (39 vị trí probe).','',
-              '## Kết quả kiểm tra thời gian','', '| Mốc đo | ms |','|---|---:|']
-    extra += [f'| {key} | {value:.6f} |' for key,value in durations.items()]
-    extra+=['','## Kích thước RR sau nén tên trên dây','','| Message / thành phần | Số RR | Tổng byte trên dây |','|---|---:|---:|',f'| Root frame 36: header + Question | — | {root_size} |']
-    names={1:'A',2:'NS',28:'AAAA'}
-    extra += [f'| Root {section}: {names.get(kind,kind)} | {count} | {size} |' for (section,kind),(count,size) in root_records.items()]
-    extra += [f'| Tổng DNS root frame 36 | 24 | {len(root_payload)-2} |',f'| Google frame 4: header + Question | — | {google_size} |']
-    extra += [f'| Google {section}: {names.get(kind,kind)} | {count} | {size} |' for (section,kind),(count,size) in google_records.items()]
-    extra += [f'| Tổng DNS Google frame 4 | 3 | {len(google_payload)} |','','Số byte RR gồm NAME đã nén, TYPE, CLASS, TTL, RDLENGTH và RDATA; không chỉ RDATA. Hai byte tiền tố TCP nằm ngoài DNS message 520 byte.']
-    output_dir=ROOT/'tmp'/'final-review'
-    output_dir.mkdir(parents=True,exist_ok=True)
-    (output_dir/'packet-details-legacy.md').write_text('\n'.join(extra)+'\n',encoding='utf-8')
-    manifest=json.loads((ROOT/'evidence/manifest.json').read_text(encoding='utf-8'))
-    audit={'scope':{'dns_capture':'Package/dns_udp_tcp.pcapng frames 1-46 (legacy prefix only)','traceroute_capture':'Package/traceroute.pcapng'},'dns_durations_ms':durations,'root_QNAME_wire':wire[12:13].hex(),'udp_probe_count':len(probes),'udp_probe_payload_hex':bytes(range(0x40,0x60)).hex(),'icmp_echo_probe_count':len(echo),'icmp_destination_unreachable_count':0,'GUI_screenshots':len(manifest),'remaining_GUI_detail_views':['DNS frame25 root QNAME byte00','ICMP early vs late TTL/sequence view'],'note':'Audit output only; source report documents are not modified.'}
-    (output_dir/'final-audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),encoding='utf-8')
-    print(json.dumps(audit,ensure_ascii=False,indent=2))
+    dns, trace = 'Package/dns_udp_tcp.pcapng', 'Package/traceroute.pcapng'
+    frame_count = len(fields(dns, 'frame.number', ['frame.number']))
+    responses = fields(dns, 'dns.flags.response == 1', ['frame.number', 'dns.flags.truncated', 'dns.count.auth_rr', 'dns.count.add_rr'])
+    truncated = fields(dns, 'dns.flags.response == 1 && dns.flags.truncated == 1', ['frame.number'])
+    fallback_queries = fields(dns, 'frame.number == 36 || frame.number == 48', ['frame.number'])
+    root_wire = bytes.fromhex(fields(dns, 'frame.number == 25', ['udp.payload'])[0][0])
+    root_tcp = bytes.fromhex(fields(dns, 'frame.number == 49', ['tcp.payload'])[0][0])
+    root_overhead, root_rrs = record_sizes(root_tcp[2:])
+    times_rows = fields(dns, 'frame.number == 1 || frame.number == 2 || frame.number == 3 || frame.number == 4 || frame.number == 5 || frame.number == 6 || frame.number == 8 || frame.number == 11 || frame.number == 19 || frame.number == 22 || frame.number == 31 || frame.number == 32 || frame.number == 36 || frame.number == 37 || frame.number == 43 || frame.number == 44 || frame.number == 48 || frame.number == 49', ['frame.number', 'frame.time_relative'])
+    ts = {int(row[0]): Decimal(row[1]) for row in times_rows}
+    durations = {
+        'udp_A_ms': float((ts[2] - ts[1]) * 1000),
+        'udp_AAAA_ms': float((ts[4] - ts[3]) * 1000),
+        'tcp_A_query_response_ms': float((ts[11] - ts[8]) * 1000),
+        'tcp_AAAA_query_response_ms': float((ts[22] - ts[19]) * 1000),
+        'root_fallback_1_udp_to_tcp_ms': float((ts[37] - ts[31]) * 1000),
+        'root_fallback_2_udp_to_tcp_ms': float((ts[49] - ts[43]) * 1000),
+    }
+    echo = fields(trace, 'icmp.type == 8 && !(icmp.type == 11 || icmp.type == 3) && ip.dst == 8.8.8.8 && icmp.ident == 498', ['frame.number'])
+    udp = fields(trace, 'udp && !icmp && ip.dst == 8.8.8.8', ['udp.payload'])
+    udp_probes = [r for r in udp if r and r[0].replace(':', '') == bytes(range(0x40, 0x60)).hex()]
+    raw, packets = _packet_bytes(ROOT / dns)
+    audit = {
+        'capture_scope': 'primary verified DNS run only',
+        'dns_capture_frames': frame_count,
+        'dns_response_frames': [int(r[0]) for r in responses],
+        'dns_response_count': len(responses),
+        'dns_truncated_udp_response_frames': [int(r[0]) for r in truncated],
+        'dns_tcp_fallback_query_frames': [int(r[0]) for r in fallback_queries],
+        'root_qname_wire_byte': root_wire[12:13].hex(),
+        'root_tcp_dns_length': len(root_tcp) - 2,
+        'root_tcp_header_question_bytes': root_overhead,
+        'root_tcp_rr_breakdown': {f'{section}_{kind}': values for (section, kind), values in root_rrs.items()},
+        'dns_durations_ms': durations,
+        'traceroute_udp_probe_count': len(udp_probes),
+        'traceroute_icmp_echo_count': len(echo),
+        'dns_capture_sha256': hashlib.sha256(raw).hexdigest(),
+        'dns_packet_wire_concat_sha256': hashlib.sha256(b''.join(packets)).hexdigest(),
+    }
+    output = ROOT / 'tmp' / 'final-review' / 'final-audit.json'
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(audit, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(json.dumps(audit, ensure_ascii=False, indent=2))
 
-if __name__=='__main__':main()
+
+if __name__ == '__main__':
+    main()

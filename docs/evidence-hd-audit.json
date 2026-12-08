@@ -1,7 +1,7 @@
 [
   {
-    "file": "dns-31-truncated.png",
-    "sha256": "b1e4573ff88ec52fe7df5ed417a004240e248cfb955223623375eff3193719d5",
+    "file": "dns-root-truncated.png",
+    "sha256": "1b60b048aa3bf27c838e50176961b580e4eee7f1b8e1459712bf400e29f794f7",
     "panels": [
       [
         0,
@@ -23,7 +23,7 @@
   },
   {
     "file": "dns-udp-flags.png",
-    "sha256": "c4dc8e6c9171bb630cf189d46932510864a883422f03f7a128aae683b3eadd9e",
+    "sha256": "78d357a84875d36b9e9cb569f088ee43de6a1229919192f290a59f0d0c7ce332",
     "panels": [
       [
         0,
@@ -33,7 +33,7 @@
       ]
     ],
     "matched_lines": [
-      "Transaction ID: 0x92ee",
+      "Transaction ID: 0x6de3",
       "» Flags: 0x8180 Standard query response, No error",
       "1... .... .... .... = Response: Message is a response",
       "-000 0... .... .... = Opcode: Standard query (0)",
@@ -47,7 +47,7 @@
   },
   {
     "file": "dns-udp-record.png",
-    "sha256": "0f16e0ba0b77ad46f9c5722da97262798d1d2f881a0e5b967a3db9c326fadf2a",
+    "sha256": "270df428f07c7c08542b63d2c6586ac0971c37553d4c3567e60b4ef16f9e7997",
     "panels": [
       [
         0,
@@ -72,20 +72,20 @@
       "Data length: 4",
       "Data length: 4",
       "Data length: 4",
-      "Address: 123.30.151.125",
       "Address: 14.225.10.24",
-      "[Time: 61.516264 milliseconds]"
+      "Address: 123.30.151.125",
+      "[Time: 136.952499 milliseconds]"
     ],
     "unmatched_ocr_patterns": []
   },
   {
     "file": "dns-tcp-session.png",
-    "sha256": "46e41538fd9c400c56259c131c1c31f0f5449b452d2115a6b9b0ef07617e8d5a",
+    "sha256": "4d5da63740cb5264815f0a6e69994660fe1e19b17afa59b24dbc510a19b81735",
     "panels": [
       [
         0,
         174,
-        1379,
+        1380,
         485
       ]
     ],
@@ -100,7 +100,7 @@
   },
   {
     "file": "dns-tcp-length28.png",
-    "sha256": "ae6beaafa271db9187f7a75b887188e5f3de3208990bed6d073bf96769db7942",
+    "sha256": "bd6090f1445ec60eaccb1be5ba4b61f2e6c5a69608adc0be1be08839b5e3ea39",
     "panels": [
       [
         0,
@@ -116,7 +116,7 @@
       ]
     ],
     "matched_lines": [
-      "Transaction ID: 0xld2e",
+      "Transaction ID: Oxfafd",
       "Questions: 1"
     ],
     "unmatched_ocr_patterns": [
@@ -125,7 +125,7 @@
   },
   {
     "file": "dns-question-encoding.png",
-    "sha256": "febec0506af0c4a4ca4059705c0afb33502314a243405b36e857a8a0c0cf5b43",
+    "sha256": "35aa75f6122871b450419a9e69446f9f4e73b2003b37627bf6aa56783f8501de",
     "panels": [
       [
         0,
@@ -150,13 +150,13 @@
   },
   {
     "file": "dns-root-fallback-sequence.png",
-    "sha256": "6af18d0bdbbe0e00a6cba0549f9723ceff577c60072feea1d5f3ca0bc5db4c71",
+    "sha256": "77a8de257436c0c7cf6e8b4753ff8ab988e3b38f1edf305b8bef436246e36f0a",
     "panels": [
       [
         0,
         174,
-        1379,
-        409
+        1380,
+        333
       ]
     ],
     "matched_lines": [],
@@ -170,7 +170,7 @@
   },
   {
     "file": "dns-root-referral.png",
-    "sha256": "2c1897f16df9a0d73535e818f5eb42ac97b0a4650201f313343320c182be81f5",
+    "sha256": "c27da560ef4fbc1ace22c57299f579874dbdd82e6453f3372b1384fa2335e967",
     "panels": [
       [
         0,
@@ -528,7 +528,7 @@
   },
   {
     "file": "dns-root-discovery.png",
-    "sha256": "b8bece90b41b854d0d773aeb897fa95166a437896f810a0ec9d73b82a23c19b1",
+    "sha256": "a7ed0ab9d74aacf2a758e2817b8716436d24bafb56c63b0ebfb64365a9f2329a",
     "panels": [
       [
         0,
@@ -541,7 +541,7 @@
       "~ a.root-servers.net: type A, class IN, addr 198.41.0.4",
       "Name: a.root-servers.net",
       "Address: 198.41.0.4",
-      "Time to live: 259190 (2 days, 23 hours, 59 minutes, 50 seconds)"
+      "Time to live: 259181 (2 days, 23 hours, 59 minutes, 41 seconds)"
     ],
     "unmatched_ocr_patterns": []
   },
@@ -652,7 +652,7 @@
   },
   {
     "file": "dns-udp-query-header.png",
-    "sha256": "d43b841b10eee48b5b33b3283a4e5da7b7ad2054c9e6672aa6402ccfb7e7261f",
+    "sha256": "33aaa0d51cdd17a39a126fe2c3006e352bafd9fb6ba6673c30f98575ffe5f7b0",
     "panels": [
       [
         0,
@@ -668,7 +668,7 @@
       ]
     ],
     "matched_lines": [
-      "Transaction ID: 0x92ee",
+      "Transaction ID: 0x6de3",
       "Flags: 0x0100 Standard query",
       "Questions: 1",
       "Answer RRs: 0",
@@ -679,7 +679,7 @@
   },
   {
     "file": "dns-tcp-response76.png",
-    "sha256": "5a032ddc82b0b2cd255be75d2afad72db7797b0b48e3ffb3258c1ca65c61043f",
+    "sha256": "6a519becd05efd53e64ea7be2f6b393009953855d82aec3d78000fd2c9995263",
     "panels": [
       [
         0,
@@ -690,21 +690,21 @@
     ],
     "matched_lines": [
       "Length: 76",
-      "Transaction ID: 0xld2e",
+      "Transaction ID: Oxfafd",
       "Answer RRs: 3",
-      "Address: 14.225.199.147",
       "Address: 14.225.10.24",
+      "Address: 14.225.199.147",
       "Address: 123.30.151.125"
     ],
     "unmatched_ocr_patterns": []
   },
   {
     "file": "dns-root-qname.png",
-    "sha256": "12260817e88a574e6475da3f70e21c0f7099e6f1e88ff711314cbfd0e58a7219",
+    "sha256": "c43e02d0cb649b5f7cab577d5d8cc5c6b1b93d04c12209b2c7f0039a4c34b944",
     "panels": [
       [
         0,
-        1278,
+        1126,
         1180,
         268
       ],
@@ -712,7 +712,7 @@
         1924,
         705,
         1640,
-        162
+        174
       ]
     ],
     "matched_lines": [

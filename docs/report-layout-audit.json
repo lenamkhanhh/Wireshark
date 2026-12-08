@@ -106,7 +106,7 @@
         [
           0.0,
           174.0,
-          1379.0,
+          1380.0,
           485.0
         ]
       ],
@@ -191,7 +191,7 @@
       "panels": [
         [
           0.0,
-          1278.0,
+          1126.0,
           1180.0,
           268.0
         ],
@@ -199,7 +199,7 @@
           1924.0,
           705.0,
           1640.0,
-          162.0
+          174.0
         ]
       ],
       "points_per_pixel": 0.286921,
@@ -218,8 +218,8 @@
         [
           0.0,
           174.0,
-          1379.0,
-          409.0
+          1380.0,
+          333.0
         ]
       ],
       "points_per_pixel": 0.3,
@@ -228,7 +228,7 @@
       "text_at_least_8pt": true
     },
     {
-      "file": "dns-31-truncated.png",
+      "file": "dns-root-truncated.png",
       "figure": 11,
       "source_pixels": [
         3840,
@@ -692,6 +692,178 @@
       "source_text_px": 32,
       "estimated_text_pt": 9.6,
       "text_at_least_8pt": true
+    }
+  ],
+  "evidence_groups": [
+    {
+      "experiment": 1,
+      "files": [
+        "dns-udp-query-header.png",
+        "dns-question-encoding.png"
+      ],
+      "shared_console": true,
+      "estimated_height_pt": 518.99
+    },
+    {
+      "experiment": 1,
+      "files": [
+        "dns-udp-flags.png",
+        "dns-udp-record.png"
+      ],
+      "shared_console": true,
+      "estimated_height_pt": 585.67
+    },
+    {
+      "experiment": 2,
+      "files": [
+        "dns-tcp-session.png",
+        "dns-tcp-length28.png"
+      ],
+      "shared_console": true,
+      "estimated_height_pt": 503.7
+    },
+    {
+      "experiment": 2,
+      "files": [
+        "dns-tcp-response76.png"
+      ],
+      "shared_console": false,
+      "estimated_height_pt": 492.59
+    },
+    {
+      "experiment": 4,
+      "files": [
+        "dns-root-discovery.png",
+        "dns-root-qname.png"
+      ],
+      "shared_console": true,
+      "estimated_height_pt": 416.14
+    },
+    {
+      "experiment": 4,
+      "files": [
+        "dns-root-fallback-sequence.png",
+        "dns-root-truncated.png"
+      ],
+      "shared_console": true,
+      "estimated_height_pt": 553.96
+    },
+    {
+      "experiment": 5,
+      "files": [
+        "dns-root-referral.png"
+      ],
+      "shared_console": false,
+      "estimated_height_pt": 607.19
+    },
+    {
+      "experiment": 6,
+      "files": [
+        "smtp-handshake-ack.png",
+        "smtp-greeting49.png"
+      ],
+      "shared_console": true,
+      "estimated_height_pt": 531.11
+    },
+    {
+      "experiment": 7,
+      "files": [
+        "smtp-helo-sequence.png",
+        "smtp-250-sequence.png"
+      ],
+      "shared_console": true,
+      "estimated_height_pt": 313.37
+    },
+    {
+      "experiment": 8,
+      "files": [
+        "smtp-dialogue.png"
+      ],
+      "shared_console": false,
+      "estimated_height_pt": 395.89
+    },
+    {
+      "experiment": 8,
+      "files": [
+        "smtp-imf-endmarker.png"
+      ],
+      "shared_console": false,
+      "estimated_height_pt": 291.89
+    },
+    {
+      "experiment": 9,
+      "files": [
+        "smtp-retransmission.png"
+      ],
+      "shared_console": false,
+      "estimated_height_pt": 400.24
+    },
+    {
+      "experiment": 9,
+      "files": [
+        "smtp-fin.png"
+      ],
+      "shared_console": false,
+      "estimated_height_pt": 253.24
+    },
+    {
+      "experiment": 10,
+      "files": [
+        "trace-udp-first6.png",
+        "trace-probe-ttl.png"
+      ],
+      "shared_console": true,
+      "estimated_height_pt": 540.02
+    },
+    {
+      "experiment": 11,
+      "files": [
+        "trace-icmp-quote-hop1.png"
+      ],
+      "shared_console": false,
+      "estimated_height_pt": 478.39
+    },
+    {
+      "experiment": 11,
+      "files": [
+        "trace-icmp-quote-hop3.png"
+      ],
+      "shared_console": false,
+      "estimated_height_pt": 456.99
+    },
+    {
+      "experiment": 11,
+      "files": [
+        "trace-no-destination-unreachable.png",
+        "trace-ttl10-no-matched-reply.png"
+      ],
+      "shared_console": true,
+      "estimated_height_pt": 319.87
+    },
+    {
+      "experiment": 11,
+      "files": [
+        "trace-multipath.png"
+      ],
+      "shared_console": false,
+      "estimated_height_pt": 524.28
+    },
+    {
+      "experiment": 12,
+      "files": [
+        "trace-echo-early.png"
+      ],
+      "shared_console": false,
+      "estimated_height_pt": 331.99
+    },
+    {
+      "experiment": 12,
+      "files": [
+        "trace-echo-late.png",
+        "trace-echo-destination.png"
+      ],
+      "shared_console": true,
+      "estimated_height_pt": 495.17
     }
   ]
 }
