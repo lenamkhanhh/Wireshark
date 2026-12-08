@@ -2,7 +2,7 @@
 
 ## Phạm vi và cách đọc số liệu
 
-Phần này đối chiếu `logs/nslookup-console.txt` với capture cuối `Package/dns_udp_tcp.pcapng`. Số khung bên dưới là số đã được đánh lại trong capture cuối; thời gian là giây tương đối kể từ khung đầu. Kết quả từ terminal và kết quả từ capture được ghi riêng vì có một sai khác thật: terminal báo timeout ở bước `set vc`, còn capture ghi nhận các phản hồi DNS qua TCP.
+Capture `Package/dns_udp_tcp.pcapng` hiện ghép hai lần chạy độc lập. Frames **1–46** là capture legacy ban đầu; phần phân tích chính của thí nghiệm 1–5 phía sau và các frame 1–46 được tham chiếu chỉ thuộc lần chạy này. Frames **47–100** là 54 frame DNS đã lọc từ lần chạy xác minh ngày 08-12-2026; capture unfiltered gốc của lần này có 80 frame. Thời gian trong bảng của lần xác minh được tính tương đối từ frame 47. Không cộng thời gian của hai lần chạy với nhau. Ở capture legacy, console báo timeout cho `set vc` dù capture có response TCP; ở lần xác minh, console và capture đều ghi nhận TCP thành công.
 
 DNS dùng Transaction ID 16 bit cùng chiều trao đổi và hai đầu IP/cổng để ghép câu trả lời với truy vấn. Header có bốn bộ đếm QDCOUNT, ANCOUNT, NSCOUNT, ARCOUNT cho Question, Answer, Authority, Additional. QNAME được mã hóa theo nhãn có byte độ dài; truy vấn tên gốc `.` chỉ có nhãn rỗng `00`. Trường TTL của resource record (RR) là thời gian tính bằng giây mà resolver có thể lưu bản ghi vào cache. Cổng dịch vụ DNS là 53; client dùng cổng nguồn tạm thời. UDP không cần bắt tay. TCP dùng luồng byte nên mỗi DNS message được mở đầu bằng độ dài 2 byte.
 
@@ -75,6 +75,24 @@ Referral đầy đủ qua TCP có DNS message 520 byte, vượt giới hạn UDP
 
 Wireshark đọc được nội dung DNS trên cả UDP và TCP vì hai giao thức đều không mã hóa DNS. DNS over TCP không riêng tư hơn UDP. DNS over TLS thường dùng TCP/853; DNS over HTTPS dùng HTTPS, thường TCP/443. Hai cách này mã hóa nội dung DNS khi truyền, nhưng địa chỉ endpoint, thời điểm và lượng traffic vẫn có thể lộ.
 
-## Giới hạn quan sát
+## Lần chạy xác minh — lặp lại UDP, TCP và hai lần fallback (frames 47–100)
 
-Capture chứa toàn bộ fallback đầu tiên tới root nhưng chỉ tới TCP query frame 46 ở lần retry debug thứ hai; không có response thứ hai để phân tích. Console ghi timeout cho `set vc` nhưng capture thể hiện TCP response thành công ở frames 12 và 22. Các giá trị trong báo cáo dựa trên frame cụ thể và không được dùng để suy đoán thay cho console. Transcript đầy đủ được lưu tại `logs/nslookup-console.txt`.
+Phiên mới dùng `set timeout=3`, `set retry=2`, server `8.8.8.8`, rồi thực hiện lại truy vấn A/AAAA qua UDP và TCP; tiếp theo truy vấn NS cho `.` và A cho `a.root-servers.net`, chuyển sang `198.41.0.4`, rồi truy vấn `tuoitre.vn` hai lần, lần thứ hai bật `set debug`. Transcript đầy đủ ở `logs/verified-dns-20261208/nslookup-session.txt`. Frame IDs dưới đây là số toàn cục sau khi ghép với 46 frame legacy.
+
+| Trao đổi | Frames toàn cục | ID | Kết quả đo được |
+|---|---:|---|---|
+| UDP A qua 8.8.8.8 | 47–48 | `0x6de3` | UDP length 36/84; ba A record, TTL 300 s; RTT 136.952 ms |
+| UDP AAAA qua 8.8.8.8 | 49–50 | `0x01d4` | UDP length 36/101; Answer/Authority/Additional 0/1/0, SOA TTL 343 s; RTT 95.963 ms |
+| TCP A qua 8.8.8.8 | handshake 51–53; query/response 54/57 | `0xfafd`, stream 4 | Cổng client 37684 → 53; DNS Length 28/76; ba A record TTL 300 s; RTT 46.830 ms |
+| TCP AAAA qua 8.8.8.8 | handshake 59/63/64; query/response 65/68 | `0xf0a0`, stream 5 | Cổng client 37686 → 53; DNS Length 28/93; Answer/Authority/Additional 0/1/0, SOA TTL 476 s; RTT 104.515 ms |
+| Tra cứu NS `.` rồi A `a.root-servers.net` | 71/74; 75/76 | `0x78fb`; `0x56fb` | Frame 74 trả 13 NS answer; frame 76 trả `198.41.0.4`, TTL 259181 s |
+| Fallback root lần 1 | UDP 77/78; TCP handshake 79–81; DNS 82/83 | `0x8d8f`, stream 6 | UDP query→response 151.184 ms; TCP query→response 112.977 ms; từ UDP query đến TCP response 408.853 ms |
+| Fallback root lần 2 (`set debug`) | UDP 89/90; TCP handshake 91–93; DNS 94/95 | `0x97ad`, stream 7 | UDP query→response 250.389 ms; TCP query→response 101.523 ms; từ UDP query đến TCP response 491.526 ms |
+
+Ở cả hai lần hỏi root, UDP response đặt **TC=1, AA=0, RA=0**, UDP length 500, Answer/Authority/Additional **0/8/15**; TCP response có **TC=0, AA=0, RA=0**, DNS message 520 byte (TCP payload 522 byte gồm prefix), counts **0/8/16**. Như vậy capture xác nhận cả hai UDP response đều dẫn tới TCP retry và cả hai TCP referral đều được nhận. `nslookup` vẫn in `No answer` vì referral không chứa A answer cho `tuoitre.vn`; đây là response DNS hợp lệ mang referral, không phải thiếu TCP response.
+
+Lần xác minh đối chiếu được timeout discrepancy của run legacy: transcript lần mới hiện rõ `Truncated, retrying in TCP mode` và console debug nhận đủ referral ở cả hai lượt; các frame 83 và 95 xác nhận TCP responses tương ứng. Các frame 47–100 là DNS-only subset của raw capture 80 frame, nên chỉ thể hiện các gói khớp hai endpoint DNS đã chọn.
+
+## Giới hạn quan sát của lần chạy legacy
+
+Trong frames 1–46, capture legacy chứa response TCP đầu tiên từ root nhưng chỉ tới TCP query frame 46 ở retry debug thứ hai; không có response thứ hai trong lần chạy đó. Console legacy báo timeout cho `set vc`, trong khi frames 12/22 cho thấy TCP responses. Lần xác minh frames 47–100 là phép đo khác và không thay đổi lịch sử đó. Transcript legacy nằm tại `logs/nslookup-console.txt`.

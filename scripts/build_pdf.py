@@ -57,10 +57,10 @@ def esc(value):
 
 
 def inline(value):
-    """Render a restrained Markdown inline subset; remove local image links."""
+    """Render a restrained Markdown inline subset, keeping link labels."""
     s = str(value)
     s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)",
-               lambda m: "" if "evidence/" in m.group(2) else m.group(1), s)
+               lambda m: m.group(1), s)
     s = esc(s)
     code = []
     def hold(match):
@@ -307,7 +307,7 @@ def strip_evidence_boilerplate(lines):
         if re.search(r"\s(?:Ảnh|Hình|Evidence):", s, re.I):
             s = re.split(r"\s(?:Ảnh|Hình|Evidence):", s, maxsplit=1, flags=re.I)[0]
         s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)",
-                   lambda m: "" if "evidence/" in m.group(2) else m.group(1), s)
+                   lambda m: m.group(1), s)
         cleaned.append(s)
     return cleaned
 
@@ -408,14 +408,21 @@ def render_part(md_path, styles, state, by_exp, text_width):
 def console_appendix(styles):
     story = [PageBreak(), Paragraph("Phụ lục A — Nhật ký lệnh và phiên terminal", styles["Heading1"]),
              Paragraph("Bản ghi được chép nguyên văn từ các tệp log của lần đo; thứ tự và dấu thời gian trong từng log được giữ nguyên.", styles["BodyText"])]
-    log_order = ["nslookup-input.txt", "nslookup-console.txt", "traceroute-udp.txt", "traceroute-icmp.txt",
-                 "dns-capture.txt", "trace-capture.txt"]
-    log_dir = ROOT / "logs"
-    for filename in log_order:
-        path = log_dir / filename
+    log_order = [
+        ("nslookup-input.txt", ROOT / "logs" / "nslookup-input.txt"),
+        ("nslookup-console.txt", ROOT / "logs" / "nslookup-console.txt"),
+        ("nslookup-session.txt — lần xác minh 08-12-2026", ROOT / "logs" / "verified-dns-20261208" / "nslookup-session.txt"),
+        ("capture-run.txt — lần xác minh 08-12-2026", ROOT / "logs" / "verified-dns-20261208" / "capture-run.txt"),
+        ("filter-run.txt — lần xác minh 08-12-2026", ROOT / "logs" / "verified-dns-20261208" / "filter-run.txt"),
+        ("traceroute-udp.txt", ROOT / "logs" / "traceroute-udp.txt"),
+        ("traceroute-icmp.txt", ROOT / "logs" / "traceroute-icmp.txt"),
+        ("dns-capture.txt", ROOT / "logs" / "dns-capture.txt"),
+        ("trace-capture.txt", ROOT / "logs" / "trace-capture.txt"),
+    ]
+    for title, path in log_order:
         if not path.exists():
             continue
-        story.append(Paragraph(esc(filename), styles["Heading2"]))
+        story.append(Paragraph(esc(title), styles["Heading2"]))
         content = path.read_text(encoding="utf-8", errors="replace")
         lines = content.splitlines()
         for start in range(0, len(lines), 12):
@@ -444,11 +451,11 @@ def evidence_index(styles, manifest, figure_numbers, state):
 
 def methods_flowables(styles):
     methods = [
-        "Kết quả được đối chiếu từ capture DNS của phiên nslookup (46 frame), capture SMTP `smtp-2026.pcapng` (45 frame), và capture hai trace UDP/ICMP trên WSL2 (188 frame). Số frame, thời gian và trường giao thức được giữ theo đúng nguồn; kết quả terminal và capture được phân biệt khi không trùng nhau.",
-        "DNS: chạy phiên tương tác `nslookup`; lệnh gồm `server 8.8.8.8`, truy vấn `tuoitre.vn` qua UDP, `set vc` rồi truy vấn TCP, `set novc`, tra cứu NS cho `.` và A cho `a.root-servers.net`, sau đó chọn `server 198.41.0.4`, truy vấn A và lặp lại với `set debug`. Phạm vi là các bước 1–5 trong một capture; transcript đầy đủ nằm ở Phụ lục A.",
+        "Báo cáo đối chiếu hai lần chạy DNS trong `Package/dns_udp_tcp.pcapng`: 46 frame legacy (1–46) và 54 DNS frame đã lọc, nối sau đó (47–100), lấy từ raw capture 80 frame ngày 08-12-2026. Prefix 46 frame được đối chiếu với bản sao lưu trước khi nối; thời gian của lần chạy mới tính từ frame 47, không cộng qua hai phiên. SMTP dùng capture `smtp-2026.pcapng` (45 frame); traceroute dùng capture UDP/ICMP trên WSL2 (188 frame). Terminal và capture được phân biệt khi không trùng nhau.",
+        "DNS: chạy phiên tương tác `nslookup`; lệnh gồm `server 8.8.8.8`, truy vấn `tuoitre.vn` qua UDP, `set vc` rồi truy vấn TCP, `set novc`, tra cứu NS cho `.` và A cho `a.root-servers.net`, sau đó chọn `server 198.41.0.4`, truy vấn A và lặp lại với `set debug`. Lần xác minh ghi nhận UDP TC=1 rồi TCP trả referral đầy đủ ở cả hai lượt root; transcript xác minh nằm ở Phụ lục A.",
         "SMTP: phân tích offline toàn bộ 45 frame trong capture được cung cấp, từ SYN đến FIN/ACK cuối. Không khởi động kết nối SMTP mới.",
         "Traceroute: WSL2, interface capture `eth0`; UDP dùng `traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8`, ICMP Echo dùng `traceroute -n -I -w 0.5 -m 20 8.8.8.8`. Capture traceroute có 188 frame; phần phân tích probe phân biệt 60 UDP probe theo payload `0x40–0x5f` và 50 Echo Request theo ID/sequence của lần chạy.",
-        "DNS framing được đối chiếu với [1, 2], SMTP với [3], ICMP với [4]; các tùy chọn traceroute được kiểm tra trong manpage WSL2 [5]. Capture ghi nhận timeout ở terminal cho `set vc` trong khi có phản hồi TCP; lần retry debug thứ hai không có response trước khi capture kết thúc. Đây là giới hạn quan sát của lần đo.",
+        "DNS framing được đối chiếu với [1, 2], SMTP với [3], ICMP với [4]; các tùy chọn traceroute được kiểm tra trong manpage WSL2 [5]. Ở lần legacy, terminal báo timeout cho `set vc` dù capture có TCP response; lần xác minh ghi nhận cả hai retry TCP và response referral. Các khác biệt này được giữ theo từng lần chạy.",
     ]
     story = [Paragraph("Phương pháp và phạm vi", styles["Heading1"])]
     for paragraph in methods:
@@ -539,9 +546,9 @@ def build():
         path = ROOT / relpath
         story.extend(render_part(path, styles, state, by_exp, TEXT_W))
     story.extend([Paragraph("Thảo luận và giới hạn", styles["Heading1"]),
-        Paragraph(inline("Ở DNS, console của lệnh `set vc` báo timeout dù capture có phản hồi TCP ở các frame 12 và 22; retry debug lần hai chỉ được ghi tới query frame 46, không có response trước khi capture kết thúc. Ở traceroute, console UDP in tới TTL 20 nhưng capture không có phản hồi đích tương ứng; ICMP Echo kết thúc tại TTL 13. Các kết quả này mô tả giới hạn quan sát của lần đo, không chứng minh rằng cùng kết quả sẽ lặp lại trên mạng khác."), styles["BodyText"]),
+        Paragraph(inline("Trong lần DNS legacy (frames 1–46), console `set vc` báo timeout dù có phản hồi TCP ở frames 12/22; retry debug cuối dừng tại query frame 46. Phiên xác minh riêng (frames 47–100) có console forced TCP thành công và nhận đủ TCP referral ở cả hai lượt root (frames 83/95). Phiên mới không thay đổi lịch sử lần cũ; không tính thời gian xuyên hai phiên. Ở traceroute, UDP in tới TTL 20 nhưng không có phản hồi đích tương ứng; ICMP Echo tới đích tại TTL 13. Kết quả chỉ áp dụng cho lần đo, không bảo đảm lặp lại trên mạng khác."), styles["BodyText"]),
         Paragraph("Kết luận", styles["Heading1"]),
-        Paragraph("Các capture cho thấy DNS giữ cùng nội dung bản ghi qua hai kiểu vận chuyển, trong khi TCP thêm framing, bắt tay và đóng kết nối. Truncation của referral quan sát được kích hoạt retry TCP. Ở SMTP, Seq/Ack giúp ghép trao đổi với luồng TCP và xác định lần truyền lại; ở traceroute, UDP và ICMP Echo nhận được phản hồi khác nhau. Các kết luận này mô tả ba nhóm thực nghiệm, có giữ riêng sai khác console–capture và response thứ hai chưa ghi nhận.", styles["BodyText"])])
+        Paragraph("Các capture cho thấy DNS giữ cùng nội dung bản ghi qua hai kiểu vận chuyển, trong khi TCP thêm framing, bắt tay và đóng kết nối. Phiên DNS xác minh ghi đủ hai chuỗi truncation UDP và retry TCP nhận referral. Ở SMTP, Seq/Ack giúp ghép trao đổi và xác định lần truyền lại; ở traceroute, UDP và ICMP Echo nhận phản hồi khác nhau. Báo cáo tách số liệu của hai phiên DNS, giữ các giới hạn của phiên legacy và không suy diễn phản hồi traceroute không quan sát được.", styles["BodyText"])])
     story.extend(references(styles))
     story.extend(console_appendix(styles))
     story.extend(evidence_index(styles, manifest, figure_numbers, state))

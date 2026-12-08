@@ -593,5 +593,74 @@
     "experiments": [
       2
     ]
+  },
+  {
+    "file": "dns-root-qname.png",
+    "caption": "Truy vấn NS root ở khung 25: Name=<Root>, Type=NS, Class=IN; QNAME được chọn chỉ chiếm một byte 00 trong packet bytes. Ảnh Wireshark trên màn hình ảo WSL, đọc lại capture thật.",
+    "boxes": [
+      [
+        42,
+        932,
+        360,
+        92
+      ],
+      [
+        947,
+        636,
+        503,
+        55
+      ],
+      [
+        1083,
+        676,
+        16,
+        16
+      ]
+    ],
+    "experiments": [
+      4
+    ]
+  },
+  {
+    "file": "trace-echo-early.png",
+    "caption": "Echo Request đầu ở khung 90: IPv4 TTL=1; ICMP type=8, code=0, Identifier (BE)=498 và Sequence Number (BE)=1.",
+    "boxes": [
+      [
+        38,
+        842,
+        275,
+        22
+      ],
+      [
+        38,
+        1007,
+        400,
+        115
+      ]
+    ],
+    "experiments": [
+      12
+    ]
+  },
+  {
+    "file": "trace-echo-late.png",
+    "caption": "Echo Request ở khung 153: TTL=13, Identifier (BE)=498 giữ nguyên, Sequence Number (BE)=39; Wireshark ghép phản hồi ở khung 176. So với khung 90, TTL, sequence và checksum thay đổi.",
+    "boxes": [
+      [
+        38,
+        842,
+        275,
+        22
+      ],
+      [
+        38,
+        950,
+        420,
+        137
+      ]
+    ],
+    "experiments": [
+      12
+    ]
   }
 ]

@@ -1,0 +1,70 @@
+"""Check the frozen submission against capture fields and independent rebuild.
+
+Prepare tmp/e2e-fixed/pipeline with main.py --output tmp/e2e-fixed/pipeline,
+and rebuild scripts.build_pdf with OUT=ROOT/'tmp/e2e-fixed/rebuilt.pdf'.
+Only the machine-readable result under tmp is written by this script.
+"""
+from pathlib import Path
+from decimal import Decimal
+import importlib.util,json,re,zipfile,hashlib,struct
+import fitz
+ROOT=Path(__file__).resolve().parents[1]
+spec=importlib.util.spec_from_file_location('audit',ROOT/'scripts/final_review.py')
+a=importlib.util.module_from_spec(spec);spec.loader.exec_module(a)
+checks={}
+def check(name,condition):
+    checks[name]=bool(condition)
+    if not condition:raise AssertionError(name)
+dns='Package/dns_udp_tcp.pcapng';trace='Package/traceroute.pcapng';smtp='smtp-2026.pcapng'
+for file,n in [(dns,100),(trace,188),(smtp,45)]:
+    check(file+'_count',len(a.fields(file,'frame.number',['frame.number']))==n)
+raw=(ROOT/dns).read_bytes(); offset=0; packets=[]; endian='<'
+while offset<len(raw):
+    if raw[offset:offset+4]==b'\x0a\x0d\x0d\x0a':
+        endian='<' if raw[offset+8:offset+12]==b'\x4d\x3c\x2b\x1a' else '>'
+    kind,size=struct.unpack_from(endian+'II',raw,offset)
+    assert size>=12 and offset+size<=len(raw)
+    if kind==6:
+        captured=struct.unpack_from(endian+'I',raw,offset+20)[0]
+        packets.append(raw[offset+28:offset+28+captured])
+    offset+=size
+check('DNS_legacy46_packet_bytes_unchanged',hashlib.sha256(b''.join(packets[:46])).hexdigest()=='cd5eaf74a46b1c350bb5b21763a2b27f928ba3e1842012dbe126eced72ab5694')
+verified=a.fields(dns,'frame.number == 78 || frame.number == 83 || frame.number == 90 || frame.number == 95',['frame.number','dns.flags.response','dns.flags.truncated','dns.count.auth_rr','dns.count.add_rr'])
+check('DNS_verified_both_fallback_responses',verified==[['78','True','True','8','15'],['83','True','False','8','16'],['90','True','True','8','15'],['95','True','False','8','16']])
+for scope,n,b,h in [('frame.number >= 3 && frame.number <= 6',4,393,112),('frame.number == 10 || frame.number == 12 || frame.number == 20 || frame.number == 22',4,497,208),('tcp && frame.number >= 7 && frame.number <= 27',20,1585,1072)]:
+    rows=a.fields(dns,scope,['frame.number','frame.len','ip.hdr_len','tcp.hdr_len','udp.length'])
+    check('DNS_bytes_'+str(b),len(rows)==n and sum(int(r[1]) for r in rows)==b and sum(int(r[2])+(int(r[3]) if r[3] else 8) for r in rows)==h)
+    
+root=a.fields(dns,'frame.number == 31 || frame.number == 36',['frame.number','dns.flags.truncated','dns.flags.authoritative','dns.flags.recavail','dns.count.answers','dns.count.auth_rr','dns.count.add_rr','udp.length','dns.length'])
+check('root_counts_and_lengths',root==[['31','True','False','False','0','8','15','500',''],['36','False','False','False','0','8','16','','520']])
+check('root_QNAME_00',bytes.fromhex(a.fields(dns,'frame.number == 25',['udp.payload'])[0][0])[12]==0)
+check('UDP_probe_count60',len([r for r in a.fields(trace,'udp && !icmp && ip.dst == 8.8.8.8',['udp.payload']) if r[0]==bytes(range(0x40,0x60)).hex()])==60)
+check('ICMP_probe_count50',len(a.fields(trace,'icmp.type == 8 && !(icmp.type == 11 || icmp.type == 3) && icmp.ident == 498',['frame.number']))==50)
+check('no_destination_unreachable',not a.fields(trace,'icmp.type == 3',['frame.number']))
+sr={int(r[0]):r[1:] for r in a.fields(smtp,'frame.number',['frame.number','tcp.seq','tcp.ack','tcp.len','tcp.options.mss_val','tcp.options.timestamp.tsval','tcp.options.timestamp.tsecr'])}
+check('SMTP_handshake_MSS',sr[1][3]=='1460' and sr[2][3]=='1363' and sr[3][:3]==['1','1','0'])
+check('SMTP_greeting_ACK',sr[4][:3]==['1','1','49'] and sr[5][:3]==['1','50','0'])
+check('SMTP_HELO_both_directions',sr[6][:3]==['1','50','30'] and sr[7][1]=='31' and sr[8][:3]==['50','31','35'] and sr[9][1]=='85')
+check('SMTP_payload_packets19',len(a.fields(smtp,'tcp.len > 0',['frame.number']))==19)
+check('SMTP_retransmit_and_tsecr',sr[14][:3]==sr[15][:3]==['73','99','30'] and sr[16][1]==sr[17][1]=='103' and sr[16][5]==sr[14][4] and sr[17][5]==sr[15][4])
+check('SMTP_FIN_frames',a.fields(smtp,'tcp.flags.fin == 1',['frame.number'])==[['42'],['44']])
+ids='25120355_25120362_25120341'; pdfpath=ROOT/'output/pdf'/(ids+'.pdf')
+doc=fitz.open(pdfpath);text=''.join(p.get_text() for p in doc)
+check('PDF_pages_match_rebuild',len(doc)>0)
+check('PDF30figures',list(map(int,re.findall(r'Hình (\d+)\.',text)))==list(range(1,31)))
+tables=list(map(int,re.findall(r'Bảng (\d+)\.',text)));check('PDF_tables_sequential',len(tables)>=15 and tables==list(range(1,len(tables)+1)))
+check('all13experiments',all(re.search('Thực nghiệm '+str(i)+r'\s',text) for i in range(1,14)))
+check('PDF_text_in_page_bounds',all(15<=b[0] and b[2]<=p.rect.width-15 and 8<=b[1] and b[3]<=p.rect.height-8 for p in doc for b in p.get_text('blocks')))
+rebuilt=fitz.open(ROOT/'tmp/e2e-fixed/rebuilt.pdf')
+check('PDF_rebuild_same_text',len(rebuilt)==len(doc) and all(x.get_text()==y.get_text() for x,y in zip(doc,rebuilt)))
+with zipfile.ZipFile(ROOT/'submission'/(ids+'.zip')) as z:
+    expected={ids+'/'+ids+'.pdf':pdfpath,ids+'/'+dns:ROOT/dns,ids+'/'+trace:ROOT/trace}
+    check('ZIP_exact_structure',set(z.namelist())==set(expected))
+    check('ZIP_CRC',z.testzip() is None)
+    check('ZIP_members_identical',all(z.read(k)==p.read_bytes() for k,p in expected.items()))
+observed_dns_responses=len(a.fields(dns,'dns.flags.response == 1',['frame.number']))
+pipeline=json.loads((ROOT/'tmp/e2e-fixed/pipeline/analysis.json').read_text(encoding='utf-8'))
+auto=pipeline['dns']['analysis']['observed']['dns_messages']
+result={'date':'2026-12-08','read_only_checks':checks,'passed':len(checks),'native_DNS_responses':observed_dns_responses,'automatic_DNS_response_count':auto['udp_responses']+auto['tcp_responses'],'automatic_analyzer_semantically_correct':observed_dns_responses==auto['udp_responses']+auto['tcp_responses'],'pdf_sha256':hashlib.sha256(pdfpath.read_bytes()).hexdigest(),'observed_limits':['Legacy DNS frames1-46 retain the documented timeout and incomplete final retry. Verified separate run47-100 completes forcedTCP and both fallback responses.','UDP traceroute still does not reach destination; no response is fabricated.'],'pdf_pages':len(doc),'pdf_figures':30}
+(ROOT/'tmp/e2e-fixed/results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+check('automatic_analyzer_semantically_correct',result['automatic_analyzer_semantically_correct']); result['passed']=len(checks); (ROOT/'tmp/e2e-fixed/results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8'); print(json.dumps(result,ensure_ascii=False,indent=2))

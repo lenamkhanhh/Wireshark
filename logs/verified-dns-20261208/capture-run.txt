@@ -1,0 +1,5 @@
+Capture interface: eth0; capture filter: none
+Commands run sequentially after waiting for each nslookup prompt.
+dumpcap output: Capturing on 'eth0' | File: /mnt/d/Code/Code/OnThi/CK 4/MMT/Projects/Wireshark/Wireshark_Project/private-captures/verified-dns-20261208.pcapng | Packets captured: 80 | Packets received/dropped on interface 'eth0': 80/0 (pcap:0/dumpcap:0/flushed:0/ps_ifdrop:0) (100.0%)
+Raw capture: /mnt/d/Code/Code/OnThi/CK 4/MMT/Projects/Wireshark/Wireshark_Project/private-captures/verified-dns-20261208.pcapng
+Transcript: /mnt/d/Code/Code/OnThi/CK 4/MMT/Projects/Wireshark/Wireshark_Project/logs/verified-dns-20261208/nslookup-session.txt

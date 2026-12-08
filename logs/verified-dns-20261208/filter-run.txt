@@ -1,0 +1,5 @@
+display_filter=(udp.port == 53 || tcp.port == 53) && (ip.addr == 8.8.8.8 || ip.addr == 198.41.0.4)
+exit=0
+stderr:
+Running as user "root" and group "root". This could be dangerous.
+

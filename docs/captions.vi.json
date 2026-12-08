@@ -25,5 +25,8 @@
   "smtp-250-sequence.png": "SMTP khung 8 phản hồi 250: Seq=50 + Len=35 nên nextSeq=85; khung 9 xác nhận với Ack=85.",
   "smtp-greeting49.png": "SMTP khung 4 lời chào 220: Seq=1, payload=49, nextSeq=50; client xác nhận Ack=50 ở khung 5.",
   "dns-udp-query-header.png": "DNS truy vấn UDP khung 3: ID=0x92ee, flags=0x0100, số lượng bản ghi 1/0/0/0; Question kiểu A/lớp IN và byte mã hóa QNAME 07...02...00.",
-  "dns-tcp-response76.png": "DNS phản hồi TCP khung 12: độ dài được giải mã là 76 (0x004c), ID=0x1d2e và ba bản ghi Answer."
+  "dns-tcp-response76.png": "DNS phản hồi TCP khung 12: độ dài được giải mã là 76 (0x004c), ID=0x1d2e và ba bản ghi Answer.",
+  "dns-root-qname.png": "Truy vấn NS root ở khung 25: Name=<Root>, Type=NS, Class=IN; QNAME được chọn chỉ chiếm một byte 00 trong packet bytes. Ảnh Wireshark trên màn hình ảo WSL, đọc lại capture thật.",
+  "trace-echo-early.png": "Echo Request đầu ở khung 90: IPv4 TTL=1; ICMP type=8, code=0, Identifier (BE)=498 và Sequence Number (BE)=1.",
+  "trace-echo-late.png": "Echo Request ở khung 153: TTL=13, Identifier (BE)=498 giữ nguyên, Sequence Number (BE)=39; Wireshark ghép phản hồi ở khung 176. So với khung 90, TTL, sequence và checksum thay đổi."
 }
