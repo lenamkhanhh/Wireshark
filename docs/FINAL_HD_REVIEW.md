@@ -4,8 +4,8 @@
 
 - PDF: **47 trang, 30 hình, 17 bảng**, đủ 13 thí nghiệm.
 - Tên bộ nộp: `25120355_25120362_25120341.zip`; chỉ chứa một thư mục cùng tên, PDF và hai capture trong `Package/`. Không nộp lại capture SMTP được cung cấp.
-- SHA-256 PDF: `56ff4b1d7a77173e58beb71ba10acf8f5a01fc8a01c59530f42db8c0bcf7cc40`.
-- SHA-256 ZIP: `c482fd4d80744d31fbb0c38f918458f45b7543dd0e58f5dd777c7c2f48643cb3`.
+- SHA-256 PDF: `6d5ea79ee6e477161e14c2a84d75f6b92f1dabc7270e8a0a2a94be0076d4a3e7`.
+- SHA-256 ZIP: `725b277876b9ddf87600e8611f917f2367d2b8251424a8067295e703b7059b61`.
 
 ## Trình bày và ảnh bằng chứng
 
@@ -20,12 +20,18 @@
 ## Kiểm tra đã thực hiện
 
 - `python -m unittest discover -s tests -v`: **8 kiểm tra hồi quy DNS đạt**.
-- `python -X utf8 scripts/verify_submission.py`: **151 điều kiện kiểm tra đạt**, gồm trường giao thức và số liệu trọng tâm, nguồn/frame của từng bộ lọc ảnh, 30 PNG 4K, theme/font, cỡ chữ ảnh, pixel ảnh nhúng, console/caption cùng trang, đủ 13 thí nghiệm, số hình/bảng liên tục, biên chữ, nội dung dựng lại, CRC/cấu trúc ZIP và byte từng thành phần.
+- `python -X utf8 scripts/verify_submission.py`: **155 điều kiện kiểm tra đạt**, gồm trường giao thức và số liệu trọng tâm, nguồn/frame của từng bộ lọc ảnh, 30 PNG 4K, theme/font, cỡ chữ ảnh, pixel ảnh nhúng, console/caption cùng trang, đủ 13 thí nghiệm, số hình/bảng liên tục, biên chữ, nội dung dựng lại, CRC/cấu trúc ZIP và byte từng thành phần.
 - Dựng lại PDF độc lập ở `tmp/e2e-fixed/rebuilt.pdf`; nội dung từng trang khớp PDF nộp. SHA của PDF trong ZIP khớp tệp PDF xuất cuối.
 - Render đủ 47 trang, xem các contact sheet và phóng to những trang chứa ảnh/bảng đã sửa. Đã lặp lại khi phát hiện protocol còn thu gọn, tooltip che chữ, cột bị rút gọn, mép crop cắt dòng hoặc chữ ảnh dưới 8 pt.
 - Kiểm tra cú pháp các script dựng/chụp/đánh dấu/kiểm tra và chạy `git diff --check` trên mã/tài liệu; không đổi capture trong lượt làm lại giao diện báo cáo.
 
 Kết quả máy đọc: `docs/e2e-fixed-results.json`; tỷ lệ ảnh: `docs/report-layout-audit.json`; hash PNG và vùng ảnh: `docs/evidence-hd-audit.json`; nguồn console: `docs/evidence-console.json`.
+
+## Vòng rà lại trước khi nộp
+
+Đã đọc lại đề DOCX và đối chiếu với chính PDF cuối, render đủ 47 trang và phóng to các hình/bảng trọng tâm. Bổ sung vùng danh sách gói SMTP để thấy ACK50 ở packet5, ACK31 ở packet7 và ACK85 ở packet9; các vùng này lấy từ PNG gốc đã có, không chụp/điều khiển desktop. Kiểm tra mới xác nhận chính các giá trị ACK nằm trong vùng ảnh thực sự được in. Caption hình30 đã ghi rõ Echo Reply packet176 (type0/code0), ghép với request153. Nới cột Packet của bảng6 để tiêu đề không bị ngắt từ.
+
+Sau các chỉnh sửa này, chưa phát hiện thêm câu hỏi hoặc ảnh bằng chứng bắt buộc bị thiếu; chưa thấy mờ/tràn/đè hoặc cắt mất giá trị cần chứng minh. Không thay dữ liệu capture.
 
 ## Kết luận và giới hạn
 

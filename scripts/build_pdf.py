@@ -161,7 +161,7 @@ def make_table(rows, styles, state):
              for cell in row] for r, row in enumerate(normalized)]
     widths = column_widths(normalized, ncols)
     if ncols == 6 and normalized[0][:3] == ["Dữ liệu", "Packet", "Seq"]:
-        widths = [TEXT_W*w for w in [0.38, 0.07, 0.07, 0.14, 0.12, 0.22]]
+        widths = [TEXT_W*w for w in [0.38, 0.08, 0.06, 0.14, 0.12, 0.22]]
     table = Table(data, colWidths=widths, repeatRows=1,
                   hAlign="LEFT", splitByRow=1)
     commands = [

@@ -551,6 +551,12 @@
     "panels": [
       [
         0,
+        174,
+        765,
+        135
+      ],
+      [
+        0,
         1050,
         1186,
         195
@@ -562,12 +568,28 @@
       "[Next Sequence Number: 31 (relative sequence number) ]",
       "Acknowledgment Number: 50 (relative ack number)"
     ],
-    "unmatched_ocr_patterns": []
+    "unmatched_ocr_patterns": [],
+    "acknowledgment_proof": {
+      "frame": 7,
+      "ack": 31,
+      "word_box": [
+        527,
+        266,
+        35,
+        25
+      ]
+    }
   },
   {
     "file": "smtp-250-sequence.png",
     "sha256": "c479bc0fa9a806196008c84f9df0ab0adf804274b88b470fe6dbce4e1d7c0ce5",
     "panels": [
+      [
+        0,
+        174,
+        765,
+        135
+      ],
       [
         0,
         1050,
@@ -581,12 +603,28 @@
       "[Next Sequence Number: 85 (relative sequence number) ]",
       "Acknowledgment Number: 31 (relative ack number)"
     ],
-    "unmatched_ocr_patterns": []
+    "unmatched_ocr_patterns": [],
+    "acknowledgment_proof": {
+      "frame": 9,
+      "ack": 85,
+      "word_box": [
+        527,
+        266,
+        35,
+        25
+      ]
+    }
   },
   {
     "file": "smtp-greeting49.png",
     "sha256": "365689041319f2a31794f267a1fc023849f39426502175cfb7d58cb61c046dba",
     "panels": [
+      [
+        0,
+        174,
+        765,
+        135
+      ],
       [
         0,
         1050,
@@ -600,7 +638,17 @@
       "[Next Sequence Number: 50 (relative sequence number) ]",
       "Acknowledgment Number: 1 (relative ack number)"
     ],
-    "unmatched_ocr_patterns": []
+    "unmatched_ocr_patterns": [],
+    "acknowledgment_proof": {
+      "frame": 5,
+      "ack": 50,
+      "word_box": [
+        527,
+        266,
+        35,
+        25
+      ]
+    }
   },
   {
     "file": "dns-udp-query-header.png",

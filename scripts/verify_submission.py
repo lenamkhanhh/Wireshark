@@ -60,6 +60,14 @@ manifest=json.loads((ROOT/'evidence/manifest.json').read_text(encoding='utf-8'))
 layout=json.loads((ROOT/'tmp/layout-refresh/layout-audit.json').read_text(encoding='utf-8'))
 check('all30_screenshot_fonts_at_least8pt',len(layout['figures'])==30 and all(x['text_at_least_8pt'] for x in layout['figures']))
 check('screenshot_theme_and_font_uniform',len({(x['capture_theme'],x['capture_font']) for x in manifest})==1)
+layout_by_file={entry['file']:entry for entry in layout['figures']}
+check('printed_crop_panels_match_manifest',all(entry['panels']==layout_by_file[entry['file']]['panels'] for entry in manifest))
+hd_audit={entry['file']:entry for entry in json.loads((ROOT/'docs/evidence-hd-audit.json').read_text(encoding='utf-8'))}
+for filename in ['smtp-greeting49.png','smtp-helo-sequence.png','smtp-250-sequence.png']:
+    proof=hd_audit[filename]['acknowledgment_proof'];x,y,w,h=proof['word_box']
+    panels=layout_by_file[filename]['panels']
+    check('actual_ACK_word_visible_'+filename,
+          proof['ack']==int(sr[proof['frame']][1]) and any(px<=x and py<=y and x+w<=px+pw and y+h<=py+ph for px,py,pw,ph in panels))
 digests={}
 for entry in manifest:
     filtered_frames=[int(row[0]) for row in a.fields(entry['source_capture'],entry['source_filter'],['frame.number'])]

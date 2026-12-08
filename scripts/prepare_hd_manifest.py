@@ -100,9 +100,12 @@ def main():
    if prior and panels[0][1]-prior[-1]['box'][1]<220:
     last=panels[0][1]+panels[0][3];panels[0][1]=prior[-1]['box'][1]-6;panels[0][3]=last-panels[0][1]
    # Keep a compact packet-grid context where two packets supply the evidence.
-   if name in ['dns-udp-query-header.png','smtp-handshake-ack.png','smtp-retransmission.png','smtp-fin.png','trace-udp-first6.png','trace-multipath.png']:
+   if name in ['dns-udp-query-header.png','smtp-handshake-ack.png','smtp-greeting49.png','smtp-helo-sequence.png','smtp-250-sequence.png','smtp-retransmission.png','smtp-fin.png','trace-udp-first6.png','trace-multipath.png']:
     rows=[l for l in lines if 174<=l['box'][1]<650]
     right=context_x or min(1870,max(l['box'][0]+l['box'][2] for l in rows)+20)
+    if name in ['smtp-greeting49.png','smtp-helo-sequence.png','smtp-250-sequence.png']:
+     flag_headers=[word for line in rows if line['box'][1]<218 for word in line.get('words',[]) if word['text'].lower()=='flags']
+     if flag_headers:right=flag_headers[0]['box'][0]-3
     bottom=max(l['box'][1]+l['box'][3] for l in rows)+12
     panels.insert(0,[0,174,right,bottom-174])
     boxes.insert(0,[8,218,max(1150,right-16),bottom-226])
@@ -134,6 +137,13 @@ def main():
   shutil.copyfile(source,ROOT/'evidence'/name)
   audit.append(dict(file=name,sha256=hashlib.sha256(source.read_bytes()).hexdigest(),panels=panels,
                     matched_lines=[l['text'] for l in matches],unmatched_ocr_patterns=missing))
+  ack_targets={'smtp-greeting49.png':(5,50),'smtp-helo-sequence.png':(7,31),'smtp-250-sequence.png':(9,85)}
+  if name in ack_targets:
+   frame,ack=ack_targets[name]
+   packet_rows=[line for line in lines if 218<=line['box'][1]<650 and re.match(r'^\W*'+str(frame)+r'\s',line['text'])]
+   words=[word for line in packet_rows for word in line.get('words',[]) if word['text']==str(ack)]
+   if not words:raise ValueError('ACK value not found in native packet grid: '+name)
+   audit[-1]['acknowledgment_proof']={'frame':frame,'ack':ack,'word_box':words[0]['box']}
  (ROOT/'evidence/manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  (ROOT/'docs/evidence-hd-audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  print('Prepared',len(audit),'native 3840x2400 screenshots')

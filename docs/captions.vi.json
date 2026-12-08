@@ -19,7 +19,7 @@
   "trace-no-destination-unreachable.png": "Capture traceroute: bộ lọc icmp.type==3 trả về Displayed 0/188; không có gói Destination Unreachable trong capture.",
   "trace-ttl10-no-matched-reply.png": "TTL 10 hết thời gian chờ: chỉ probe 45/46/47 (UDP 80/81/82) khớp bộ lọc; không có trích dẫn ICMP 11 cho các cổng này. Đối chiếu với ảnh không có phản hồi type 3.",
   "trace-multipath.png": "Các probe multipath tại TTL 4 là 10/11/12, phản hồi ở khung 29/30/34; phần trích dẫn trong khung 34 ánh xạ nguồn 53445→62 tới router 172.17.5.1, các phản hồi còn lại đến từ 172.17.5.146.",
-  "trace-echo-destination.png": "Yêu cầu ICMP khung 153: TTL=13, type 8/code 0, ID=498, sequence=39; Echo Reply khung 176 từ 8.8.8.8 khớp ID/sequence; RTT=51.116 ms.",
+  "trace-echo-destination.png": "Echo Reply khung 176 từ 8.8.8.8: ICMP type 0/code 0, ID=498 và sequence=39; ghép với Echo Request khung 153 (TTL=13). RTT của cặp 153→176 là 51.116 ms.",
   "dns-root-discovery.png": "DNS khung 25/28/29: truy vấn NS cho <Root>, tra cứu A của a.root-servers.net, câu trả lời 198.41.0.4 và TTL=259190.",
   "smtp-helo-sequence.png": "SMTP khung 6 HELO: Seq=1 + TCP segment Len=30 nên nextSeq=31; được khung 7 xác nhận với Ack=31.",
   "smtp-250-sequence.png": "SMTP khung 8 phản hồi 250: Seq=50 + Len=35 nên nextSeq=85; khung 9 xác nhận với Ack=85.",

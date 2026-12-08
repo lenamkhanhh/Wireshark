@@ -27,6 +27,10 @@
     "PDF_text_in_page_bounds": true,
     "all30_screenshot_fonts_at_least8pt": true,
     "screenshot_theme_and_font_uniform": true,
+    "printed_crop_panels_match_manifest": true,
+    "actual_ACK_word_visible_smtp-greeting49.png": true,
+    "actual_ACK_word_visible_smtp-helo-sequence.png": true,
+    "actual_ACK_word_visible_smtp-250-sequence.png": true,
     "screenshot_filter_ground_truth_dns-31-truncated.png": true,
     "native_4K_PNG_dns-31-truncated.png": true,
     "screenshot_filter_ground_truth_dns-udp-flags.png": true,
@@ -153,11 +157,11 @@
     "ZIP_members_identical": true,
     "automatic_analyzer_semantically_correct": true
   },
-  "passed": 151,
+  "passed": 155,
   "native_DNS_responses": 18,
   "automatic_DNS_response_count": 18,
   "automatic_analyzer_semantically_correct": true,
-  "pdf_sha256": "56ff4b1d7a77173e58beb71ba10acf8f5a01fc8a01c59530f42db8c0bcf7cc40",
+  "pdf_sha256": "6d5ea79ee6e477161e14c2a84d75f6b92f1dabc7270e8a0a2a94be0076d4a3e7",
   "observed_limits": [
     "Legacy DNS frames1-46 retain the documented timeout and incomplete final retry. Verified separate run47-100 completes forcedTCP and both fallback responses.",
     "UDP traceroute still does not reach destination; no response is fabricated."

@@ -963,7 +963,7 @@
   },
   {
     "file": "trace-echo-destination.png",
-    "caption": "Yêu cầu ICMP khung 153: TTL=13, type 8/code 0, ID=498, sequence=39; Echo Reply khung 176 từ 8.8.8.8 khớp ID/sequence; RTT=51.116 ms.",
+    "caption": "Echo Reply khung 176 từ 8.8.8.8: ICMP type 0/code 0, ID=498 và sequence=39; ghép với Echo Request khung 153 (TTL=13). RTT của cặp 153→176 là 51.116 ms.",
     "boxes": [
       [
         82,
@@ -1063,6 +1063,12 @@
     "caption": "SMTP khung 6 HELO: Seq=1 + TCP segment Len=30 nên nextSeq=31; được khung 7 xác nhận với Ack=31.",
     "boxes": [
       [
+        8,
+        218,
+        755,
+        83
+      ],
+      [
         82,
         1052,
         932,
@@ -1079,6 +1085,12 @@
       7
     ],
     "panels": [
+      [
+        0,
+        174,
+        765,
+        135
+      ],
       [
         0,
         1050,
@@ -1102,6 +1114,12 @@
     "caption": "SMTP khung 8 phản hồi 250: Seq=50 + Len=35 nên nextSeq=85; khung 9 xác nhận với Ack=85.",
     "boxes": [
       [
+        8,
+        218,
+        755,
+        83
+      ],
+      [
         82,
         1052,
         951,
@@ -1118,6 +1136,12 @@
       7
     ],
     "panels": [
+      [
+        0,
+        174,
+        765,
+        135
+      ],
       [
         0,
         1050,
@@ -1141,6 +1165,12 @@
     "caption": "SMTP khung 4 lời chào 220: Seq=1, payload=49, nextSeq=50; client xác nhận Ack=50 ở khung 5.",
     "boxes": [
       [
+        8,
+        218,
+        755,
+        83
+      ],
+      [
         82,
         1052,
         932,
@@ -1158,6 +1188,12 @@
       7
     ],
     "panels": [
+      [
+        0,
+        174,
+        765,
+        135
+      ],
       [
         0,
         1050,
