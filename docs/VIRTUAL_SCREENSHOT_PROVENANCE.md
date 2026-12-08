@@ -1,7 +1,21 @@
-# Ảnh bổ sung trên màn hình ảo
+# Nguồn bộ ảnh Wireshark độ phân giải cao
 
-Ba ảnh là screenshot thật của Wireshark 4.6.4 trong Xvfb :91 (1800×1200), mở capture trong Package. Không đọc/chụp/điều khiển màn hình Windows; mọi thao tác X11 bị giới hạn ở DISPLAY=:91, QT_QPA_PLATFORM=xcb và không dùng Wayland. Ảnh gốc lưu nguyên pixel, chỉ PDF trích vùng và vẽ khung đỏ. Script tái tạo: scripts/virtual_evidence.py.
+Toàn bộ **30 ảnh** trong `evidence/` được chụp lại trực tiếp từ Wireshark 4.6.4 trên các màn hình Xvfb riêng trong WSL. Mỗi ảnh là PNG lossless **3840 × 2400 pixel**. Tất cả dùng Qt Fusion light và font packet/details/bytes **DejaVu Sans Mono 12 pt ở mức hiển thị 2×**. Màu phân loại gói mặc định của Wireshark được giữ nguyên (ví dụ gói lỗi có nền đỏ); đây là màu theo dữ liệu, không phải trộn theme sáng/tối.
 
-- `dns-root-qname.png`: SHA-256 `269a0b966918031af4471c3411b4a4f720e569e682e54fb603c4289b3be68bd8`
-- `trace-echo-early.png`: SHA-256 `ba12a28f8a546b1fc6d8ea0e22d46206e6d2e6440df867edb4b0a786c7348e35`
-- `trace-echo-late.png`: SHA-256 `0034cb2bc3b20cd80feaf62d88610df23ad67090c32f1fc56b11be0992e997d2`
+Các màn hình ảo `:92` đến `:96` không dùng màn hình Windows hay WSLg. Mọi lệnh GUI nhận `DISPLAY` riêng, `QT_QPA_PLATFORM=xcb` và không có `WAYLAND_DISPLAY`. Không đọc/chụp/điều khiển desktop Windows; không tạo lại chữ hoặc giá trị giao thức bằng đồ họa hay mô hình sinh ảnh.
+
+Nguồn dữ liệu mở trong GUI:
+
+- DNS: `Package/dns_udp_tcp.pcapng`, các frame legacy 1–46 giữ nguyên byte. Phiên mới 47–100 được phân tích riêng, không ghép console mới cho ảnh cũ.
+- SMTP: `smtp-2026.pcapng` được cung cấp trong đề; không tạo phiên SMTP mới.
+- Traceroute: `Package/traceroute.pcapng` của hai lần trace đã ghi.
+
+Script chụp: `scripts/recapture_evidence_hd.py`. Cấu hình từng ảnh, bộ lọc, frame được chọn và trường cần mở: `docs/evidence-hd-specs.json`. Một số ảnh dùng cột tùy chỉnh trong chính Wireshark để hiện các giá trị cần so sánh trong một vùng dễ đọc; không sửa dữ liệu packet.
+
+Ảnh PNG gốc lưu nguyên pixel. `panels` trong manifest chọn vùng giao diện liền mạch để đưa vào PDF, giữ cùng tỷ lệ trong một hình; `boxes` tạo khung đỏ dạng vector. Không làm mờ/phóng nội suy để giả tăng độ phân giải. OCR chỉ hỗ trợ xác định tọa độ; phải xem ảnh thật để xác nhận nội dung, không dùng kết quả OCR thay dữ liệu giao thức.
+
+Hash SHA-256 từng PNG, vùng ảnh dùng trong PDF và kết quả dò trường: `docs/evidence-hd-audit.json`. Tệp này giữ cả các regex OCR không khớp; lỗi OCR không đồng nghĩa thiếu bằng chứng trên ảnh.
+
+`docs/evidence-console.json` cung cấp console thật đi liền mỗi ảnh DNS/traceroute. Với SMTP, đoạn bên cạnh là payload trích từ capture được cung cấp và ghi rõ phân tích offline. Toàn bộ log đầy đủ giữ ở phụ lục A.
+
+`tmp/layout-refresh/layout-audit.json` ghi kích thước pixel nguồn và cỡ chữ ảnh dự kiến khi in. Kiểm tra cuối đối chiếu pixel ảnh nhúng trong PDF, xác nhận caption và console cùng trang, rồi render từng trang để xem bằng mắt.

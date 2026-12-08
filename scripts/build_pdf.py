@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
     TableStyle, PageBreak, Flowable, KeepTogether, Preformatted)
 from reportlab.lib.utils import ImageReader
+from reportlab.platypus.tableofcontents import TableOfContents
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -25,12 +27,58 @@ TITLE = "Phân tích DNS, SMTP và Traceroute bằng Wireshark"
 SUBTITLE = "Wireshark — DNS, SMTP & Traceroute Analysis"
 FONT_DIR = Path("C:/Windows/Fonts")
 PAGE_W, PAGE_H = A4
-MARGIN = 20 * mm
+MARGIN = 22 * mm
 TEXT_W = PAGE_W - 2 * MARGIN
 NAVY = colors.HexColor("#17365D")
 MID = colors.HexColor("#526579")
 RULE = colors.HexColor("#6B7785")
 LIGHT_RULE = colors.HexColor("#BEC7D0")
+
+
+class TechnicalDoc(SimpleDocTemplate):
+    def afterFlowable(self, flowable):
+        if not isinstance(flowable, Paragraph):
+            return
+        text = flowable.getPlainText()
+        style = flowable.style.name
+        if style == "H1VN" or (style == "H2VN" and text.startswith("Thực nghiệm")):
+            level = 0 if style == "H1VN" else 1
+            anchor = "section-" + hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+            self.canv.bookmarkPage(anchor)
+            self.canv.addOutlineEntry(text, anchor, level=level, closed=False)
+            self.notify("TOCEntry", (level, text, self.page-1, anchor))
+
+
+class CoverPage(Flowable):
+    """A restrained institutional cover, matching the supplied OOP reference."""
+    def __init__(self, width, height):
+        super().__init__()
+        self.width, self.height = width, height
+
+    def draw(self):
+        c = self.canv
+        w, h = self.width, self.height
+        def centered(text, y, size, bold=False, color=NAVY):
+            style = ParagraphStyle("CoverLine", fontName="TimesNewRoman-Bold" if bold else "TimesNewRoman", fontSize=size, leading=size*1.2, alignment=TA_CENTER, textColor=color)
+            paragraph = Paragraph(text, style)
+            _, ph = paragraph.wrap(w, 200)
+            paragraph.drawOn(c, 0, y-ph)
+        centered("ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH", h-10*mm, 11.5, color=colors.HexColor("#202428"))
+        centered("TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN", h-19*mm, 14, True)
+        centered("KHOA CÔNG NGHỆ THÔNG TIN", h-28*mm, 11.5, color=colors.HexColor("#202428"))
+        logo = ROOT / "docs" / "assets" / "hcmus-logo.png"
+        if logo.exists():
+            c.drawImage(ImageReader(str(logo)), (w-39*mm)/2, h-91*mm, width=39*mm, height=39*mm, preserveAspectRatio=True, anchor="c", mask="auto")
+        centered("BÁO CÁO ĐỒ ÁN 2", h-108*mm, 12, color=MID)
+        centered("Mạng máy tính · HK1 / 2026–2027", h-119*mm, 13, color=colors.HexColor("#202428"))
+        c.setStrokeColor(NAVY); c.setLineWidth(0.65)
+        c.line(8*mm, h-138*mm, w-8*mm, h-138*mm)
+        centered("Phân tích giao thức", h-149*mm, 25, True)
+        centered("DNS, SMTP &amp; Traceroute", h-166*mm, 28, True)
+        c.line(8*mm, h-187*mm, w-8*mm, h-187*mm)
+        centered("Quan sát gói tin và đối chiếu bằng Wireshark", h-197*mm, 12, color=colors.HexColor("#202428"))
+        centered("<b>Nhóm thực hiện</b><br/>25120355 · 25120362 · 25120341", 40*mm, 12, color=colors.HexColor("#202428"))
+        centered("Thành phố Hồ Chí Minh, tháng 12 năm 2026", 14*mm, 10.5, color=colors.HexColor("#202428"))
 
 # An image mapped to several experiments appears once, beside its primary use.
 PRIMARY_EXPERIMENT = {
@@ -95,7 +143,8 @@ def column_widths(rows, ncols):
     weights = []
     for col in range(ncols):
         longest = max((len(re.sub(r"[`*_]", "", row[col])) for row in rows if col < len(row)), default=8)
-        weights.append(max(8, min(42, longest ** 0.52)))
+        # Numeric columns stay compact; dialogue and prose receive useful width.
+        weights.append(max(4, min(24, longest ** 0.65)))
     total = sum(weights)
     return [TEXT_W * x / total for x in weights]
 
@@ -110,17 +159,20 @@ def make_table(rows, styles, state):
     out = [Paragraph(esc(caption), styles["TableCaption"]), Spacer(1, 1.2 * mm)]
     data = [[Paragraph(inline(cell), styles["TableHead"] if r == 0 else styles["TableCell"])
              for cell in row] for r, row in enumerate(normalized)]
-    table = Table(data, colWidths=column_widths(normalized, ncols), repeatRows=1,
+    widths = column_widths(normalized, ncols)
+    if ncols == 6 and normalized[0][:3] == ["Dữ liệu", "Packet", "Seq"]:
+        widths = [TEXT_W*w for w in [0.38, 0.07, 0.07, 0.14, 0.12, 0.22]]
+    table = Table(data, colWidths=widths, repeatRows=1,
                   hAlign="LEFT", splitByRow=1)
     commands = [
         ("LINEABOVE", (0, 0), (-1, 0), 0.8, colors.HexColor("#263746")),
         ("LINEBELOW", (0, 0), (-1, 0), 0.55, colors.HexColor("#526579")),
         ("LINEBELOW", (0, -1), (-1, -1), 0.8, colors.HexColor("#263746")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 3.4),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 3.4),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
     ]
     if len(rows) > 2:
         for r in range(2, len(rows), 2):
@@ -187,8 +239,12 @@ def merge_crop_boxes(boxes, image_size):
 
 
 class EvidenceFigure(Flowable):
-    """Clip original PNG pixels to marked panel(s), adding vector red outlines."""
-    def __init__(self, path, boxes, caption, number, text_width=TEXT_W):
+    """Keep genuine screenshot pixels and distinguish crops from annotations.
+
+    Explicit panels select coherent UI regions. Boxes only annotate evidence;
+    they never decide the crop for refreshed images. All panels share a scale.
+    """
+    def __init__(self, path, boxes, caption, number, text_width=TEXT_W, panels=None):
         super().__init__()
         from PIL import Image as PILImage
         self.path = Path(path)
@@ -197,11 +253,22 @@ class EvidenceFigure(Flowable):
         with PILImage.open(path) as im:
             self.iw, self.ih = im.size
         self.source_boxes = boxes if isinstance(boxes, list) else []
-        self.panels = merge_crop_boxes(boxes, (self.iw, self.ih))
+        if panels:
+            self.panels = []
+            for rectangle in panels:
+                x, y, w, h = map(float, rectangle)
+                if min(x, y) < 0 or min(w, h) <= 0 or x+w > self.iw+1 or y+h > self.ih+1:
+                    raise ValueError(f"Crop panel outside screenshot: {path.name}: {rectangle}")
+                self.panels.append([x, y, w, h])
+        else:
+            self.panels = merge_crop_boxes(boxes, (self.iw, self.ih))
         self.max_w = text_width
         self.panel_specs = []
+        maximum_width = max(p[2] for p in self.panels)
+        total_height = sum(p[3] for p in self.panels)
+        scale = min(self.max_w/maximum_width, 151*mm/total_height, 0.30)
+        self.pixel_scale = scale
         for x, y, w, h in self.panels:
-            scale = min(self.max_w/w, 62*mm/h)
             self.panel_specs.append((x, y, w, h, w*scale, h*scale, scale))
         self.width = text_width
         self.caption_style = None
@@ -211,22 +278,23 @@ class EvidenceFigure(Flowable):
         caption_height = self.caption_style.wrap(self.width, 1000)[1] if self.caption_style else 0
         self.caption_height = caption_height
         self.height = (sum(p[5] for p in self.panel_specs)
-                       + max(0, len(self.panel_specs)-1)*2.5*mm
-                       + caption_height + 4*mm)
+                       + max(0, len(self.panel_specs)-1)*1.5*mm
+                       + caption_height + 2*mm)
         return self.width, self.height
 
     def draw(self):
         c = self.canv
-        top = self.height - 2*mm
+        top = self.height - 1*mm
         for x, y, w, h, dw, dh, scale in self.panel_specs:
             bottom = top - dh
+            left = (self.width-dw)/2
             c.saveState()
-            clip = c.beginPath(); clip.rect(0, bottom, self.width, dh); c.clipPath(clip, stroke=0, fill=0)
-            c.drawImage(ImageReader(str(self.path)), -x*scale,
+            clip = c.beginPath(); clip.rect(left, bottom, dw, dh); c.clipPath(clip, stroke=0, fill=0)
+            c.drawImage(ImageReader(str(self.path)), left-x*scale,
                         bottom - (self.ih - y - h)*scale,
                         width=self.iw*scale, height=self.ih*scale,
                         preserveAspectRatio=False, mask="auto")
-            c.setStrokeColor(colors.HexColor("#D61F35")); c.setLineWidth(1.5)
+            c.setStrokeColor(colors.HexColor("#B52835")); c.setLineWidth(0.8)
             # Original boxes inside this crop; coordinates are top-left pixels.
             for b in self.source_boxes:
                 if not isinstance(b, (list, tuple)) or len(b) != 4:
@@ -239,10 +307,10 @@ class EvidenceFigure(Flowable):
                 ix0, iy0 = max(x, bx), max(y, by)
                 ix1, iy1 = min(x+w, bx+bw), min(y+h, by+bh)
                 if ix1 > ix0 and iy1 > iy0:
-                    c.rect((ix0-x)*scale, bottom + (y+h-iy1)*scale,
+                    c.rect(left+(ix0-x)*scale, bottom + (y+h-iy1)*scale,
                            (ix1-ix0)*scale, (iy1-iy0)*scale, stroke=1, fill=0)
             c.restoreState()
-            top = bottom - 2.5*mm
+            top = bottom - 1.5*mm
         cap = self.caption_style
         if cap:
             cap.wrap(self.width, 1000)
@@ -250,7 +318,7 @@ class EvidenceFigure(Flowable):
 
     def set_caption_style(self, style):
         clean_caption = str(self.caption).strip().rstrip(".")
-        self.caption_style = Paragraph(f"Hình {self.number}. {inline(clean_caption)}. <i>Trích vùng đã đánh dấu từ ảnh chụp Wireshark.</i>", style)
+        self.caption_style = Paragraph(f"<b>Hình {self.number}.</b> {inline(clean_caption)}.", style)
 
 
 def load_manifest():
@@ -288,6 +356,14 @@ def evidence_maps():
         if primary is not None:
             by_exp.setdefault(int(primary), []).append(item)
         by_file[file] = item
+    reading_order = {
+        1: ["dns-udp-query-header.png", "dns-question-encoding.png", "dns-udp-flags.png", "dns-udp-record.png"],
+        4: ["dns-root-discovery.png", "dns-root-qname.png", "dns-root-fallback-sequence.png", "dns-31-truncated.png"],
+        12: ["trace-echo-early.png", "trace-echo-late.png", "trace-echo-destination.png"],
+    }
+    for experiment, names in reading_order.items():
+        rank = {name: index for index, name in enumerate(names)}
+        by_exp[experiment] = sorted(by_exp.get(experiment, []), key=lambda item: rank.get(item["file"], 99))
     return localized_entries, by_exp, by_file
 
 
@@ -361,15 +437,47 @@ def parse_markdown_section(lines, styles, state):
 
 def append_figures(story, experiment, by_exp, styles, state, text_width):
     items = by_exp.get(experiment, [])
+    console_map_path = ROOT / "docs" / "evidence-console.json"
+    console_map = json.loads(console_map_path.read_text(encoding="utf-8")) if console_map_path.exists() else {}
     for item in items:
         path = ROOT / "evidence" / item["file"]
         if not path.is_file():
             continue
         state["figure"] += 1
         fig = EvidenceFigure(path, item.get("boxes", []), item.get("caption", path.stem),
-                             state["figure"], text_width)
+                             state["figure"], text_width, panels=item.get("panels"))
         fig.set_caption_style(styles["FigureCaption"])
-        story.extend([fig, Spacer(1, 3.5*mm)])
+        text_px = item.get("text_px")
+        printed_text_pt = float(text_px) * fig.pixel_scale if text_px is not None else None
+        state.setdefault("evidence_layout", []).append({
+            "file": item["file"], "figure": state["figure"],
+            "source_pixels": [fig.iw, fig.ih], "panels": fig.panels,
+            "points_per_pixel": round(fig.pixel_scale, 6), "source_text_px": text_px,
+            "estimated_text_pt": round(printed_text_pt, 2) if printed_text_pt is not None else None,
+            "text_at_least_8pt": printed_text_pt >= 8 if printed_text_pt is not None else None,
+        })
+        evidence = []
+        if item.get("display_title"):
+            evidence.append(Paragraph(inline(item["display_title"]), styles["EvidenceTitle"]))
+        if item["file"].startswith("smtp-"):
+            context = console_map.get(item["file"], {})
+            evidence.append(Paragraph("<b>Trích luồng SMTP offline</b> · " + inline(context.get("source", "smtp-2026.pcapng được cung cấp")), styles["EvidenceSource"]))
+            if context.get("excerpt"):
+                evidence.append(Preformatted(context["excerpt"], styles["ConsoleExcerpt"], maxLineLength=95, splitChars=" \t-_/.:;"))
+            evidence.append(Paragraph(inline(context.get("note", "Nguồn là capture được cung cấp, không phải phiên terminal mới.")), styles["EvidenceNote"]))
+        else:
+            context = console_map.get(item["file"])
+            if not context or not context.get("excerpt"):
+                raise ValueError(f"Missing adjacent console excerpt for {item['file']}; populate docs/evidence-console.json")
+            evidence.append(Paragraph("<b>Console tương ứng</b> · " + inline(context.get("source", "Phụ lục A")), styles["EvidenceSource"]))
+            excerpt = context["excerpt"]
+            if isinstance(excerpt, list):
+                excerpt = "\n".join(excerpt)
+            evidence.append(Preformatted(excerpt, styles["ConsoleExcerpt"], maxLineLength=95, splitChars=" \t-_/.:;"))
+            if context.get("note"):
+                evidence.append(Paragraph(inline(context["note"]), styles["EvidenceNote"]))
+        evidence.extend([Spacer(1, 1*mm), fig, Spacer(1, 2*mm)])
+        story.append(KeepTogether(evidence))
 
 
 def split_into_sections(md_text):
@@ -427,7 +535,7 @@ def console_appendix(styles):
         lines = content.splitlines()
         for start in range(0, len(lines), 12):
             chunk = "\n".join(lines[start:start+12])
-            story.append(Preformatted(chunk, styles["Console"], maxLineLength=105, splitChars=" \t-_/.:;"))
+            story.append(Preformatted(chunk, styles["Console"], maxLineLength=94, splitChars=" \t-_/.:;"))
     return story
 
 
@@ -435,7 +543,7 @@ def evidence_index(styles, manifest, figure_numbers, state):
     story = [PageBreak(), Paragraph("Phụ lục B — Danh mục hình bằng chứng", styles["Heading1"]),
              Paragraph("Mỗi ảnh xuất hiện một lần trong phần thực nghiệm chính; bảng này là mục lục, không lặp lại hình.", styles["BodyText"])]
     rows = [["Hình", "Tệp ảnh", "Nội dung / trường được đánh dấu", "Thực nghiệm"]]
-    for item in manifest:
+    for item in sorted(manifest, key=lambda entry: figure_numbers.get(entry.get("file", ""), 999)):
         filename = item.get("file", "")
         exp = PRIMARY_EXPERIMENT.get(filename)
         if exp is None:
@@ -505,16 +613,20 @@ def build():
     register_fonts()
     base = getSampleStyleSheet()
     styles = {
-        "BodyText": ParagraphStyle("BodyTextVN", parent=base["BodyText"], fontName="TimesNewRoman", fontSize=10.5, leading=14, textColor=colors.HexColor("#1B1E22"), spaceAfter=2, splitLongWords=1),
+        "BodyText": ParagraphStyle("BodyTextVN", parent=base["BodyText"], fontName="TimesNewRoman", fontSize=11, leading=15.2, textColor=colors.HexColor("#1B1E22"), spaceAfter=3, splitLongWords=1, allowOrphans=0, allowWidows=0),
         "Heading1": ParagraphStyle("H1VN", parent=base["Heading1"], fontName="TimesNewRoman-Bold", fontSize=16, leading=20, textColor=NAVY, spaceBefore=5*mm, spaceAfter=2.5*mm, keepWithNext=True),
         "Heading2": ParagraphStyle("H2VN", parent=base["Heading2"], fontName="TimesNewRoman-Bold", fontSize=13, leading=16, textColor=colors.HexColor("#263746"), spaceBefore=4*mm, spaceAfter=2*mm, keepWithNext=True),
         "Heading3": ParagraphStyle("H3VN", parent=base["Heading3"], fontName="TimesNewRoman-Bold", fontSize=11, leading=14, textColor=colors.HexColor("#394A5A"), spaceBefore=3*mm, spaceAfter=1.5*mm, keepWithNext=True),
-        "TableCell": ParagraphStyle("TableCellVN", fontName="TimesNewRoman", fontSize=8.5, leading=11, textColor=colors.HexColor("#202428"), splitLongWords=1),
-        "TableHead": ParagraphStyle("TableHeadVN", fontName="TimesNewRoman-Bold", fontSize=8.5, leading=11, textColor=colors.HexColor("#162B3B"), splitLongWords=1),
-        "TableCaption": ParagraphStyle("TableCaptionVN", fontName="TimesNewRoman-Bold", fontSize=9, leading=11, textColor=colors.HexColor("#394A5A"), spaceBefore=1*mm),
+        "TableCell": ParagraphStyle("TableCellVN", fontName="TimesNewRoman", fontSize=9.3, leading=12, textColor=colors.HexColor("#202428"), splitLongWords=1),
+        "TableHead": ParagraphStyle("TableHeadVN", fontName="TimesNewRoman-Bold", fontSize=9.3, leading=12, textColor=colors.HexColor("#162B3B"), splitLongWords=1),
+        "TableCaption": ParagraphStyle("TableCaptionVN", fontName="TimesNewRoman-Bold", fontSize=9.5, leading=12, textColor=colors.HexColor("#394A5A"), spaceBefore=1*mm, alignment=TA_CENTER),
         "Reference": ParagraphStyle("ReferenceVN", fontName="TimesNewRoman", fontSize=9.3, leading=11.2, textColor=colors.HexColor("#202428"), spaceAfter=1.2*mm, keepWithNext=True),
-        "FigureCaption": ParagraphStyle("FigureCaptionVN", fontName="TimesNewRoman", fontSize=9, leading=11, textColor=colors.HexColor("#333B44"), alignment=TA_LEFT, spaceBefore=1*mm),
+        "FigureCaption": ParagraphStyle("FigureCaptionVN", fontName="TimesNewRoman", fontSize=9.3, leading=11.2, textColor=colors.HexColor("#333B44"), alignment=TA_CENTER, spaceBefore=0.6*mm),
         "Console": ParagraphStyle("ConsoleVN", fontName="Consolas", fontSize=8.5, leading=11, textColor=colors.HexColor("#202428"), leftIndent=2*mm, splitLongWords=1),
+        "EvidenceTitle": ParagraphStyle("EvidenceTitle", fontName="TimesNewRoman-Bold", fontSize=10.5, leading=13, textColor=NAVY, spaceAfter=2*mm),
+        "EvidenceSource": ParagraphStyle("EvidenceSource", fontName="TimesNewRoman", fontSize=8.5, leading=10.2, textColor=MID, spaceAfter=0.5*mm),
+        "EvidenceNote": ParagraphStyle("EvidenceNote", fontName="TimesNewRoman", fontSize=8.5, leading=10.2, textColor=colors.HexColor("#394A5A"), spaceAfter=0.5*mm),
+        "ConsoleExcerpt": ParagraphStyle("ConsoleExcerpt", fontName="Consolas", fontSize=8.3, leading=9.5, textColor=colors.HexColor("#202428"), leftIndent=2*mm, backColor=colors.HexColor("#F3F5F7"), borderPadding=3, spaceAfter=1.3*mm),
     }
     manifest, by_exp, by_file = evidence_maps()
     state = {"figure": 0, "table": 0, "heading": "Số liệu quan sát"}
@@ -527,16 +639,21 @@ def build():
                 figure_numbers[item["file"]] = state["figure"]
     state["figure"] = 0
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    doc = SimpleDocTemplate(str(OUT), pagesize=A4, rightMargin=MARGIN, leftMargin=MARGIN,
-        topMargin=18*mm, bottomMargin=18*mm, title=SUBTITLE,
+    doc = TechnicalDoc(str(OUT), pagesize=A4, rightMargin=MARGIN, leftMargin=MARGIN,
+        topMargin=23*mm, bottomMargin=20*mm, title=SUBTITLE,
         author="25120355; 25120362; 25120341", subject="Computer Networking Project 2")
     title_style = ParagraphStyle("TitleVN", fontName="TimesNewRoman-Bold", fontSize=24, leading=29, alignment=TA_CENTER, textColor=NAVY, spaceAfter=2*mm)
     sub_style = ParagraphStyle("SubtitleVN", fontName="TimesNewRoman-Italic", fontSize=11, leading=14, alignment=TA_CENTER, textColor=MID)
     authors_style = ParagraphStyle("AuthorsVN", fontName="TimesNewRoman", fontSize=11, leading=15, alignment=TA_CENTER, textColor=colors.HexColor("#202428"))
     small_style = ParagraphStyle("FrontSmall", fontName="TimesNewRoman", fontSize=9.5, leading=13, alignment=TA_CENTER, textColor=MID)
-    story = [Spacer(1, 13*mm), Paragraph(TITLE, title_style), Paragraph(SUBTITLE, sub_style),
-        Spacer(1, 6*mm), Paragraph("Thành viên: 25120355 · 25120362 · 25120341", authors_style),
-        Paragraph("Computer Networking · HK1 / 2026–2027", small_style), Spacer(1, 12*mm),
+    toc = TableOfContents()
+    toc.levelStyles = [
+        ParagraphStyle("TOCPart", fontName="TimesNewRoman-Bold", fontSize=10.5, leading=12.5, textColor=NAVY, leftIndent=0, firstLineIndent=0, spaceBefore=1.6*mm, rightIndent=10*mm),
+        ParagraphStyle("TOCExperiment", fontName="TimesNewRoman", fontSize=10, leading=12, textColor=colors.HexColor("#202428"), leftIndent=5*mm, firstLineIndent=0, spaceBefore=0.4*mm, rightIndent=10*mm),
+    ]
+    toc_title = ParagraphStyle("TOCTitle", parent=styles["Heading1"])
+    story = [CoverPage(TEXT_W, PAGE_H-43*mm-14), PageBreak(),
+        Paragraph("Mục lục", toc_title), Spacer(1, 3*mm), toc, PageBreak(),
         Paragraph("Tóm tắt", styles["Heading1"]),
         Paragraph(inline("Trong capture này, DNS trả cùng các bản ghi A qua UDP và TCP nhưng khác cách đóng gói; referral đầy đủ qua TCP dài 520 byte, còn phản hồi UDP bị cắt đặt cờ TC=1 và khiến client retry TCP. Capture SMTP cho phép đối chiếu Seq/Ack và lần truyền lại với các frame tiếp theo. Hai trace ghi nhận 60 UDP probe và 50 ICMP Echo Request; console ICMP dừng ở TTL 13. Kết quả được giới hạn theo capture và transcript thực tế."), styles["BodyText"]),
         Spacer(1, 3*mm)]
@@ -544,6 +661,7 @@ def build():
     part_specs = [("docs/part1-dns.md", 1), ("docs/part2-smtp.md", 6), ("docs/part3-traceroute.md", 10)]
     for relpath, _first_exp in part_specs:
         path = ROOT / relpath
+        story.append(PageBreak())
         story.extend(render_part(path, styles, state, by_exp, TEXT_W))
     story.extend([Paragraph("Thảo luận và giới hạn", styles["Heading1"]),
         Paragraph(inline("Trong lần DNS legacy (frames 1–46), console `set vc` báo timeout dù có phản hồi TCP ở frames 12/22; retry debug cuối dừng tại query frame 46. Phiên xác minh riêng (frames 47–100) có console forced TCP thành công và nhận đủ TCP referral ở cả hai lượt root (frames 83/95). Phiên mới không thay đổi lịch sử lần cũ; không tính thời gian xuyên hai phiên. Ở traceroute, UDP in tới TTL 20 nhưng không có phản hồi đích tương ứng; ICMP Echo tới đích tại TTL 13. Kết quả chỉ áp dụng cho lần đo, không bảo đảm lặp lại trên mạng khác."), styles["BodyText"]),
@@ -555,14 +673,29 @@ def build():
     story.extend(packet_details_appendix(styles, state))
 
     def footer(canvas, page_doc):
+        if page_doc.page == 1:
+            return
         canvas.saveState()
+        canvas.setFont("TimesNewRoman", 8); canvas.setFillColor(MID)
+        canvas.drawString(MARGIN, PAGE_H-12.5*mm, "WIRESHARK · DNS, SMTP & TRACEROUTE")
+        canvas.drawRightString(PAGE_W-MARGIN, PAGE_H-12.5*mm, "25120355 · 25120362 · 25120341")
+        canvas.setStrokeColor(LIGHT_RULE); canvas.setLineWidth(0.35)
+        canvas.line(MARGIN, PAGE_H-15*mm, PAGE_W-MARGIN, PAGE_H-15*mm)
         canvas.setStrokeColor(LIGHT_RULE); canvas.setLineWidth(0.35)
         canvas.line(MARGIN, 13*mm, PAGE_W-MARGIN, 13*mm)
         canvas.setFont("TimesNewRoman", 8.5); canvas.setFillColor(MID)
         canvas.drawString(MARGIN, 8.5*mm, "Computer Networking · Báo cáo phân tích capture")
-        canvas.drawRightString(PAGE_W-MARGIN, 8.5*mm, str(page_doc.page))
+        canvas.drawRightString(PAGE_W-MARGIN, 8.5*mm, str(page_doc.page-1))
         canvas.restoreState()
-    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    doc.multiBuild(story, onFirstPage=footer, onLaterPages=footer)
+    audit_dir = ROOT / "tmp" / "layout-refresh"
+    audit_dir.mkdir(parents=True, exist_ok=True)
+    audit = {"body_font": "Times New Roman", "body_font_pt": 11,
+             "screenshot_target_text_pt": 8, "figures": state.get("evidence_layout", [])}
+    (audit_dir / "layout-audit.json").write_text(json.dumps(audit, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    too_small = [x["file"] for x in audit["figures"] if x["text_at_least_8pt"] is False]
+    if too_small:
+        print("Screenshot text below 8 pt: " + ", ".join(too_small), file=sys.stderr)
     return OUT
 
 

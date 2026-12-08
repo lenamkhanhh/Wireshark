@@ -1,666 +1,1428 @@
 [
   {
     "file": "dns-31-truncated.png",
-    "caption": "Root UDP frame31: TC1/AA0/RA0. UDP length bytes01f4=500; DNS AN/NS/AR bytes0000/0008/000f mean0/8/15.",
+    "caption": "Phản hồi UDP của root (khung 31): TC=1, AA=0, RA=0. Byte độ dài UDP 01 f4 = 500; các bộ đếm DNS trên dây 00 00 / 00 08 / 00 0f tương ứng Answer/Authority/Additional = 0/8/15.",
     "boxes": [
       [
-        20,
-        525,
-        345,
-        35
+        83,
+        934,
+        223,
+        47
       ],
       [
-        52,
-        590,
-        690,
-        66
+        127,
+        1466,
+        1431,
+        85
       ],
       [
-        952,
-        449,
-        49,
-        20
+        127,
+        1579,
+        1469,
+        48
       ],
       [
-        810,
-        465,
-        145,
-        20
+        80,
+        1808,
+        360,
+        113
       ]
     ],
     "experiments": [
       4,
       5
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        821,
+        1870,
+        1102
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number == 31",
+    "selected_frame": 31
   },
   {
     "file": "dns-udp-flags.png",
-    "caption": "DNS frames 3/4: transaction 0x92ee, UDP ports and response flags QR/AA/TC/RD/RA/RCODE.",
+    "caption": "DNS phản hồi khung 4: mã giao dịch 0x92ee và các cờ QR/Opcode/AA/TC/RD/RA/RCODE được mở để đối chiếu với truy vấn khung 3.",
     "boxes": [
       [
-        0,
-        125,
-        1200,
-        35
+        47,
+        900,
+        1108,
+        157
       ],
       [
-        20,
-        500,
-        700,
-        217
+        320,
+        1048,
+        1238,
+        47
+      ],
+      [
+        127,
+        1086,
+        1431,
+        123
+      ],
+      [
+        127,
+        1313,
+        888,
+        44
       ]
     ],
     "experiments": [
       1,
       3
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        898,
+        1870,
+        461
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number == 3 || frame.number == 4",
+    "selected_frame": 4
   },
   {
     "file": "dns-udp-record.png",
-    "caption": "DNS frame 4: A record fields name/type/class, TTL=300, RDLENGTH=4 and address; response time 61.516 ms.",
+    "caption": "DNS khung 4: các trường bản ghi A gồm tên, kiểu, lớp, TTL=300, RDLENGTH=4 và địa chỉ; thời gian phản hồi 61.516 ms.",
     "boxes": [
       [
-        45,
-        662,
-        430,
-        109
+        160,
+        1238,
+        568,
+        199
+      ],
+      [
+        160,
+        1504,
+        568,
+        231
+      ],
+      [
+        160,
+        1770,
+        568,
+        231
+      ],
+      [
+        87,
+        2035,
+        580,
+        41
       ]
     ],
     "experiments": [
       1
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1165,
+        1180,
+        913
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number == 4",
+    "selected_frame": 4
   },
   {
     "file": "dns-tcp-session.png",
-    "caption": "DNS TCP frames 7-17: SYN/SYN-ACK/ACK, queries/responses, client FIN 15 and close 16/17; frame14 is an overlapping second connection.",
+    "caption": "DNS TCP khung 7–17: SYN/SYN-ACK/ACK, truy vấn/phản hồi, FIN từ client ở khung 15 và đóng kết nối ở khung 16/17; khung 14 thuộc kết nối thứ hai bị chồng lấp.",
     "boxes": [
       [
-        10,
-        126,
-        1440,
-        51
-      ],
-      [
-        10,
-        256,
-        1250,
-        47
+        8,
+        218,
+        1363,
+        431
       ]
     ],
     "experiments": [
       2,
       3
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        174,
+        1379,
+        485
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number >= 7 && frame.number <= 17",
+    "selected_frame": 10
   },
   {
     "file": "dns-tcp-length28.png",
-    "caption": "DNS frame10: TCP message length prefix 0x001c = 28 bytes before transaction ID 0x1d2e.",
+    "caption": "DNS khung 10: tiền tố độ dài thông điệp TCP 0x001c = 28 byte, đứng trước mã giao dịch 0x1d2e.",
     "boxes": [
       [
-        32,
-        527,
-        220,
-        32
+        80,
+        934,
+        438,
+        41
       ],
       [
-        850,
-        508,
-        58,
-        22
+        81,
+        1238,
+        244,
+        40
+      ],
+      [
+        2173,
+        857,
+        102,
+        44
       ]
     ],
     "experiments": [
       2
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        859,
+        1313,
+        421
+      ],
+      [
+        1924,
+        705,
+        1640,
+        238
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number == 10",
+    "selected_frame": 10
   },
   {
     "file": "dns-question-encoding.png",
-    "caption": "DNS Question frame10: tuoitre.vn, type A/class IN, highlighted bytes 07...02...00 (same QNAME encoding as UDP).",
+    "caption": "DNS Question của truy vấn UDP khung 3: tuoitre.vn, kiểu A/lớp IN; các nhãn độ dài 07 và 02 cùng byte kết thúc 00 được chọn trong packet bytes.",
     "boxes": [
       [
-        42,
-        653,
-        400,
-        30
+        160,
+        1314,
+        510,
+        78
       ],
       [
-        812,
-        523,
-        507,
-        24
+        2057,
+        819,
+        1006,
+        82
       ]
     ],
     "experiments": [
       1,
       2
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1126,
+        1180,
+        268
+      ],
+      [
+        1924,
+        705,
+        1640,
+        212
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number == 3",
+    "selected_frame": 3
   },
   {
     "file": "dns-root-fallback-sequence.png",
-    "caption": "Root fallback frames30-38: UDP30/31 then TCP SYN32, SYNACK33, ACK34, query35 and response36.",
+    "caption": "DNS chuyển sang TCP tại các khung 30–38: UDP ở khung 30/31, sau đó SYN 32, SYN-ACK 33, ACK 34, truy vấn 35 và phản hồi 36.",
     "boxes": [
       [
-        0,
-        124,
-        1460,
-        117
+        8,
+        218,
+        1363,
+        355
       ]
     ],
     "experiments": [
       4
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        174,
+        1379,
+        409
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number >= 30 && frame.number <= 38",
+    "selected_frame": 36
   },
   {
     "file": "dns-root-referral.png",
-    "caption": "DNS TCP response frame36: length520, Answer0, Authority8, Additional16; vn NS referral and TTL172800.",
+    "caption": "DNS phản hồi TCP khung 36: Length=520, Answer=0, Authority=8, Additional=16; danh sách NS giới thiệu zone vn và các bản ghi glue A/AAAA.",
     "boxes": [
       [
-        20,
-        525,
-        430,
-        118
+        83,
+        896,
+        223,
+        47
       ],
       [
-        45,
-        680,
-        600,
-        90
+        80,
+        1048,
+        361,
+        117
+      ],
+      [
+        90,
+        1237,
+        852,
+        314
+      ],
+      [
+        90,
+        1579,
+        1315,
+        614
       ]
     ],
     "experiments": [
       4,
       5
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        860,
+        1421,
+        1335
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number == 36",
+    "selected_frame": 36
   },
   {
     "file": "smtp-handshake-ack.png",
-    "caption": "SMTP frames1-10: client51319/server25, SYN1/SYNACK2/ACK3, MSS1460/1363; greeting4 acknowledged by5 Ack50, HELO6 and reply8.",
+    "caption": "SMTP khung 1–10: client cổng 51319, server cổng 25; SYN 1/SYN-ACK 2/ACK 3; MSS=1460/1363; lời chào ở khung 4 được khung 5 xác nhận với Ack=50; HELO ở khung 6 và phản hồi ở khung 8.",
     "boxes": [
       [
-        0,
-        126,
-        1440,
-        80
+        8,
+        218,
+        965,
+        387
       ],
       [
-        45,
-        205,
-        1180,
-        65
+        82,
+        858,
+        455,
+        79
+      ],
+      [
+        87,
+        1580,
+        912,
+        43
       ]
     ],
     "experiments": [
       6,
       7
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        174,
+        975,
+        439
+      ],
+      [
+        0,
+        812,
+        1870,
+        813
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "smtp-2026.pcapng",
+    "source_filter": "frame.number >= 1 && frame.number <= 10",
+    "selected_frame": 2
   },
   {
     "file": "smtp-retransmission.png",
-    "caption": "SMTP frames14-17: retransmission15 duplicates14; duplicate ACK17 repeats16 Ack103; TSecr values visible.",
+    "caption": "SMTP khung 14–17: khung 15 truyền lại dữ liệu khung 14; ACK lặp ở khung 17 xác nhận lại ACK=103 của khung 16; hiển thị các giá trị TSecr.",
     "boxes": [
       [
-        0,
-        127,
-        1450,
-        64
+        8,
+        218,
+        1401,
+        159
+      ],
+      [
+        80,
+        1203,
+        991,
+        44
+      ],
+      [
+        87,
+        1769,
+        1164,
+        48
+      ],
+      [
+        160,
+        1921,
+        612,
+        44
       ]
     ],
     "experiments": [
       9
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        174,
+        1417,
+        211
+      ],
+      [
+        0,
+        1201,
+        1464,
+        766
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "smtp-2026.pcapng",
+    "source_filter": "frame.number >= 14 && frame.number <= 17",
+    "selected_frame": 17
   },
   {
     "file": "smtp-dialogue.png",
-    "caption": "SMTP display filter tcp.len>0: 19 packets; envelope MAIL FROM/RCPT TO, DATA/354, message segments, QUIT/221.",
+    "caption": "SMTP với bộ lọc tcp.len>0: 19 gói; envelope MAIL FROM/RCPT TO, DATA/354, các segment nội dung thư và QUIT/221.",
     "boxes": [
       [
-        0,
-        126,
-        1440,
-        303
-      ],
-      [
-        1020,
-        790,
-        420,
-        25
+        8,
+        218,
+        1433,
+        735
       ]
     ],
     "experiments": [
       8
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        174,
+        1449,
+        789
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "smtp-2026.pcapng",
+    "source_filter": "tcp.len > 0",
+    "selected_frame": 4
   },
   {
     "file": "smtp-imf-endmarker.png",
-    "caption": "SMTP frame34: reassembled IMF From/To/Subject; current segment ends 2e0d0a (dot CRLF), closing DATA started across earlier segments.",
+    "caption": "SMTP khung 34: IMF đã ghép lại với From/To/Subject; segment hiện tại kết thúc bằng 2e0d0a (dấu chấm CRLF), đóng phần DATA bắt đầu ở các segment trước.",
     "boxes": [
       [
-        20,
-        532,
-        620,
-        77
+        47,
+        1313,
+        876,
+        48
       ],
       [
-        875,
-        510,
-        69,
-        19
+        47,
+        1428,
+        645,
+        45
+      ],
+      [
+        47,
+        1541,
+        413,
+        82
+      ],
+      [
+        2173,
+        857,
+        162,
+        44
       ]
     ],
     "experiments": [
       8
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1278,
+        1180,
+        347
+      ],
+      [
+        1924,
+        705,
+        1640,
+        200
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "smtp-2026.pcapng",
+    "source_filter": "frame.number == 34",
+    "selected_frame": 34
   },
   {
     "file": "smtp-fin.png",
-    "caption": "SMTP frames38-45: QUIT/221, server first FIN42, client ACK43/FIN44, final server ACK45.",
+    "caption": "SMTP khung 38–45: QUIT/221, server gửi FIN đầu tiên ở khung 42, client ACK 43/FIN 44, server ACK cuối ở khung 45.",
     "boxes": [
       [
-        0,
-        125,
-        1410,
-        127
+        8,
+        218,
+        1137,
+        311
+      ],
+      [
+        82,
+        1089,
+        970,
+        44
+      ],
+      [
+        80,
+        1199,
+        992,
+        44
       ]
     ],
     "experiments": [
       9
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        174,
+        1147,
+        363
+      ],
+      [
+        0,
+        1087,
+        1193,
+        158
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "smtp-2026.pcapng",
+    "source_filter": "frame.number >= 38 && frame.number <= 45",
+    "selected_frame": 42
   },
   {
     "file": "trace-udp-first6.png",
-    "caption": "Traceroute frames1-6: UDP source ports vary, destination53-58, 32-byte payload; frame1 decoded as malformed DNS solely on UDP53.",
+    "caption": "Traceroute khung 1–6: cổng nguồn UDP thay đổi, cổng đích 53–58, payload 32 byte; chỉ khung 1 được giải mã thành DNS lỗi định dạng vì dùng UDP cổng 53.",
     "boxes": [
       [
-        0,
-        125,
-        1450,
-        98
+        8,
+        218,
+        965,
+        232
       ],
       [
-        20,
-        496,
-        650,
-        49
+        82,
+        862,
+        397,
+        119
       ],
       [
-        816,
-        482,
-        510,
-        65
+        30,
+        1237,
+        556,
+        134
       ]
     ],
     "experiments": [
       10,
       13
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        174,
+        975,
+        284
+      ],
+      [
+        0,
+        860,
+        1180,
+        513
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/traceroute.pcapng",
+    "source_filter": "frame.number >= 1 && frame.number <= 6",
+    "selected_frame": 1
   },
   {
     "file": "trace-probe-ttl.png",
-    "caption": "Traceroute UDP frame1: TTL1, protocolUDP17, source172.27.85.97, destination8.8.8.8, ports40983->53.",
+    "caption": "Traceroute UDP khung 1: TTL=1, protocol UDP 17, nguồn 172.27.85.97, đích 8.8.8.8, cổng 40983→53.",
     "boxes": [
       [
-        36,
-        607,
-        580,
-        96
+        47,
+        1279,
+        336,
+        38
       ],
       [
-        18,
-        721,
-        650,
-        28
+        83,
+        1465,
+        353,
+        45
+      ],
+      [
+        82,
+        1580,
+        551,
+        79
+      ],
+      [
+        82,
+        1732,
+        397,
+        75
       ]
     ],
     "experiments": [
       10
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1277,
+        1180,
+        532
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/traceroute.pcapng",
+    "source_filter": "frame.number == 1",
+    "selected_frame": 1
   },
   {
     "file": "trace-icmp-quote-hop1.png",
-    "caption": "Traceroute reply16: ICMP11/code0 from172.27.80.1 quotes UDP55663->55, matching probe3; RTT0.767ms.",
+    "caption": "Traceroute phản hồi khung 16: ICMP 11/code 0 từ 172.27.80.1, trích dẫn gói UDP 55663→55 khớp probe 3; RTT=0.767 ms.",
     "boxes": [
       [
         10,
-        480,
-        740,
-        70
+        785,
+        1276,
+        42
       ],
       [
-        35,
-        594,
-        640,
-        35
+        82,
+        1047,
+        816,
+        45
       ],
       [
-        0,
-        158,
-        720,
-        18
-      ],
-      [
-        0,
-        221,
-        990,
-        17
+        122,
+        1960,
+        397,
+        75
       ]
     ],
     "experiments": [
       11
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        783,
+        1346,
+        1254
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/traceroute.pcapng",
+    "source_filter": "frame.number == 3 || frame.number == 16",
+    "selected_frame": 16
   },
   {
     "file": "trace-icmp-quote-hop3.png",
-    "caption": "Reply26 from203.210.144.222: ICMP11/0, quoted UDP33977->59 matches probe7, RTT6.286ms.",
+    "caption": "Phản hồi khung 26 từ 203.210.144.222: ICMP 11/0, trích dẫn gói UDP 33977→59 khớp probe 7; RTT=6.286 ms.",
     "boxes": [
       [
-        15,
-        481,
-        700,
-        65
+        10,
+        785,
+        1353,
+        42
       ],
       [
-        32,
-        594,
-        650,
-        35
+        82,
+        1047,
+        816,
+        45
+      ],
+      [
+        122,
+        1960,
+        397,
+        75
       ]
     ],
     "experiments": [
       11
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        783,
+        1379,
+        1254
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/traceroute.pcapng",
+    "source_filter": "frame.number == 7 || frame.number == 26",
+    "selected_frame": 26
   },
   {
     "file": "trace-no-destination-unreachable.png",
-    "caption": "Traceroute capture: filter icmp.type==3 returns Displayed0/188; no Destination Unreachable packet is present.",
+    "caption": "Capture traceroute: bộ lọc icmp.type==3 trả về Displayed 0/188; không có gói Destination Unreachable trong capture.",
     "boxes": [
       [
-        15,
-        79,
-        350,
-        22
+        35,
+        120,
+        850,
+        52
       ],
       [
-        1015,
-        792,
-        410,
-        22
+        2520,
+        2355,
+        740,
+        40
       ]
     ],
     "experiments": [
       11,
       13
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        116,
+        1750,
+        250
+      ],
+      [
+        2440,
+        2348,
+        1100,
+        52
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/traceroute.pcapng",
+    "source_filter": "icmp.type == 3",
+    "selected_frame": null
   },
   {
     "file": "trace-ttl10-no-matched-reply.png",
-    "caption": "TTL10 timeout: only probes45/46/47 (UDP80/81/82) match filter; no ICMP11 quote referring to these ports. Combined with type3 absence screenshot.",
+    "caption": "TTL 10 hết thời gian chờ: chỉ probe 45/46/47 (UDP 80/81/82) khớp bộ lọc; không có trích dẫn ICMP 11 cho các cổng này. Đối chiếu với ảnh không có phản hồi type 3.",
     "boxes": [
       [
-        12,
-        78,
-        1280,
-        24
+        35,
+        120,
+        850,
+        52
       ],
       [
-        0,
-        126,
-        1100,
-        50
+        8,
+        218,
+        959,
+        111
       ],
       [
-        1015,
-        790,
-        410,
-        25
+        2520,
+        2355,
+        740,
+        40
       ]
     ],
     "experiments": [
       11
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        116,
+        975,
+        221
+      ],
+      [
+        2440,
+        2348,
+        1100,
+        52
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/traceroute.pcapng",
+    "source_filter": "udp.dstport in {80,81,82}",
+    "selected_frame": 45
   },
   {
     "file": "trace-multipath.png",
-    "caption": "TTL4 multipath probes10/11/12 and replies29/30/34; quote in34 maps source53445->62 to router172.17.5.1, other replies from172.17.5.146.",
+    "caption": "Các probe multipath tại TTL 4 là 10/11/12, phản hồi ở khung 29/30/34; phần trích dẫn trong khung 34 ánh xạ nguồn 53445→62 tới router 172.17.5.1, các phản hồi còn lại đến từ 172.17.5.146.",
     "boxes": [
       [
-        0,
-        126,
-        1280,
-        95
+        8,
+        218,
+        1018,
+        233
       ],
       [
-        15,
-        482,
-        690,
-        145
+        47,
+        861,
+        659,
+        44
+      ],
+      [
+        122,
+        2150,
+        397,
+        75
       ]
     ],
     "experiments": [
       11
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        174,
+        1028,
+        285
+      ],
+      [
+        0,
+        859,
+        1617,
+        1368
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/traceroute.pcapng",
+    "source_filter": "frame.number == 10 || frame.number == 11 || frame.number == 12 || frame.number == 29 || frame.number == 30 || frame.number == 34",
+    "selected_frame": 34
   },
   {
     "file": "trace-echo-destination.png",
-    "caption": "ICMP request153 TTL13, type8/code0 ID498 sequence39; Echo Reply176 from8.8.8.8, matching ID/seq; RTT51.116ms.",
+    "caption": "Yêu cầu ICMP khung 153: TTL=13, type 8/code 0, ID=498, sequence=39; Echo Reply khung 176 từ 8.8.8.8 khớp ID/sequence; RTT=51.116 ms.",
     "boxes": [
       [
-        0,
-        125,
-        1200,
-        35
+        82,
+        1242,
+        455,
+        37
       ],
       [
-        36,
-        511,
-        610,
-        147
+        80,
+        1389,
+        530,
+        80
+      ],
+      [
+        82,
+        1542,
+        682,
+        161
+      ],
+      [
+        87,
+        1732,
+        503,
+        43
       ]
     ],
     "experiments": [
       12,
       13
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1240,
+        1180,
+        537
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/traceroute.pcapng",
+    "source_filter": "frame.number == 153 || frame.number == 176",
+    "selected_frame": 176
   },
   {
     "file": "dns-root-discovery.png",
-    "caption": "DNS frames25/28/29: NS query for <Root>, A lookup a.root-servers.net, answer198.41.0.4 and TTL259190.",
+    "caption": "DNS khung 25/28/29: truy vấn NS cho <Root>, tra cứu A của a.root-servers.net, câu trả lời 198.41.0.4 và TTL=259190.",
     "boxes": [
       [
-        0,
-        132,
-        949,
-        49
+        87,
+        1203,
+        1068,
+        76
       ],
       [
-        48,
-        667,
-        405,
-        31
+        160,
+        1351,
+        1223,
+        48
+      ],
+      [
+        160,
+        1428,
+        381,
+        37
       ]
     ],
     "experiments": [
       4
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1201,
+        1399,
+        266
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number == 25 || frame.number == 28 || frame.number == 29",
+    "selected_frame": 29
   },
   {
     "file": "smtp-helo-sequence.png",
-    "caption": "SMTP frame6 HELO: Seq1 + TCP segment Len30 = nextSeq31, acknowledged by frame7 Ack31.",
+    "caption": "SMTP khung 6 HELO: Seq=1 + TCP segment Len=30 nên nextSeq=31; được khung 7 xác nhận với Ack=31.",
     "boxes": [
       [
-        30,
-        587,
-        420,
-        77
+        82,
+        1052,
+        932,
+        81
       ],
       [
-        0,
-        133,
-        949,
-        36
+        80,
+        1157,
+        1090,
+        86
       ]
     ],
     "experiments": [
       7
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1050,
+        1186,
+        195
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "smtp-2026.pcapng",
+    "source_filter": "frame.number == 6 || frame.number == 7",
+    "selected_frame": 6
   },
   {
     "file": "smtp-250-sequence.png",
-    "caption": "SMTP frame8 reply250: Seq50 + Len35 = nextSeq85; frame9 acknowledges Ack85.",
+    "caption": "SMTP khung 8 phản hồi 250: Seq=50 + Len=35 nên nextSeq=85; khung 9 xác nhận với Ack=85.",
     "boxes": [
       [
-        30,
-        586,
-        420,
-        78
+        82,
+        1052,
+        951,
+        81
       ],
       [
-        0,
-        166,
-        949,
-        34
+        80,
+        1157,
+        1090,
+        86
       ]
     ],
     "experiments": [
       7
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1050,
+        1186,
+        195
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "smtp-2026.pcapng",
+    "source_filter": "frame.number == 8 || frame.number == 9",
+    "selected_frame": 8
   },
   {
     "file": "smtp-greeting49.png",
-    "caption": "SMTP frame4 greeting220: Seq1, payload49, nextSeq50; client frame5 acknowledges Ack50.",
+    "caption": "SMTP khung 4 lời chào 220: Seq=1, payload=49, nextSeq=50; client xác nhận Ack=50 ở khung 5.",
     "boxes": [
       [
-        25,
-        588,
-        425,
-        72
+        82,
+        1052,
+        932,
+        81
       ],
       [
-        0,
-        133,
-        950,
-        33
+        80,
+        1157,
+        1090,
+        86
       ]
     ],
     "experiments": [
       6,
       7
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1050,
+        1186,
+        195
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "smtp-2026.pcapng",
+    "source_filter": "frame.number == 4 || frame.number == 5",
+    "selected_frame": 4
   },
   {
     "file": "dns-udp-query-header.png",
-    "caption": "Query UDP frame3: ID0x92ee, flags0x0100, counts1/0/0/0; Question A/IN and QNAME byte encoding 07...02...00.",
+    "caption": "DNS UDP khung 3/4: cổng client 44185 ↔ server 53 và UDP length 36/84. Truy vấn khung 3 có ID=0x92ee, flags=0x0100, số lượng bản ghi 1/0/0/0.",
     "boxes": [
       [
-        20,
-        522,
-        425,
-        103
+        8,
+        218,
+        1151,
+        83
       ],
       [
-        30,
-        630,
-        420,
-        29
+        80,
+        900,
+        554,
+        81
       ],
       [
-        525,
-        490,
-        430,
-        33
+        80,
+        1200,
+        342,
+        151
       ]
     ],
     "experiments": [
       1
-    ]
-  },
-  {
-    "file": "dns-tcp-response76.png",
-    "caption": "DNS TCP response frame12: decoded Length76 (0x004c), ID0x1d2e and three Answer records.",
-    "boxes": [
+    ],
+    "panels": [
       [
-        30,
-        523,
-        410,
-        115
+        0,
+        174,
+        1167,
+        135
       ],
       [
         0,
-        132,
-        950,
-        22
+        898,
+        1313,
+        455
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number == 3 || frame.number == 4",
+    "selected_frame": 3
+  },
+  {
+    "file": "dns-tcp-response76.png",
+    "caption": "DNS phản hồi TCP khung 12: độ dài được giải mã là 76 (0x004c), ID=0x1d2e và ba bản ghi Answer.",
+    "boxes": [
+      [
+        80,
+        896,
+        438,
+        79
+      ],
+      [
+        80,
+        1048,
+        264,
+        41
+      ],
+      [
+        160,
+        1466,
+        457,
+        41
+      ],
+      [
+        160,
+        1732,
+        419,
+        41
+      ],
+      [
+        160,
+        1998,
+        457,
+        37
       ]
     ],
     "experiments": [
       2
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        860,
+        1180,
+        1177
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number == 12",
+    "selected_frame": 12
   },
   {
     "file": "dns-root-qname.png",
     "caption": "Truy vấn NS root ở khung 25: Name=<Root>, Type=NS, Class=IN; QNAME được chọn chỉ chiếm một byte 00 trong packet bytes. Ảnh Wireshark trên màn hình ảo WSL, đọc lại capture thật.",
     "boxes": [
       [
-        42,
-        932,
-        360,
-        92
+        160,
+        1466,
+        780,
+        78
       ],
       [
-        947,
-        636,
-        503,
-        55
+        2403,
+        819,
+        44,
+        22
       ],
       [
-        1083,
-        676,
-        16,
-        16
+        2403,
+        839,
+        44,
+        24
       ]
     ],
     "experiments": [
       4
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1278,
+        1180,
+        268
+      ],
+      [
+        1924,
+        705,
+        1640,
+        162
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/dns_udp_tcp.pcapng",
+    "source_filter": "frame.number == 25",
+    "selected_frame": 25
   },
   {
     "file": "trace-echo-early.png",
     "caption": "Echo Request đầu ở khung 90: IPv4 TTL=1; ICMP type=8, code=0, Identifier (BE)=498 và Sequence Number (BE)=1.",
     "boxes": [
       [
-        38,
-        842,
-        275,
-        22
+        47,
+        1089,
+        336,
+        38
       ],
       [
-        38,
-        1007,
-        400,
-        115
+        80,
+        1542,
+        568,
+        79
+      ],
+      [
+        82,
+        1694,
+        662,
+        157
       ]
     ],
     "experiments": [
       12
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1087,
+        1180,
+        766
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/traceroute.pcapng",
+    "source_filter": "frame.number == 90",
+    "selected_frame": 90
   },
   {
     "file": "trace-echo-late.png",
     "caption": "Echo Request ở khung 153: TTL=13, Identifier (BE)=498 giữ nguyên, Sequence Number (BE)=39; Wireshark ghép phản hồi ở khung 176. So với khung 90, TTL, sequence và checksum thay đổi.",
     "boxes": [
       [
-        38,
-        842,
-        275,
-        22
+        80,
+        1090,
+        322,
+        37
       ],
       [
-        38,
-        950,
-        420,
-        137
+        80,
+        1390,
+        568,
+        79
+      ],
+      [
+        82,
+        1542,
+        682,
+        195
       ]
     ],
     "experiments": [
       12
-    ]
+    ],
+    "panels": [
+      [
+        0,
+        1088,
+        1180,
+        651
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/traceroute.pcapng",
+    "source_filter": "frame.number == 153",
+    "selected_frame": 153
   }
 ]

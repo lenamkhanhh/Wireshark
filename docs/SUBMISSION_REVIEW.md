@@ -4,6 +4,8 @@
 
 ## Kết luận
 
+Bản trình bày hiện hành đã làm lại toàn bộ 30 ảnh PNG 3840×2400, cùng theme sáng/font; bìa theo mẫu OOP, body Times New Roman 11 pt, caption căn giữa. Console hoặc trích SMTP offline đi liền từng hình và cùng trang với caption. Biên bản mới nhất và hash bộ nộp: `docs/FINAL_HD_REVIEW.md`.
+
 Báo cáo có câu trả lời cho cả 13 thí nghiệm, các bảng bắt buộc, console và 30 ảnh Wireshark được đánh dấu. Ngày 08/12 đã bổ sung ảnh GUI thật cho QNAME root `00` (TN4) và Echo probe đầu/cuối (TN12), chụp trong màn hình ảo WSL tách khỏi Windows. Bảng byte/trường vẫn được giữ để đối chiếu, không dùng thay ảnh GUI.
 
 Capture DNS hiện có 100 frame thuộc hai lần đo. Giữ nguyên 46 frame cũ cùng hai giới hạn của lần cũ: console forced TCP timeout và thiếu response debug cuối. Lần xác minh mới (47–100) có console TCP thành công và đủ cả hai root fallback (77/78→82/83, 89/90→94/95). Không dùng phiên mới để thay đổi lịch sử phiên cũ hay tính thời gian xuyên hai phiên. Bộ phân tích DNS đã sửa và qua 8 kiểm tra hồi quy; danh sách 18 response của capture ghép khớp TShark. Không khẳng định điểm số thay giảng viên.

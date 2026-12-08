@@ -8,6 +8,7 @@ from pathlib import Path
 from decimal import Decimal
 import importlib.util,json,re,zipfile,hashlib,struct
 import fitz
+from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('audit',ROOT/'scripts/final_review.py')
 a=importlib.util.module_from_spec(spec);spec.loader.exec_module(a)
@@ -55,6 +56,30 @@ check('PDF30figures',list(map(int,re.findall(r'Hình (\d+)\.',text)))==list(rang
 tables=list(map(int,re.findall(r'Bảng (\d+)\.',text)));check('PDF_tables_sequential',len(tables)>=15 and tables==list(range(1,len(tables)+1)))
 check('all13experiments',all(re.search('Thực nghiệm '+str(i)+r'\s',text) for i in range(1,14)))
 check('PDF_text_in_page_bounds',all(15<=b[0] and b[2]<=p.rect.width-15 and 8<=b[1] and b[3]<=p.rect.height-8 for p in doc for b in p.get_text('blocks')))
+manifest=json.loads((ROOT/'evidence/manifest.json').read_text(encoding='utf-8'))
+layout=json.loads((ROOT/'tmp/layout-refresh/layout-audit.json').read_text(encoding='utf-8'))
+check('all30_screenshot_fonts_at_least8pt',len(layout['figures'])==30 and all(x['text_at_least_8pt'] for x in layout['figures']))
+check('screenshot_theme_and_font_uniform',len({(x['capture_theme'],x['capture_font']) for x in manifest})==1)
+digests={}
+for entry in manifest:
+    filtered_frames=[int(row[0]) for row in a.fields(entry['source_capture'],entry['source_filter'],['frame.number'])]
+    expected_frame=entry.get('selected_frame')
+    check('screenshot_filter_ground_truth_'+entry['file'],
+          not filtered_frames if entry['file']=='trace-no-destination-unreachable.png' else expected_frame in filtered_frames)
+    with Image.open(ROOT/'evidence'/entry['file']) as image:
+        check('native_4K_PNG_'+entry['file'],image.format=='PNG' and image.size==(3840,2400))
+        digests[hashlib.md5(image.convert('RGB').tobytes()).digest()]=entry['file']
+pages_by_image={entry['file']:set() for entry in manifest}
+for number,page in enumerate(doc):
+    for item in page.get_image_info(hashes=True):
+        filename=digests.get(item.get('digest'))
+        if filename:pages_by_image[filename].add(number)
+number_by_file={x['file']:x['figure'] for x in layout['figures']}
+for filename,pages in pages_by_image.items():
+    check('image_embedded_native_'+filename,len(pages)==1)
+    page_text=' '.join(doc[next(iter(pages))].get_text().split())
+    marker='Trích luồng SMTP offline' if filename.startswith('smtp-') else 'Console tương ứng'
+    check('console_and_caption_same_page_'+filename,marker in page_text and f"Hình {number_by_file[filename]}." in page_text)
 rebuilt=fitz.open(ROOT/'tmp/e2e-fixed/rebuilt.pdf')
 check('PDF_rebuild_same_text',len(rebuilt)==len(doc) and all(x.get_text()==y.get_text() for x,y in zip(doc,rebuilt)))
 with zipfile.ZipFile(ROOT/'submission'/(ids+'.zip')) as z:

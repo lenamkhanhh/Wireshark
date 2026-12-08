@@ -1,0 +1,581 @@
+[
+  {
+    "file": "dns-udp-query-header.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number == 3 || frame.number == 4",
+    "frame": 3,
+    "expand": [
+      "Domain Name System"
+    ],
+    "targets": [
+      "Transaction ID",
+      "Flags:",
+      "Questions:",
+      "Answer RRs:",
+      "Authority RRs:",
+      "Additional RRs:"
+    ],
+    "columns": "\"No.\",\"%m\",\"Source port\",\"%Cus:udp.srcport:0:U\",\"Dest port\",\"%Cus:udp.dstport:0:U\",\"UDP length\",\"%Cus:udp.length:0:U\",\"DNS ID\",\"%Cus:dns.id:0:U\",\"QR\",\"%Cus:dns.flags.response:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "dns-udp-flags.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number == 3 || frame.number == 4",
+    "frame": 4,
+    "expand": [
+      "Domain Name System"
+    ],
+    "targets": [
+      "Transaction ID",
+      "Flags:",
+      "Response:",
+      "Opcode:",
+      "Authoritative:",
+      "Truncated:",
+      "Recursion desired:",
+      "Recursion available:",
+      "Reply code:"
+    ]
+  },
+  {
+    "file": "dns-udp-record.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number == 4",
+    "frame": 4,
+    "expand": [
+      "Domain Name System"
+    ],
+    "targets": [
+      "Name: tuoitre.vn",
+      "Type: A",
+      "Class: IN",
+      "Time to live:",
+      "Data length:",
+      "Address:",
+      "Time:"
+    ],
+    "seek": "Answers",
+    "collapse": [
+      "Flags:",
+      "Queries"
+    ],
+    "select": "Address: 14.225"
+  },
+  {
+    "file": "dns-question-encoding.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number == 3",
+    "frame": 3,
+    "expand": [
+      "Domain Name System"
+    ],
+    "targets": [
+      "Name: tuoitre.vn",
+      "Type: A",
+      "Class: IN"
+    ],
+    "seek": "Queries",
+    "collapse": [
+      "Flags:"
+    ],
+    "select": "Name: tuoitre.vn"
+  },
+  {
+    "file": "dns-tcp-session.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number >= 7 && frame.number <= 17",
+    "frame": 10,
+    "expand": [],
+    "targets": [
+      "\\[SYN\\]",
+      "\\[SYN, ACK\\]",
+      "\\[FIN, ACK\\]",
+      "Standard query",
+      "Standard query response"
+    ],
+    "columns": "\"No.\",\"%m\",\"Time\",\"%t\",\"Proto\",\"%p\",\"QR\",\"%Cus:dns.flags.response:0:U\",\"TC\",\"%Cus:dns.flags.truncated:0:U\",\"TCP flags\",\"%Cus:tcp.flags:0:U\",\"DNS length\",\"%Cus:dns.length:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "dns-tcp-length28.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number == 10",
+    "frame": 10,
+    "expand": [
+      "Domain Name System"
+    ],
+    "targets": [
+      "Length: 28",
+      "Transaction ID:",
+      "Questions:"
+    ],
+    "select": "Length: 28"
+  },
+  {
+    "file": "dns-tcp-response76.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number == 12",
+    "frame": 12,
+    "expand": [
+      "Domain Name System"
+    ],
+    "targets": [
+      "Length: 76",
+      "Transaction ID:",
+      "Answer RRs: 3",
+      "Address:"
+    ],
+    "collapse": [
+      "Flags:",
+      "Queries"
+    ]
+  },
+  {
+    "file": "dns-root-discovery.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number == 25 || frame.number == 28 || frame.number == 29",
+    "frame": 29,
+    "expand": [
+      "Domain Name System"
+    ],
+    "targets": [
+      "a.root-servers.net",
+      "Address: 198.41.0.4",
+      "Time to live:"
+    ],
+    "columns": "\"No.\",\"%m\",\"Query name\",\"%Cus:dns.qry.name:0:U\",\"Type\",\"%Cus:dns.qry.type:0:U\",\"A address\",\"%Cus:dns.a:0:U\",\"Context\",\"%i\"",
+    "collapse": [
+      "Flags:",
+      "Queries"
+    ],
+    "auto_resize_x": [
+      376
+    ]
+  },
+  {
+    "file": "dns-root-qname.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number == 25",
+    "frame": 25,
+    "expand": [
+      "Domain Name System"
+    ],
+    "targets": [
+      "Name: <Root>",
+      "Type: NS",
+      "Class: IN"
+    ],
+    "seek": "Queries",
+    "collapse": [
+      "Flags:"
+    ],
+    "select": "Name: <Root>"
+  },
+  {
+    "file": "dns-root-fallback-sequence.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number >= 30 && frame.number <= 38",
+    "frame": 36,
+    "expand": [],
+    "targets": [
+      "Truncated",
+      "\\[SYN\\]",
+      "\\[SYN, ACK\\]",
+      "Standard query",
+      "Standard query response"
+    ],
+    "columns": "\"No.\",\"%m\",\"Time\",\"%t\",\"Proto\",\"%p\",\"QR\",\"%Cus:dns.flags.response:0:U\",\"TC\",\"%Cus:dns.flags.truncated:0:U\",\"TCP flags\",\"%Cus:tcp.flags:0:U\",\"DNS length\",\"%Cus:dns.length:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "dns-31-truncated.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number == 31",
+    "frame": 31,
+    "expand": [
+      "User Datagram Protocol",
+      "Domain Name System"
+    ],
+    "targets": [
+      "Length: 500",
+      "Truncated:",
+      "Authoritative:",
+      "Recursion available:",
+      "Answer RRs: 0",
+      "Authority RRs: 8",
+      "Additional RRs: 15"
+    ]
+  },
+  {
+    "file": "dns-root-referral.png",
+    "source": "Package/dns_udp_tcp.pcapng",
+    "filter": "frame.number == 36",
+    "frame": 36,
+    "expand": [
+      "Domain Name System"
+    ],
+    "targets": [
+      "Length: 520",
+      "Answer RRs: 0",
+      "Authority RRs: 8",
+      "Additional RRs: 16",
+      "type\\s+NS",
+      "type\\s+A,",
+      "type\\s+AAAA"
+    ],
+    "seek": "Authority RRs:",
+    "shallow": true,
+    "open": [
+      "Authoritative nameservers",
+      "Additional records"
+    ]
+  },
+  {
+    "file": "smtp-handshake-ack.png",
+    "source": "smtp-2026.pcapng",
+    "filter": "frame.number >= 1 && frame.number <= 10",
+    "frame": 2,
+    "expand": [
+      "Transmission Control Protocol"
+    ],
+    "targets": [
+      "Source Port: 25",
+      "Destination Port: 51319",
+      "Maximum segment size:",
+      "MSS=1460",
+      "MSS=1363"
+    ],
+    "seek": "Options:",
+    "collapse": [
+      "Conversation completeness",
+      "Flags:"
+    ],
+    "columns": "\"No.\",\"%m\",\"Source port\",\"%Cus:tcp.srcport:0:U\",\"Dest port\",\"%Cus:tcp.dstport:0:U\",\"TCP flags\",\"%Cus:tcp.flags:0:U\",\"MSS\",\"%Cus:tcp.options.mss_val:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "smtp-greeting49.png",
+    "source": "smtp-2026.pcapng",
+    "filter": "frame.number == 4 || frame.number == 5",
+    "frame": 4,
+    "expand": [
+      "Transmission Control Protocol"
+    ],
+    "targets": [
+      "Sequence Number: 1",
+      "TCP Segment Len: 49",
+      "Next Sequence Number: 50",
+      "Acknowledgment Number:"
+    ],
+    "collapse": [
+      "Conversation completeness",
+      "Flags:"
+    ],
+    "columns": "\"No.\",\"%m\",\"Seq\",\"%Cus:tcp.seq:0:U\",\"Ack\",\"%Cus:tcp.ack:0:U\",\"Len\",\"%Cus:tcp.len:0:U\",\"Flags\",\"%Cus:tcp.flags:0:U\",\"TSecr\",\"%Cus:tcp.options.timestamp.tsecr:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "smtp-helo-sequence.png",
+    "source": "smtp-2026.pcapng",
+    "filter": "frame.number == 6 || frame.number == 7",
+    "frame": 6,
+    "expand": [
+      "Transmission Control Protocol"
+    ],
+    "targets": [
+      "Sequence Number: 1",
+      "TCP Segment Len: 30",
+      "Next Sequence Number: 31",
+      "Acknowledgment Number:"
+    ],
+    "collapse": [
+      "Conversation completeness",
+      "Flags:"
+    ],
+    "columns": "\"No.\",\"%m\",\"Seq\",\"%Cus:tcp.seq:0:U\",\"Ack\",\"%Cus:tcp.ack:0:U\",\"Len\",\"%Cus:tcp.len:0:U\",\"Flags\",\"%Cus:tcp.flags:0:U\",\"TSecr\",\"%Cus:tcp.options.timestamp.tsecr:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "smtp-250-sequence.png",
+    "source": "smtp-2026.pcapng",
+    "filter": "frame.number == 8 || frame.number == 9",
+    "frame": 8,
+    "expand": [
+      "Transmission Control Protocol"
+    ],
+    "targets": [
+      "Sequence Number: 50",
+      "TCP Segment Len: 35",
+      "Next Sequence Number: 85",
+      "Acknowledgment Number:"
+    ],
+    "collapse": [
+      "Conversation completeness",
+      "Flags:"
+    ],
+    "columns": "\"No.\",\"%m\",\"Seq\",\"%Cus:tcp.seq:0:U\",\"Ack\",\"%Cus:tcp.ack:0:U\",\"Len\",\"%Cus:tcp.len:0:U\",\"Flags\",\"%Cus:tcp.flags:0:U\",\"TSecr\",\"%Cus:tcp.options.timestamp.tsecr:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "smtp-dialogue.png",
+    "source": "smtp-2026.pcapng",
+    "filter": "tcp.len > 0",
+    "frame": 4,
+    "expand": [],
+    "targets": [
+      "MAIL FROM",
+      "RCPT TO",
+      "DATA",
+      "354",
+      "QUIT",
+      "221",
+      "Displayed: 19"
+    ],
+    "columns": "\"No.\",\"%m\",\"Command\",\"%Cus:smtp.req.command:0:U\",\"Reply\",\"%Cus:smtp.response.code:0:U\",\"Parameter\",\"%Cus:smtp.req.parameter:0:U\",\"Len\",\"%Cus:tcp.len:0:U\",\"Context\",\"%i\"",
+    "splitter": 1100,
+    "auto_resize_x": [
+      760
+    ]
+  },
+  {
+    "file": "smtp-imf-endmarker.png",
+    "source": "smtp-2026.pcapng",
+    "filter": "frame.number == 34",
+    "frame": 34,
+    "expand": [
+      "Simple Mail Transfer Protocol",
+      "Internet Message Format"
+    ],
+    "targets": [
+      "From:",
+      "To:",
+      "Subject:",
+      "Field trip",
+      "C:\\s*\\.",
+      "Message-Text"
+    ],
+    "select": "^C.*:\\s*\\."
+  },
+  {
+    "file": "smtp-retransmission.png",
+    "source": "smtp-2026.pcapng",
+    "filter": "frame.number >= 14 && frame.number <= 17",
+    "frame": 17,
+    "expand": [
+      "Transmission Control Protocol"
+    ],
+    "targets": [
+      "Retransmission",
+      "Dup ACK",
+      "Acknowledgment Number: 103",
+      "Timestamp echo reply:",
+      "TCP Option - Timestamps"
+    ],
+    "seek": "Options:",
+    "collapse": [
+      "Conversation completeness",
+      "Flags:"
+    ],
+    "columns": "\"No.\",\"%m\",\"Seq\",\"%Cus:tcp.seq:0:U\",\"Ack\",\"%Cus:tcp.ack:0:U\",\"Len\",\"%Cus:tcp.len:0:U\",\"Retransmission\",\"%Cus:tcp.analysis.retransmission:0:U\",\"Dup ACK\",\"%Cus:tcp.analysis.duplicate_ack:0:U\",\"TSecr\",\"%Cus:tcp.options.timestamp.tsecr:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "smtp-fin.png",
+    "source": "smtp-2026.pcapng",
+    "filter": "frame.number >= 38 && frame.number <= 45",
+    "frame": 42,
+    "expand": [
+      "Transmission Control Protocol"
+    ],
+    "targets": [
+      "Flags:",
+      "Fin: Set",
+      "Sequence Number: 202",
+      "Acknowledgment Number: 265",
+      "221"
+    ],
+    "collapse": [
+      "Conversation completeness",
+      "Flags:"
+    ],
+    "columns": "\"No.\",\"%m\",\"Seq\",\"%Cus:tcp.seq:0:U\",\"Ack\",\"%Cus:tcp.ack:0:U\",\"Len\",\"%Cus:tcp.len:0:U\",\"Flags\",\"%Cus:tcp.flags:0:U\",\"TSecr\",\"%Cus:tcp.options.timestamp.tsecr:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "trace-udp-first6.png",
+    "source": "Package/traceroute.pcapng",
+    "filter": "frame.number >= 1 && frame.number <= 6",
+    "frame": 1,
+    "expand": [
+      "User Datagram Protocol"
+    ],
+    "targets": [
+      "Source Port: 40983",
+      "Destination Port: 53",
+      "Length: 40",
+      "UDP payload",
+      "Malformed Packet"
+    ],
+    "columns": "\"No.\",\"%m\",\"IP TTL\",\"%Cus:ip.ttl:1:U\",\"Source port\",\"%Cus:udp.srcport:0:U\",\"Dest port\",\"%Cus:udp.dstport:0:U\",\"UDP length\",\"%Cus:udp.length:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "trace-probe-ttl.png",
+    "source": "Package/traceroute.pcapng",
+    "filter": "frame.number == 1",
+    "frame": 1,
+    "expand": [
+      "Internet Protocol Version 4",
+      "User Datagram Protocol"
+    ],
+    "targets": [
+      "Time to Live: 1",
+      "Protocol: UDP",
+      "Source Address: 172.27.85.97",
+      "Destination Address: 8.8.8.8",
+      "Source Port: 40983",
+      "Destination Port: 53"
+    ]
+  },
+  {
+    "file": "trace-icmp-quote-hop1.png",
+    "source": "Package/traceroute.pcapng",
+    "filter": "frame.number == 3 || frame.number == 16",
+    "frame": 16,
+    "expand": [
+      "Internet Control Message Protocol"
+    ],
+    "targets": [
+      "Type:.*\\(11\\)",
+      "Code: 0",
+      "Source Port: 55663",
+      "Destination Port: 55",
+      "Src: 172.27.80.1"
+    ],
+    "collapse": [
+      "Differentiated Services",
+      "Flags:"
+    ]
+  },
+  {
+    "file": "trace-icmp-quote-hop3.png",
+    "source": "Package/traceroute.pcapng",
+    "filter": "frame.number == 7 || frame.number == 26",
+    "frame": 26,
+    "expand": [
+      "Internet Control Message Protocol"
+    ],
+    "targets": [
+      "Type:.*\\(11\\)",
+      "Code: 0",
+      "Source Port: 33977",
+      "Destination Port: 59",
+      "Src: 203.210.144.222"
+    ],
+    "collapse": [
+      "Differentiated Services",
+      "Flags:"
+    ]
+  },
+  {
+    "file": "trace-no-destination-unreachable.png",
+    "source": "Package/traceroute.pcapng",
+    "filter": "icmp.type == 3",
+    "frame": 1,
+    "expand": [],
+    "targets": [
+      "icmp.type == 3",
+      "Displayed: 0"
+    ]
+  },
+  {
+    "file": "trace-ttl10-no-matched-reply.png",
+    "source": "Package/traceroute.pcapng",
+    "filter": "udp.dstport in {80,81,82}",
+    "frame": 45,
+    "expand": [],
+    "targets": [
+      "Time to Live: 10",
+      "Destination Port: 80",
+      "Displayed: 3"
+    ],
+    "columns": "\"No.\",\"%m\",\"IP TTL\",\"%Cus:ip.ttl:1:U\",\"Source port\",\"%Cus:udp.srcport:0:U\",\"Dest port\",\"%Cus:udp.dstport:0:U\",\"UDP length\",\"%Cus:udp.length:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "trace-multipath.png",
+    "source": "Package/traceroute.pcapng",
+    "filter": "frame.number == 10 || frame.number == 11 || frame.number == 12 || frame.number == 29 || frame.number == 30 || frame.number == 34",
+    "frame": 34,
+    "expand": [
+      "Internet Control Message Protocol"
+    ],
+    "targets": [
+      "Source Port: 53445",
+      "Destination Port: 62",
+      "Type:.*\\(11\\)"
+    ],
+    "columns": "\"No.\",\"%m\",\"Source IP\",\"%Cus:ip.src:1:U\",\"IP TTL\",\"%Cus:ip.ttl:0:U\",\"Source port\",\"%Cus:udp.srcport:0:U\",\"Dest port\",\"%Cus:udp.dstport:0:U\",\"Context\",\"%i\"",
+    "auto_resize_x": [
+      376
+    ]
+  },
+  {
+    "file": "trace-echo-destination.png",
+    "source": "Package/traceroute.pcapng",
+    "filter": "frame.number == 153 || frame.number == 176",
+    "frame": 176,
+    "expand": [
+      "Internet Protocol Version 4",
+      "Internet Control Message Protocol"
+    ],
+    "targets": [
+      "Source Address: 8.8.8.8",
+      "Type:.*\\(0\\)",
+      "Code: 0",
+      "Identifier",
+      "Sequence Number",
+      "Response time:"
+    ],
+    "collapse": [
+      "Differentiated Services",
+      "Flags:",
+      "Data "
+    ]
+  },
+  {
+    "file": "trace-echo-early.png",
+    "source": "Package/traceroute.pcapng",
+    "filter": "frame.number == 90",
+    "frame": 90,
+    "expand": [
+      "Internet Protocol Version 4",
+      "Internet Control Message Protocol"
+    ],
+    "targets": [
+      "Time to Live: 1",
+      "Type:.*\\(8\\)",
+      "Code: 0",
+      "Identifier",
+      "Sequence Number"
+    ],
+    "collapse": [
+      "Differentiated Services",
+      "Flags:",
+      "Data "
+    ]
+  },
+  {
+    "file": "trace-echo-late.png",
+    "source": "Package/traceroute.pcapng",
+    "filter": "frame.number == 153",
+    "frame": 153,
+    "expand": [
+      "Internet Protocol Version 4",
+      "Internet Control Message Protocol"
+    ],
+    "targets": [
+      "Time to Live: 13",
+      "Type:.*\\(8\\)",
+      "Code: 0",
+      "Identifier",
+      "Sequence Number",
+      "Response frame:"
+    ],
+    "collapse": [
+      "Differentiated Services",
+      "Flags:",
+      "Data "
+    ]
+  }
+]

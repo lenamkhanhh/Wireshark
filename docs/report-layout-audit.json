@@ -1,0 +1,679 @@
+{
+  "body_font": "Times New Roman",
+  "body_font_pt": 11,
+  "screenshot_target_text_pt": 8,
+  "figures": [
+    {
+      "file": "dns-udp-query-header.png",
+      "figure": 1,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          174.0,
+          1167.0,
+          135.0
+        ],
+        [
+          0.0,
+          898.0,
+          1313.0,
+          455.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "dns-question-encoding.png",
+      "figure": 2,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1126.0,
+          1180.0,
+          268.0
+        ],
+        [
+          1924.0,
+          705.0,
+          1640.0,
+          212.0
+        ]
+      ],
+      "points_per_pixel": 0.286921,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.18,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "dns-udp-flags.png",
+      "figure": 3,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          898.0,
+          1870.0,
+          461.0
+        ]
+      ],
+      "points_per_pixel": 0.251632,
+      "source_text_px": 32,
+      "estimated_text_pt": 8.05,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "dns-udp-record.png",
+      "figure": 4,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1165.0,
+          1180.0,
+          913.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "dns-tcp-session.png",
+      "figure": 5,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          174.0,
+          1379.0,
+          485.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "dns-tcp-length28.png",
+      "figure": 6,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          859.0,
+          1313.0,
+          421.0
+        ],
+        [
+          1924.0,
+          705.0,
+          1640.0,
+          238.0
+        ]
+      ],
+      "points_per_pixel": 0.286921,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.18,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "dns-tcp-response76.png",
+      "figure": 7,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          860.0,
+          1180.0,
+          1177.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "dns-root-discovery.png",
+      "figure": 8,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1201.0,
+          1399.0,
+          266.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "dns-root-qname.png",
+      "figure": 9,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1278.0,
+          1180.0,
+          268.0
+        ],
+        [
+          1924.0,
+          705.0,
+          1640.0,
+          162.0
+        ]
+      ],
+      "points_per_pixel": 0.286921,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.18,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "dns-root-fallback-sequence.png",
+      "figure": 10,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          174.0,
+          1379.0,
+          409.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "dns-31-truncated.png",
+      "figure": 11,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          821.0,
+          1870.0,
+          1102.0
+        ]
+      ],
+      "points_per_pixel": 0.251632,
+      "source_text_px": 32,
+      "estimated_text_pt": 8.05,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "dns-root-referral.png",
+      "figure": 12,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          860.0,
+          1421.0,
+          1335.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "smtp-handshake-ack.png",
+      "figure": 13,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          174.0,
+          975.0,
+          439.0
+        ],
+        [
+          0.0,
+          812.0,
+          1870.0,
+          813.0
+        ]
+      ],
+      "points_per_pixel": 0.251632,
+      "source_text_px": 32,
+      "estimated_text_pt": 8.05,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "smtp-greeting49.png",
+      "figure": 14,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1050.0,
+          1186.0,
+          195.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "smtp-helo-sequence.png",
+      "figure": 15,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1050.0,
+          1186.0,
+          195.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "smtp-250-sequence.png",
+      "figure": 16,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1050.0,
+          1186.0,
+          195.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "smtp-dialogue.png",
+      "figure": 17,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          174.0,
+          1449.0,
+          789.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "smtp-imf-endmarker.png",
+      "figure": 18,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1278.0,
+          1180.0,
+          347.0
+        ],
+        [
+          1924.0,
+          705.0,
+          1640.0,
+          200.0
+        ]
+      ],
+      "points_per_pixel": 0.286921,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.18,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "smtp-retransmission.png",
+      "figure": 19,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          174.0,
+          1417.0,
+          211.0
+        ],
+        [
+          0.0,
+          1201.0,
+          1464.0,
+          766.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "smtp-fin.png",
+      "figure": 20,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          174.0,
+          1147.0,
+          363.0
+        ],
+        [
+          0.0,
+          1087.0,
+          1193.0,
+          158.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "trace-udp-first6.png",
+      "figure": 21,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          174.0,
+          975.0,
+          284.0
+        ],
+        [
+          0.0,
+          860.0,
+          1180.0,
+          513.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "trace-probe-ttl.png",
+      "figure": 22,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1277.0,
+          1180.0,
+          532.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "trace-icmp-quote-hop1.png",
+      "figure": 23,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          783.0,
+          1346.0,
+          1254.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "trace-icmp-quote-hop3.png",
+      "figure": 24,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          783.0,
+          1379.0,
+          1254.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "trace-no-destination-unreachable.png",
+      "figure": 25,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          116.0,
+          1750.0,
+          250.0
+        ],
+        [
+          2440.0,
+          2348.0,
+          1100.0,
+          52.0
+        ]
+      ],
+      "points_per_pixel": 0.268886,
+      "source_text_px": 32,
+      "estimated_text_pt": 8.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "trace-ttl10-no-matched-reply.png",
+      "figure": 26,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          116.0,
+          975.0,
+          221.0
+        ],
+        [
+          2440.0,
+          2348.0,
+          1100.0,
+          52.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "trace-multipath.png",
+      "figure": 27,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          174.0,
+          1028.0,
+          285.0
+        ],
+        [
+          0.0,
+          859.0,
+          1617.0,
+          1368.0
+        ]
+      ],
+      "points_per_pixel": 0.258942,
+      "source_text_px": 32,
+      "estimated_text_pt": 8.29,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "trace-echo-early.png",
+      "figure": 28,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1087.0,
+          1180.0,
+          766.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "trace-echo-late.png",
+      "figure": 29,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1088.0,
+          1180.0,
+          651.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    },
+    {
+      "file": "trace-echo-destination.png",
+      "figure": 30,
+      "source_pixels": [
+        3840,
+        2400
+      ],
+      "panels": [
+        [
+          0.0,
+          1240.0,
+          1180.0,
+          537.0
+        ]
+      ],
+      "points_per_pixel": 0.3,
+      "source_text_px": 32,
+      "estimated_text_pt": 9.6,
+      "text_at_least_8pt": true
+    }
+  ]
+}

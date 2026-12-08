@@ -1,0 +1,723 @@
+[
+  {
+    "file": "dns-31-truncated.png",
+    "sha256": "b1e4573ff88ec52fe7df5ed417a004240e248cfb955223623375eff3193719d5",
+    "panels": [
+      [
+        0,
+        821,
+        1870,
+        1102
+      ]
+    ],
+    "matched_lines": [
+      "Length: 500",
+      "cil. .... = Truncated: Message is truncated",
+      "eee .O.. = Authoritative: Server is not an authority for domain",
+      "seas O... 2... = Recursion available: Server can't do recursive queries",
+      "Answer RRs: 0",
+      "Authority RRs: 8",
+      "Additional RRs: 15"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "dns-udp-flags.png",
+    "sha256": "c4dc8e6c9171bb630cf189d46932510864a883422f03f7a128aae683b3eadd9e",
+    "panels": [
+      [
+        0,
+        898,
+        1870,
+        461
+      ]
+    ],
+    "matched_lines": [
+      "Transaction ID: 0x92ee",
+      "» Flags: 0x8180 Standard query response, No error",
+      "1... .... .... .... = Response: Message is a response",
+      "-000 0... .... .... = Opcode: Standard query (0)",
+      "2... 2... = Authoritative: Server is not an authority for domain",
+      "sees 2:0. 2... 4... = Truncated: Message is not truncated",
+      "seas = Recursion desired: Do query recursively",
+      "seas Li... = Recursion available: Server can do recursive queries",
+      "seas seas «+++ 0000 = Reply code: No error (0)"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "dns-udp-record.png",
+    "sha256": "0f16e0ba0b77ad46f9c5722da97262798d1d2f881a0e5b967a3db9c326fadf2a",
+    "panels": [
+      [
+        0,
+        1165,
+        1180,
+        913
+      ]
+    ],
+    "matched_lines": [
+      "Name: tuoitre.vn",
+      "Name: tuoitre.vn",
+      "Name: tuoitre.vn",
+      "Type: A (1) (Host Address)",
+      "Type: A (1) (Host Address)",
+      "Type: A (1) (Host Address)",
+      "Class: IN (0x0001)",
+      "Class: IN (0x0001)",
+      "Class: IN (0x0001)",
+      "Time to live: 300 (5 minutes)",
+      "Time to live: 300 (5 minutes)",
+      "Time to live: 300 (5 minutes)",
+      "Data length: 4",
+      "Data length: 4",
+      "Data length: 4",
+      "Address: 123.30.151.125",
+      "Address: 14.225.10.24",
+      "[Time: 61.516264 milliseconds]"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "dns-tcp-session.png",
+    "sha256": "46e41538fd9c400c56259c131c1c31f0f5449b452d2115a6b9b0ef07617e8d5a",
+    "panels": [
+      [
+        0,
+        174,
+        1379,
+        485
+      ]
+    ],
+    "matched_lines": [],
+    "unmatched_ocr_patterns": [
+      "\\[SYN\\]",
+      "\\[SYN, ACK\\]",
+      "\\[FIN, ACK\\]",
+      "Standard query",
+      "Standard query response"
+    ]
+  },
+  {
+    "file": "dns-tcp-length28.png",
+    "sha256": "ae6beaafa271db9187f7a75b887188e5f3de3208990bed6d073bf96769db7942",
+    "panels": [
+      [
+        0,
+        859,
+        1313,
+        421
+      ],
+      [
+        1924,
+        705,
+        1640,
+        238
+      ]
+    ],
+    "matched_lines": [
+      "Transaction ID: 0xld2e",
+      "Questions: 1"
+    ],
+    "unmatched_ocr_patterns": [
+      "Length: 28"
+    ]
+  },
+  {
+    "file": "dns-question-encoding.png",
+    "sha256": "febec0506af0c4a4ca4059705c0afb33502314a243405b36e857a8a0c0cf5b43",
+    "panels": [
+      [
+        0,
+        1126,
+        1180,
+        268
+      ],
+      [
+        1924,
+        705,
+        1640,
+        212
+      ]
+    ],
+    "matched_lines": [
+      "Type: A (1) (Host Address)",
+      "Class: IN (0x0001)"
+    ],
+    "unmatched_ocr_patterns": [
+      "Name: tuoitre.vn"
+    ]
+  },
+  {
+    "file": "dns-root-fallback-sequence.png",
+    "sha256": "6af18d0bdbbe0e00a6cba0549f9723ceff577c60072feea1d5f3ca0bc5db4c71",
+    "panels": [
+      [
+        0,
+        174,
+        1379,
+        409
+      ]
+    ],
+    "matched_lines": [],
+    "unmatched_ocr_patterns": [
+      "Truncated",
+      "\\[SYN\\]",
+      "\\[SYN, ACK\\]",
+      "Standard query",
+      "Standard query response"
+    ]
+  },
+  {
+    "file": "dns-root-referral.png",
+    "sha256": "2c1897f16df9a0d73535e818f5eb42ac97b0a4650201f313343320c182be81f5",
+    "panels": [
+      [
+        0,
+        860,
+        1421,
+        1335
+      ]
+    ],
+    "matched_lines": [
+      "Length: 520",
+      "Answer RRs: 0",
+      "Authority RRs: 8",
+      "Additional RRs: 16",
+      ">» vn: type NS, class IN, ns c.dns-servers.vn",
+      ">» vn: type NS, class IN, ns a.dns-servers.vn",
+      ">» vn: type NS, class IN, ns e.dns-servers.vn",
+      "» vn: type NS, class IN, ns g.dns-servers.vn",
+      ">» vn: type NS, class IN, ns b.dns-servers.vn",
+      ">» vn: type NS, class IN, ns d.dns-servers.vn",
+      ">» vn: type NS, class IN, ns f.dns-servers.vn",
+      ">» vn: type NS, class IN, ns h.dns-servers.vn",
+      "» c.dns-servers.vn: type A, class IN, addr 203.119.38.105",
+      ">» a.dns-servers.vn: type A, class IN, addr 194.0.1.18",
+      "» e.dns-servers.vn: type A, class IN, addr 203.119.60.105",
+      "» g.dns-servers.vn: type A, class IN, addr 204.61.216.115",
+      "» b.dns-servers.vn: type A, class IN, addr 203.119.73.105",
+      "» d.dns-servers.vn: type A, class IN, addr 203.119.44.105",
+      "» f.dns-servers.vn: type A, class IN, addr 203.119.68.105",
+      "» h.dns-servers.vn: type A, class IN, addr 202.47.142.105",
+      "» c.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:c000:7::105",
+      "» a.dns-servers.vn: type AAAA, class IN, addr 2001:678:4::12",
+      "» e.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:1000:2::105",
+      "» g.dns-servers.vn: type AAAA, class IN, addr 2001:500:14:6115:ad::1",
+      "» b.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:1:2::105",
+      "» d.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:8000:2::105",
+      "» f.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:d000:2::105",
+      "» h.dns-servers.vn: type AAAA, class IN, addr 2001:dc8:6000::105"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "smtp-handshake-ack.png",
+    "sha256": "e515084e0e6af9c2e5f38c47e1734d0e689246036e218c8632eb6da9f14d0c36",
+    "panels": [
+      [
+        0,
+        174,
+        975,
+        439
+      ],
+      [
+        0,
+        812,
+        1870,
+        813
+      ]
+    ],
+    "matched_lines": [
+      "Source Port: 25",
+      "Destination Port: 51319",
+      ">» TCP Option - Maximum segment size: 1363 bytes"
+    ],
+    "unmatched_ocr_patterns": [
+      "MSS=1460",
+      "MSS=1363"
+    ]
+  },
+  {
+    "file": "smtp-retransmission.png",
+    "sha256": "75c0dfc2d0e9ae274f7295f3a483f5cbd19e849828c3424b3b660f6a17f84176",
+    "panels": [
+      [
+        0,
+        174,
+        1417,
+        211
+      ],
+      [
+        0,
+        1201,
+        1464,
+        766
+      ]
+    ],
+    "matched_lines": [
+      "Acknowledgment Number: 103 (relative ack number)",
+      "Timestamp echo reply: 997623294",
+      "~ TCP Option - Timestamps: TSval 2309262652, TSecr 997623294"
+    ],
+    "unmatched_ocr_patterns": [
+      "Retransmission",
+      "Dup ACK"
+    ]
+  },
+  {
+    "file": "smtp-dialogue.png",
+    "sha256": "2d2010bea96d9e9ae9d41dbcfc306a0a5ac6e4a4632ea29705278ace25a754ba",
+    "panels": [
+      [
+        0,
+        174,
+        1449,
+        789
+      ]
+    ],
+    "matched_lines": [
+      "30 2C: DATA fragment, 2 byte",
+      "32 62 C: DATA fragment, 62 byt",
+      "38 QUIT 6 C: QUIT",
+      "40 221 15S: 221 2.0.0 Bye"
+    ],
+    "unmatched_ocr_patterns": [
+      "MAIL FROM",
+      "RCPT TO",
+      "354",
+      "Displayed: 19"
+    ]
+  },
+  {
+    "file": "smtp-imf-endmarker.png",
+    "sha256": "773bedb270dd0fdf19ba64bc2f8c27080b573897cc56e05832d45658b84c6f81",
+    "panels": [
+      [
+        0,
+        1278,
+        1180,
+        347
+      ],
+      [
+        1924,
+        705,
+        1640,
+        200
+      ]
+    ],
+    "matched_lines": [
+      "~ From: ms.frizzle@MagicSchoolBus.com, 1 item",
+      "y To: emarxl@stanford.edu, 1 item",
+      "Subject: Field trip",
+      "» Message-Text"
+    ],
+    "unmatched_ocr_patterns": [
+      "C:\\s*\\."
+    ]
+  },
+  {
+    "file": "smtp-fin.png",
+    "sha256": "acef0053ffd986098ac9da15cefa680e1dc37d86bf78e3b6ba0fa5655f94a588",
+    "panels": [
+      [
+        0,
+        174,
+        1147,
+        363
+      ],
+      [
+        0,
+        1087,
+        1193,
+        158
+      ]
+    ],
+    "matched_lines": [
+      "Sequence Number: 202 (relative sequence number)",
+      "Acknowledgment Number: 265 (relative ack number)"
+    ],
+    "unmatched_ocr_patterns": [
+      "Flags:",
+      "Fin: Set",
+      "221"
+    ]
+  },
+  {
+    "file": "trace-udp-first6.png",
+    "sha256": "19423dfc9fe2ada35957697f6fc7732aa39b415831bbcf3ad305442951348a07",
+    "panels": [
+      [
+        0,
+        174,
+        975,
+        284
+      ],
+      [
+        0,
+        860,
+        1180,
+        513
+      ]
+    ],
+    "matched_lines": [
+      "Source Port: 40983",
+      "Destination Port: 53",
+      "Length: 40",
+      "UDP payload (32 bytes)",
+      "‘[Malformed Packet: DNS)"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "trace-probe-ttl.png",
+    "sha256": "794bd2aadb02263a0eae3112cf9f9761b596f7ad1610f23b7b32371b02dc6dbe",
+    "panels": [
+      [
+        0,
+        1277,
+        1180,
+        532
+      ]
+    ],
+    "matched_lines": [
+      "~ Time to Live: 1",
+      "Protocol: UDP (17)",
+      "Source Address: 172.27.85.97",
+      "Destination Address: 8.8.8.8",
+      "Source Port: 40983",
+      "Destination Port: 53"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "trace-icmp-quote-hop1.png",
+    "sha256": "a9e6cf77ea05fb0766eaf6bc88fac801abc8cf2ca8a5a37ed8aa9bf93a462d35",
+    "panels": [
+      [
+        0,
+        783,
+        1346,
+        1254
+      ]
+    ],
+    "matched_lines": [
+      "Code: 0 (Time to live exceeded in transit)",
+      "Source Port: 55663",
+      "Destination Port: 55",
+      ">» Internet Protocol Version 4, Src: 172.27.80.1, Dst: 172.27.85.97"
+    ],
+    "unmatched_ocr_patterns": [
+      "Type:.*\\(11\\)"
+    ]
+  },
+  {
+    "file": "trace-icmp-quote-hop3.png",
+    "sha256": "64cd821b4914e558d55e7361f39d6ddab1b3d4ce498bbf12c6bf2736c6cc92e1",
+    "panels": [
+      [
+        0,
+        783,
+        1379,
+        1254
+      ]
+    ],
+    "matched_lines": [
+      "Code: 0 (Time to live exceeded in transit)",
+      "Source Port: 33977",
+      "Destination Port: 59",
+      ">» Internet Protocol Version 4, Src: 203.210.144.222, Dst: 172.27.85.97"
+    ],
+    "unmatched_ocr_patterns": [
+      "Type:.*\\(11\\)"
+    ]
+  },
+  {
+    "file": "trace-no-destination-unreachable.png",
+    "sha256": "2a9a790240b6b50a950cb7f562da7f7cd6db2c3756a39b7ffd16567741b88667",
+    "panels": [
+      [
+        0,
+        116,
+        1750,
+        250
+      ],
+      [
+        2440,
+        2348,
+        1100,
+        52
+      ]
+    ],
+    "matched_lines": [],
+    "unmatched_ocr_patterns": [
+      "icmp.type == 3",
+      "Displayed: 0"
+    ]
+  },
+  {
+    "file": "trace-ttl10-no-matched-reply.png",
+    "sha256": "71cd770ecdc41510cab93edd8a227501e764e8d372cf441f3a265d3877f61ccc",
+    "panels": [
+      [
+        0,
+        116,
+        975,
+        221
+      ],
+      [
+        2440,
+        2348,
+        1100,
+        52
+      ]
+    ],
+    "matched_lines": [],
+    "unmatched_ocr_patterns": [
+      "Time to Live: 10",
+      "Destination Port: 80",
+      "Displayed: 3"
+    ]
+  },
+  {
+    "file": "trace-multipath.png",
+    "sha256": "6fb1e4b706968195c78844cbd2eb4ec4d786ba8cb65c77d8b42cad48e669147a",
+    "panels": [
+      [
+        0,
+        174,
+        1028,
+        285
+      ],
+      [
+        0,
+        859,
+        1617,
+        1368
+      ]
+    ],
+    "matched_lines": [
+      "Source Port: 53445",
+      "Destination Port: 62",
+      "~ Type: Time-to-live exceeded (11)"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "trace-echo-destination.png",
+    "sha256": "3f8018269120624c0e6635b1f649e55ade4b4efd97ac5884f84b092748253c87",
+    "panels": [
+      [
+        0,
+        1240,
+        1180,
+        537
+      ]
+    ],
+    "matched_lines": [
+      "Source Address: 8.8.8.8",
+      "Type: Echo (ping) reply (0)",
+      "Code: 0",
+      "Identifier (BE): 498 (0x01f2)",
+      "Identifier (LE): 61953 (0xf201)",
+      "Sequence Number (BE): 39 (0x0027)",
+      "Sequence Number (LE): 9984 (0x2700)",
+      "[Response time: 51.116 ms]"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "dns-root-discovery.png",
+    "sha256": "b8bece90b41b854d0d773aeb897fa95166a437896f810a0ec9d73b82a23c19b1",
+    "panels": [
+      [
+        0,
+        1201,
+        1399,
+        266
+      ]
+    ],
+    "matched_lines": [
+      "~ a.root-servers.net: type A, class IN, addr 198.41.0.4",
+      "Name: a.root-servers.net",
+      "Address: 198.41.0.4",
+      "Time to live: 259190 (2 days, 23 hours, 59 minutes, 50 seconds)"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "smtp-helo-sequence.png",
+    "sha256": "02494957335e07e36cf18419f968393f31dff86ab360dbe999957c426b9c09a6",
+    "panels": [
+      [
+        0,
+        1050,
+        1186,
+        195
+      ]
+    ],
+    "matched_lines": [
+      "Sequence Number: 1 (relative sequence number)",
+      "[TCP Segment Len: 30]",
+      "[Next Sequence Number: 31 (relative sequence number) ]",
+      "Acknowledgment Number: 50 (relative ack number)"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "smtp-250-sequence.png",
+    "sha256": "c479bc0fa9a806196008c84f9df0ab0adf804274b88b470fe6dbce4e1d7c0ce5",
+    "panels": [
+      [
+        0,
+        1050,
+        1186,
+        195
+      ]
+    ],
+    "matched_lines": [
+      "Sequence Number: 50 (relative sequence number)",
+      "[TCP Segment Len: 35]",
+      "[Next Sequence Number: 85 (relative sequence number) ]",
+      "Acknowledgment Number: 31 (relative ack number)"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "smtp-greeting49.png",
+    "sha256": "365689041319f2a31794f267a1fc023849f39426502175cfb7d58cb61c046dba",
+    "panels": [
+      [
+        0,
+        1050,
+        1186,
+        195
+      ]
+    ],
+    "matched_lines": [
+      "Sequence Number: 1 (relative sequence number)",
+      "[TCP Segment Len: 49]",
+      "[Next Sequence Number: 50 (relative sequence number) ]",
+      "Acknowledgment Number: 1 (relative ack number)"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "dns-udp-query-header.png",
+    "sha256": "d43b841b10eee48b5b33b3283a4e5da7b7ad2054c9e6672aa6402ccfb7e7261f",
+    "panels": [
+      [
+        0,
+        174,
+        1167,
+        135
+      ],
+      [
+        0,
+        898,
+        1313,
+        455
+      ]
+    ],
+    "matched_lines": [
+      "Transaction ID: 0x92ee",
+      "Flags: 0x0100 Standard query",
+      "Questions: 1",
+      "Answer RRs: 0",
+      "Authority RRs: 0",
+      "Additional RRs: 0"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "dns-tcp-response76.png",
+    "sha256": "5a032ddc82b0b2cd255be75d2afad72db7797b0b48e3ffb3258c1ca65c61043f",
+    "panels": [
+      [
+        0,
+        860,
+        1180,
+        1177
+      ]
+    ],
+    "matched_lines": [
+      "Length: 76",
+      "Transaction ID: 0xld2e",
+      "Answer RRs: 3",
+      "Address: 14.225.199.147",
+      "Address: 14.225.10.24",
+      "Address: 123.30.151.125"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "dns-root-qname.png",
+    "sha256": "12260817e88a574e6475da3f70e21c0f7099e6f1e88ff711314cbfd0e58a7219",
+    "panels": [
+      [
+        0,
+        1278,
+        1180,
+        268
+      ],
+      [
+        1924,
+        705,
+        1640,
+        162
+      ]
+    ],
+    "matched_lines": [
+      "Type: NS (2) (authoritative Name Server)",
+      "Class: IN (0x0001)"
+    ],
+    "unmatched_ocr_patterns": [
+      "Name: <Root>"
+    ]
+  },
+  {
+    "file": "trace-echo-early.png",
+    "sha256": "e525a0cae842feb6fa5d27dc2b76d7dc07b794a0b9f8d30f809ad5da985acb4a",
+    "panels": [
+      [
+        0,
+        1087,
+        1180,
+        766
+      ]
+    ],
+    "matched_lines": [
+      "~ Time to Live: 1",
+      "Type: Echo (ping) request (8)",
+      "Code: 0",
+      "Identifier (BE): 498 (0x01f2)",
+      "Identifier (LE): 61953 (0xf201)",
+      "Sequence Number (BE): 1 (0x0001)",
+      "Sequence Number (LE): 256 (0x0100)"
+    ],
+    "unmatched_ocr_patterns": []
+  },
+  {
+    "file": "trace-echo-late.png",
+    "sha256": "29a0cc9363b837da263502d399bf1244f03983ddeb18f4604932467ab69553bb",
+    "panels": [
+      [
+        0,
+        1088,
+        1180,
+        651
+      ]
+    ],
+    "matched_lines": [
+      "Time to Live: 13",
+      "Type: Echo (ping) request (8)",
+      "Code: 0",
+      "Identifier (BE): 498 (0x01f2)",
+      "Identifier (LE): 61953 (@xf201)",
+      "Sequence Number (BE): 39 (0x0027)",
+      "Sequence Number (LE): 9984 (0x2700)",
+      "[Response frame: 176"
+    ],
+    "unmatched_ocr_patterns": []
+  }
+]

@@ -1,0 +1,7 @@
+Logo HCMUS extracted from the first page of the community report template:
+https://github.com/aoe1920/latex-report-template/blob/main/main.pdf
+
+Layout reference for the cover hierarchy and restrained rules:
+https://www.overleaf.com/latex/templates/imperial-college-report-template/wncnzptkhnbc
+
+The report uses HCMUS identification; it does not use Imperial branding.

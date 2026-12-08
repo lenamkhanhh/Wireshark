@@ -1,0 +1,152 @@
+{
+  "dns-udp-query-header.png": {
+    "source": "logs/nslookup-input.txt:3,4; nslookup-console.txt:6,7,9,10,11",
+    "excerpt": "server 8.8.8.8\ntuoitre.vn\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.199.147",
+    "note": "Lệnh và output trích riêng từ hai log legacy (khung 1–46); [...] đánh dấu phần lược. Các trường giao thức được chứng minh bằng ảnh capture."
+  },
+  "dns-udp-flags.png": {
+    "source": "logs/nslookup-input.txt:3,4; nslookup-console.txt:6,7,9,10,11",
+    "excerpt": "server 8.8.8.8\ntuoitre.vn\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.199.147",
+    "note": "Lệnh và output trích riêng từ hai log legacy (khung 1–46); [...] đánh dấu phần lược. Các trường giao thức được chứng minh bằng ảnh capture."
+  },
+  "dns-question-encoding.png": {
+    "source": "logs/nslookup-input.txt:3,4; nslookup-console.txt:6,7,9,10,11",
+    "excerpt": "server 8.8.8.8\ntuoitre.vn\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\nNon-authoritative answer:\nName:\ttuoitre.vn\nAddress: 14.225.199.147",
+    "note": "Lệnh và output trích riêng từ hai log legacy (khung 1–46); [...] đánh dấu phần lược. Các trường giao thức được chứng minh bằng ảnh capture."
+  },
+  "dns-udp-record.png": {
+    "source": "logs/nslookup-input.txt:3,4; nslookup-console.txt:10,11,13,15",
+    "excerpt": "server 8.8.8.8\ntuoitre.vn\n[...]\nName:\ttuoitre.vn\nAddress: 14.225.199.147\nAddress: 123.30.151.125\nAddress: 14.225.10.24",
+    "note": "Lệnh và output trích riêng từ hai log legacy (khung 1–46); [...] đánh dấu phần lược. Các trường giao thức được chứng minh bằng ảnh capture."
+  },
+  "dns-tcp-session.png": {
+    "source": "logs/nslookup-input.txt:5,6,7; nslookup-console.txt:16,17,26,27",
+    "excerpt": "set vc\ntuoitre.vn\nset novc\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\n;; communications error to 8.8.8.8#53: timed out\n;; no servers could be reached",
+    "note": "Legacy khung 1–46: console ghi timeout nhưng capture có TCP response 12/22; log không gắn prompt với từng output. [...] là phần lược. Không dùng console xác minh mới để thay log này."
+  },
+  "dns-tcp-length28.png": {
+    "source": "logs/nslookup-input.txt:5,6,7; nslookup-console.txt:16,17,26,27",
+    "excerpt": "set vc\ntuoitre.vn\nset novc\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\n;; communications error to 8.8.8.8#53: timed out\n;; no servers could be reached",
+    "note": "Legacy khung 1–46: console ghi timeout nhưng capture có TCP response 12/22; log không gắn prompt với từng output. [...] là phần lược. Không dùng console xác minh mới để thay log này."
+  },
+  "dns-tcp-response76.png": {
+    "source": "logs/nslookup-input.txt:5,6,7; nslookup-console.txt:16,17,26,27",
+    "excerpt": "set vc\ntuoitre.vn\nset novc\n[...]\nServer:\t\t8.8.8.8\nAddress:\t8.8.8.8#53\n;; communications error to 8.8.8.8#53: timed out\n;; no servers could be reached",
+    "note": "Legacy khung 1–46: console ghi timeout nhưng capture có TCP response 12/22; log không gắn prompt với từng output. [...] là phần lược. Không dùng console xác minh mới để thay log này."
+  },
+  "dns-root-discovery.png": {
+    "source": "logs/nslookup-input.txt:8,9,10,11; nslookup-console.txt:32,33",
+    "excerpt": "set type=ns\n.\nset type=a\na.root-servers.net\n[...]\nName:\ta.root-servers.net\nAddress: 198.41.0.4",
+    "note": "Lệnh và output trích riêng từ hai log legacy (khung 1–46); [...] đánh dấu phần lược. Các trường giao thức được chứng minh bằng ảnh capture."
+  },
+  "dns-root-qname.png": {
+    "source": "logs/nslookup-input.txt:8,9",
+    "excerpt": "set type=ns\n.",
+    "note": "Lệnh NS cho tên gốc “.” trích từ log legacy. QNAME byte 00 được chứng minh bằng packet bytes khung 25, không suy từ output terminal."
+  },
+  "dns-root-fallback-sequence.png": {
+    "source": "logs/nslookup-input.txt:12,13; nslookup-console.txt:34,36,41",
+    "excerpt": "server 198.41.0.4\ntuoitre.vn\n[...]\nDefault server: 198.41.0.4\n;; Truncated, retrying in TCP mode.\n*** Can't find tuoitre.vn: No answer",
+    "note": "Legacy khung 30–36 có đủ fallback đầu tiên. Console ghi retry TCP; No answer là referral không có Answer A, không phải thiếu TCP response. [...] đánh dấu phần lược."
+  },
+  "dns-31-truncated.png": {
+    "source": "logs/nslookup-input.txt:12,13; nslookup-console.txt:34,36,41",
+    "excerpt": "server 198.41.0.4\ntuoitre.vn\n[...]\nDefault server: 198.41.0.4\n;; Truncated, retrying in TCP mode.\n*** Can't find tuoitre.vn: No answer",
+    "note": "Legacy khung 30–36 có đủ fallback đầu tiên. Console ghi retry TCP; No answer là referral không có Answer A, không phải thiếu TCP response. [...] đánh dấu phần lược."
+  },
+  "dns-root-referral.png": {
+    "source": "logs/nslookup-input.txt:14,15; nslookup-console.txt:47,48,50,51,52",
+    "excerpt": "set debug\ntuoitre.vn\n[...]\n    QUESTIONS:\n\ttuoitre.vn, type = A, class = IN\n    AUTHORITY RECORDS:\n    ->  vn\n\tnameserver = c.dns-servers.vn.",
+    "note": "Ảnh là TCP referral khung 36; debug console cùng phiên legacy giải thích referral. Không coi output này là phản hồi cho query cuối khung 46 vốn chưa được capture ghi nhận. [...] là phần lược."
+  },
+  "trace-udp-first6.png": {
+    "source": "logs/traceroute-udp.txt:2–3,4–5",
+    "excerpt": "traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 1  172.27.80.1  1.009 ms  0.796 ms  0.770 ms\n 2  192.168.1.1  3.922 ms  3.889 ms  3.829 ms",
+    "note": "Hai dòng đầu ứng với TTL 1/2; cổng, payload và số probe phát trước reply đầu được kiểm bằng capture, không suy từ thứ tự các dòng console."
+  },
+  "trace-probe-ttl.png": {
+    "source": "logs/traceroute-udp.txt:2–3,4–5",
+    "excerpt": "traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 1  172.27.80.1  1.009 ms  0.796 ms  0.770 ms\n 2  192.168.1.1  3.922 ms  3.889 ms  3.829 ms",
+    "note": "Hai dòng đầu ứng với TTL 1/2; cổng, payload và số probe phát trước reply đầu được kiểm bằng capture, không suy từ thứ tự các dòng console."
+  },
+  "trace-icmp-quote-hop1.png": {
+    "source": "logs/traceroute-udp.txt:2–3,4–4",
+    "excerpt": "traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 1  172.27.80.1  1.009 ms  0.796 ms  0.770 ms",
+    "note": "Probe khung 3 → ICMP reply khung 16; RTT từ capture 0.767 ms gần với giá trị console của probe thứ ba 0.770 ms, khác biệt do mốc timestamp/cách đo."
+  },
+  "trace-icmp-quote-hop3.png": {
+    "source": "logs/traceroute-udp.txt:2–3,6–6",
+    "excerpt": "traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 3  203.210.144.222  6.292 ms  6.524 ms  6.498 ms",
+    "note": "Probe khung 7 → ICMP reply khung 26; RTT từ capture 6.286 ms gần với 6.292 ms của probe đầu ở hop 3."
+  },
+  "trace-no-destination-unreachable.png": {
+    "source": "logs/traceroute-udp.txt:2–3,12–13",
+    "excerpt": "traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 9  113.171.37.71  34.508 ms *  34.762 ms\n10  * * *",
+    "note": "Hop 10 in * * *. Ba probe TTL 10 là khung 45–47; ảnh kiểm tra không có ICMP type 3 và không có Time Exceeded quote khớp. Dấu * là timeout; không tự chứng minh probe không tới mạng đích."
+  },
+  "trace-ttl10-no-matched-reply.png": {
+    "source": "logs/traceroute-udp.txt:2–3,12–13",
+    "excerpt": "traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 9  113.171.37.71  34.508 ms *  34.762 ms\n10  * * *",
+    "note": "Hop 10 in * * *. Ba probe TTL 10 là khung 45–47; ảnh kiểm tra không có ICMP type 3 và không có Time Exceeded quote khớp. Dấu * là timeout; không tự chứng minh probe không tới mạng đích."
+  },
+  "trace-multipath.png": {
+    "source": "logs/traceroute-udp.txt:2–3,7–7",
+    "excerpt": "traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 4  172.17.5.1  8.077 ms 172.17.5.146  6.474 ms  6.459 ms",
+    "note": "Hop 4 có hai địa chỉ. Các probe cùng TTL 4 ở khung 10/11/12 được ghép với reply 34/29/30 qua quoted UDP ports."
+  },
+  "trace-echo-destination.png": {
+    "source": "logs/traceroute-icmp.txt:2–3,16–16",
+    "excerpt": "traceroute -n -I -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n13  8.8.8.8  49.585 ms  49.555 ms  51.137 ms",
+    "note": "Console kết thúc ở TTL 13, gồm 13 hop tính cả đích. Khung 153 (seq 39, TTL 13) ghép với Echo Reply 176; capture còn các probe đã phát song song: tổng 50 Echo Request, không chỉ 39 vị trí được in trên console."
+  },
+  "trace-echo-late.png": {
+    "source": "logs/traceroute-icmp.txt:2–3,16–16",
+    "excerpt": "traceroute -n -I -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n13  8.8.8.8  49.585 ms  49.555 ms  51.137 ms",
+    "note": "Console kết thúc ở TTL 13, gồm 13 hop tính cả đích. Khung 153 (seq 39, TTL 13) ghép với Echo Reply 176; capture còn các probe đã phát song song: tổng 50 Echo Request, không chỉ 39 vị trí được in trên console."
+  },
+  "trace-echo-early.png": {
+    "source": "logs/traceroute-icmp.txt:2–3,4–4",
+    "excerpt": "traceroute -n -I -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 1  172.27.80.1  0.541 ms  0.504 ms  0.501 ms",
+    "note": "Echo Request đầu khung 90 có TTL 1, Identifier (BE) 498, Sequence (BE) 1. So với khung 153: Identifier giữ nguyên, TTL và Sequence thay đổi."
+  },
+  "smtp-handshake-ack.png": {
+    "source": "smtp-2026.pcapng; TCP stream 0; payload khung 4",
+    "excerpt": "220 smtp-unencrypted.stanford.edu ESMTP Postfix",
+    "note": "Phân tích offline: luồng SMTP trích từ capture được cung cấp, không phải console mới. Server gửi lời chào 220 sau bắt tay 1–3. Ảnh capture chứng minh Seq=1, Len=49 và ACK=50; dòng ứng dụng không thay bằng chứng về TCP."
+  },
+  "smtp-greeting49.png": {
+    "source": "smtp-2026.pcapng; TCP stream 0; payload khung 4",
+    "excerpt": "220 smtp-unencrypted.stanford.edu ESMTP Postfix",
+    "note": "Phân tích offline: luồng SMTP trích từ capture được cung cấp, không phải console mới. Server gửi lời chào 220 sau bắt tay 1–3. Ảnh capture chứng minh Seq=1, Len=49 và ACK=50; dòng ứng dụng không thay bằng chứng về TCP."
+  },
+  "smtp-helo-sequence.png": {
+    "source": "smtp-2026.pcapng; TCP stream 0; payload khung 6, 8",
+    "excerpt": "HELO mycomputer.stanford.edu\n250 smtp-unencrypted.stanford.edu",
+    "note": "Phân tích offline: luồng SMTP trích từ capture được cung cấp, không phải console mới. Lệnh HELO khung 6 và reply 250 khung 8; Seq/Len và các ACK được xác định trong ảnh capture, không có console terminal riêng cho phép đo offline."
+  },
+  "smtp-250-sequence.png": {
+    "source": "smtp-2026.pcapng; TCP stream 0; payload khung 6, 8",
+    "excerpt": "HELO mycomputer.stanford.edu\n250 smtp-unencrypted.stanford.edu",
+    "note": "Phân tích offline: luồng SMTP trích từ capture được cung cấp, không phải console mới. Lệnh HELO khung 6 và reply 250 khung 8; Seq/Len và các ACK được xác định trong ảnh capture, không có console terminal riêng cho phép đo offline."
+  },
+  "smtp-dialogue.png": {
+    "source": "smtp-2026.pcapng; TCP stream 0; payload khung 10, 12, 14, 18, 20, 22, 36, 38, 40",
+    "excerpt": "MAIL FROM: ms.frizzle@MagicSchoolBus.com\n250 2.1.0 Ok\nRCPT TO: emarx1@stanford.edu\n250 2.1.5 Ok\nDATA\n354 End data with <CR><LF>.<CR><LF>\n250 2.0.0 Ok: queued as 779BA1200D2\nQUIT\n221 2.0.0 Bye",
+    "note": "Phân tích offline: luồng SMTP trích từ capture được cung cấp, không phải console mới. Đoạn chọn các lệnh/phản hồi ứng dụng theo thứ tự; bảng TN8 liệt kê đầy đủ 19 packet mang payload, gồm data và một retransmission."
+  },
+  "smtp-imf-endmarker.png": {
+    "source": "smtp-2026.pcapng; TCP stream 0; payload khung 24, 26, 28, 30, 32, 34",
+    "excerpt": "From: ms.frizzle@MagicSchoolBus.com\nTo: emarx1@stanford.edu\nSubject: Field trip\n\nToday we're going inside a TCP packet. Seat belts, everyone!\n.",
+    "note": "Phân tích offline: luồng SMTP trích từ capture được cung cấp, không phải console mới. Payload ghép theo thứ tự của sáu fragment 24–34. Dòng chỉ chứa dấu chấm ở khung 34 kết thúc DATA; IMF hiển thị ở khung reassembly 34."
+  },
+  "smtp-retransmission.png": {
+    "source": "smtp-2026.pcapng; TCP stream 0; payload khung 14, 15",
+    "excerpt": "RCPT TO: emarx1@stanford.edu\nRCPT TO: emarx1@stanford.edu",
+    "note": "Phân tích offline: luồng SMTP trích từ capture được cung cấp, không phải console mới. Hai payload RCPT TO giống nhau ở khung 14/15. Chứng minh bản gốc đã tới server và lý do ACK lặp nằm ở Seq/Ack/TSval/TSecr trong ảnh và bảng TN9, không thể suy chỉ từ dòng lệnh SMTP."
+  },
+  "smtp-fin.png": {
+    "source": "smtp-2026.pcapng; TCP stream 0; payload khung 38, 40",
+    "excerpt": "QUIT\n221 2.0.0 Bye",
+    "note": "Phân tích offline: luồng SMTP trích từ capture được cung cấp, không phải console mới. QUIT/221 là trao đổi ứng dụng trước khi đóng. Server FIN khung 42, client ACK 43 và FIN 44, server ACK 45; những khung đóng không có payload ứng dụng."
+  }
+}

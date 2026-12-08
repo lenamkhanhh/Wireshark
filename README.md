@@ -5,7 +5,7 @@ Project 2, Computer Networking, HK1/2026–2027. Nhóm: 25120355, 25120362, 2512
 ## Tệp nộp
 
 - `submission/25120355_25120362_25120341.zip`: cấu trúc theo đề, PDF và hai capture trong `Package/`.
-- `output/pdf/25120355_25120362_25120341.pdf`: báo cáo với 30 ảnh Wireshark có khung đỏ chỉ trường chứng minh.
+- `output/pdf/25120355_25120362_25120341.pdf`: báo cáo với 30 ảnh Wireshark PNG 3840×2400, cùng theme sáng và font, có khung đỏ chỉ trường chứng minh; console tương ứng đi liền từng ảnh.
 - `Package/dns_udp_tcp.pcapng`: DNS thật qua WSL, gồm UDP, ép TCP và TC/fallback từ root server.
 - `Package/traceroute.pcapng`: hai lần traceroute UDP và ICMP thật.
 - `logs/`: console, lệnh và thông tin thu gói.
@@ -37,4 +37,4 @@ main.py tạo JSON/HTML hỗ trợ; PDF dùng các phần phân tích đã đố
 
 ## Bản rà cuối và dàn trang
 
-Bản PDF dùng bố cục học thuật một cột, Times New Roman 10.5 pt; ảnh trích vùng có đánh dấu đặt cạnh thí nghiệm, log đầy đủ ở phụ lục. Đã sửa tổng ICMP probes thành 50, thời gian UDP A+AAAA thành 114.190239 ms và cách so thời gian fallback. Đã bổ sung ảnh GUI riêng cho QNAME root byte00 và Echo probes đầu/cuối bằng Wireshark trong Xvfb riêng của WSL, không điều khiển desktop Windows; nguồn ảnh tại `docs/VIRTUAL_SCREENSHOT_PROVENANCE.md`. Các bảng byte/trường ở phụ lục C vẫn được giữ để đối chiếu. Chi tiết đối chiếu từng câu: `docs/SUBMISSION_REVIEW.md`; lần rà và khắc phục mới nhất: `docs/E2E_REVIEW_2026-12-08.md`.
+Bản PDF dùng bìa tham khảo báo cáo OOP được cung cấp, mục lục có liên kết, bố cục một cột và Times New Roman 11 pt; bảng/caption đồng nhất. Mỗi ảnh DNS/traceroute đi liền console thật; SMTP đi liền trích luồng offline được ghi rõ nguồn. Log đầy đủ vẫn ở phụ lục. Đã sửa tổng ICMP probes thành 50, thời gian UDP A+AAAA thành 114.190239 ms và cách so thời gian fallback. Toàn bộ 30 ảnh GUI, kể cả QNAME root byte00 và Echo probes đầu/cuối, được chụp lại trong Xvfb riêng của WSL, không điều khiển desktop Windows; nguồn ảnh tại `docs/VIRTUAL_SCREENSHOT_PROVENANCE.md`. Các bảng byte/trường ở phụ lục C vẫn giữ để đối chiếu. Chi tiết từng câu: `docs/SUBMISSION_REVIEW.md`; lần rà mới nhất: `docs/E2E_REVIEW_2026-12-08.md`.
