@@ -60,7 +60,7 @@ check('SMTP_FIN_frames',a.fields(smtp,'tcp.flags.fin == 1',['frame.number'])==[[
 ids='25120355_25120362_25120341'; pdfpath=ROOT/'output/pdf'/(ids+'.pdf')
 doc=fitz.open(pdfpath);text=''.join(p.get_text() for p in doc)
 check('PDF_pages_match_rebuild',len(doc)>0)
-check('PDF30figures',list(map(int,re.findall(r'Hình (\d+)\.',text)))==list(range(1,31)))
+check('PDF31figures',list(map(int,re.findall(r'Hình (\d+)\.',text)))==list(range(1,32)))
 tables=list(map(int,re.findall(r'Bảng (\d+)\.',text)));check('PDF_tables_sequential',len(tables)>=15 and tables==list(range(1,len(tables)+1)))
 check('all13experiments',all(re.search('Thực nghiệm '+str(i)+r'\s',text) for i in range(1,14)))
 question_counts={1:5,2:3,3:3,4:5,5:4,6:3,7:3,8:4,9:3,10:3,11:4,12:3,13:3}
@@ -78,7 +78,7 @@ check('PDF_complete_primary_DNS_console',all(' '.join(line.split()) in normalize
 check('PDF_text_in_page_bounds',all(15<=b[0] and b[2]<=p.rect.width-15 and 8<=b[1] and b[3]<=p.rect.height-8 for p in doc for b in p.get_text('blocks')))
 manifest=json.loads((ROOT/'evidence/manifest.json').read_text(encoding='utf-8'))
 layout=json.loads((ROOT/'tmp/layout-refresh/layout-audit.json').read_text(encoding='utf-8'))
-check('all30_screenshot_fonts_at_least8pt',len(layout['figures'])==30 and all(x['text_at_least_8pt'] for x in layout['figures']))
+check('all31_screenshot_fonts_at_least8pt',len(layout['figures'])==31 and all(x['text_at_least_8pt'] for x in layout['figures']))
 check('screenshot_theme_and_font_uniform',len({(x['capture_theme'],x['capture_font']) for x in manifest})==1)
 layout_by_file={entry['file']:entry for entry in layout['figures']}
 check('printed_crop_panels_match_manifest',all(entry['panels']==layout_by_file[entry['file']]['panels'] for entry in manifest))
@@ -93,7 +93,7 @@ for entry in manifest:
     filtered_frames=[int(row[0]) for row in a.fields(entry['source_capture'],entry['source_filter'],['frame.number'])]
     expected_frame=entry.get('selected_frame')
     check('screenshot_filter_ground_truth_'+entry['file'],
-          not filtered_frames if entry['file']=='trace-no-destination-unreachable.png' else expected_frame in filtered_frames)
+          not filtered_frames if entry['file'] in ('trace-no-destination-unreachable.png','trace-ttl10-no-type11.png') else expected_frame in filtered_frames)
     with Image.open(ROOT/'evidence'/entry['file']) as image:
         check('native_4K_PNG_'+entry['file'],image.format=='PNG' and image.size==(3840,2400))
         digests[hashlib.md5(image.convert('RGB').tobytes()).digest()]=entry['file']
@@ -118,6 +118,6 @@ with zipfile.ZipFile(ROOT/'submission'/(ids+'.zip')) as z:
 observed_dns_responses=len(a.fields(dns,'dns.flags.response == 1',['frame.number']))
 pipeline=json.loads((ROOT/'tmp/e2e-fixed/pipeline/analysis.json').read_text(encoding='utf-8'))
 auto=pipeline['dns']['analysis']['observed']['dns_messages']
-result={'date':'2026-12-09','read_only_checks':checks,'passed':len(checks),'native_DNS_responses':observed_dns_responses,'automatic_DNS_response_count':auto['udp_responses']+auto['tcp_responses'],'automatic_analyzer_semantically_correct':observed_dns_responses==auto['udp_responses']+auto['tcp_responses'],'pdf_sha256':hashlib.sha256(pdfpath.read_bytes()).hexdigest(),'observed_limits':['The primary DNS capture contains both UDP-truncated and complete TCP referral responses in each root lookup; no A answer for tuoitre.vn is claimed from the referral.','No destination response is observed for UDP traceroute; arrival at the target is not established.'],'pdf_pages':len(doc),'pdf_figures':30}
+result={'date':'2026-12-11','read_only_checks':checks,'passed':len(checks),'native_DNS_responses':observed_dns_responses,'automatic_DNS_response_count':auto['udp_responses']+auto['tcp_responses'],'automatic_analyzer_semantically_correct':observed_dns_responses==auto['udp_responses']+auto['tcp_responses'],'pdf_sha256':hashlib.sha256(pdfpath.read_bytes()).hexdigest(),'observed_limits':['The primary DNS capture contains both UDP-truncated and complete TCP referral responses in each root lookup; no A answer for tuoitre.vn is claimed from the referral.','No destination response is observed for UDP traceroute; arrival at the target is not established.'],'pdf_pages':len(doc),'pdf_figures':len(re.findall(r'Hình (\d+)\.',text))}
 (ROOT/'tmp/e2e-fixed/results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
 check('automatic_analyzer_semantically_correct',result['automatic_analyzer_semantically_correct']); result['passed']=len(checks); (ROOT/'tmp/e2e-fixed/results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8'); print(json.dumps(result,ensure_ascii=False,indent=2))

@@ -482,7 +482,7 @@
   {
     "file": "trace-ttl10-no-matched-reply.png",
     "source": "Package/traceroute.pcapng",
-    "filter": "udp.dstport in {80,81,82}",
+    "filter": "ip.ttl == 10 && udp",
     "frame": 45,
     "expand": [],
     "targets": [
@@ -491,6 +491,17 @@
       "Displayed: 3"
     ],
     "columns": "\"No.\",\"%m\",\"IP TTL\",\"%Cus:ip.ttl:1:U\",\"Source port\",\"%Cus:udp.srcport:0:U\",\"Dest port\",\"%Cus:udp.dstport:0:U\",\"UDP length\",\"%Cus:udp.length:0:U\",\"Context\",\"%i\""
+  },
+  {
+    "file": "trace-ttl10-no-type11.png",
+    "source": "Package/traceroute.pcapng",
+    "filter": "icmp.type == 11 && udp.dstport in {80,81,82}",
+    "frame": 1,
+    "expand": [],
+    "targets": [
+      "icmp.type == 11",
+      "Displayed: 0"
+    ]
   },
   {
     "file": "trace-multipath.png",

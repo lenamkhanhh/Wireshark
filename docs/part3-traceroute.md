@@ -6,11 +6,11 @@
 
 Traceroute gửi probe đến cùng đích với TTL tăng dần: TTL=1 để lộ router đầu tiên, TTL=2 để lộ router kế tiếp, v.v. Mỗi router giảm TTL khi chuyển tiếp. Nếu TTL hết trước khi gói đến đích, router thường bỏ gói và gửi ICMP Time Exceeded (type 11). Các probe cùng TTL không nhất thiết đi cùng một đường; cân bằng tải, chính sách firewall và giới hạn ICMP có thể làm kết quả khác nhau.
 
-Hai phép đo trong bài dùng đích `8.8.8.8`: Linux UDP `traceroute -n -p 53 8.8.8.8` và Linux ICMP Echo `sudo traceroute -n -I 8.8.8.8`. `-n` yêu cầu in địa chỉ số, tránh tra DNS tên router. Với kiểu UDP truyền thống, đích thường báo đã đến bằng ICMP Destination Unreachable / Port Unreachable (type 3, code 3), do probe UDP gửi tới cổng cao không có dịch vụ. Với kiểu `-I`, đích thường trả ICMP Echo Reply (type 0). Đây là kỳ vọng giao thức, không phải kết quả đã quan sát của nhóm.
+Hai phép đo trong bài dùng đích `8.8.8.8`, chạy đúng hai lệnh ghi trong log: UDP `traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8` và ICMP Echo `traceroute -n -I -w 0.5 -m 20 8.8.8.8`. `-n` in địa chỉ số, tránh truy vấn PTR như ghi chú của đề. `-w 0.5` (chờ 0.5 s mỗi probe) và `-m 20` (tối đa 20 hop) chỉ rút ngắn thời gian chạy so với lệnh mẫu `traceroute -p 53 8.8.8.8` / `sudo traceroute -I 8.8.8.8`; ICMP tới đích ở TTL 13 nên giới hạn 20 hop không cắt mất hop nào. Lệnh `-I` chạy trong shell WSL với quyền root, vì vậy không có tiền tố `sudo`. Với kiểu UDP truyền thống, đích thường báo đã đến bằng ICMP Destination Unreachable / Port Unreachable (type 3, code 3), do probe UDP gửi tới cổng cao không có dịch vụ. Với kiểu `-I`, đích thường trả ICMP Echo Reply (type 0). Đây là kỳ vọng giao thức, không phải kết quả đã quan sát của nhóm.
 
 ## Thu thập và bằng chứng
 
-Log ghi Linux WSL2, kernel `6.18.33.2-microsoft-standard-WSL2`. Command UDP: `traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8`; ICMP: `traceroute -n -I -w 0.5 -m 20 8.8.8.8`. Cả hai đặt 20 hop tối đa, timeout 0.5 s, 60-byte packets. Capture trên WSL ghi traffic đi/đến interface WSL; route/interface có thể khác máy Windows.
+Log ghi Linux WSL2, kernel `6.18.33.2-microsoft-standard-WSL2`. Command UDP: `traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8`; ICMP: `traceroute -n -I -w 0.5 -m 20 8.8.8.8`. Cả hai đặt 20 hop tối đa, timeout 0.5 s, 60-byte packets. Capture trên WSL ghi traffic đi/đến interface WSL; route/interface có thể khác máy Windows. Lần thu `dumpcap` gốc có 252 frame (log `trace-capture.txt` ở Phụ lục A) vì cùng lúc còn có một phiên nslookup cũ và lưu lượng nền. `Package/traceroute.pcapng` giữ lại 188 frame của hai trace, đánh số 1–188; 64 frame đã loại gồm 36 frame DNS/TCP của phiên nslookup cũ (tới 8.8.8.8 và 198.41.0.4, đã được thay bằng phiên DNS ở Phần 1), 24 frame NTP và 4 frame ARP. Byte và timestamp của các frame còn lại giữ nguyên; bốn truy vấn DNS nền xen giữa hai trace (frames 51, 70, 71, 188) được giữ để không làm gián đoạn chuỗi gói.
 
 Mở pcapng trong Wireshark, lọc `ip.dst == 8.8.8.8 && udp`, `ip.dst == 8.8.8.8 && icmp`, `icmp.type == 11`, `icmp.type == 3`, `icmp.type == 0`; thêm `ip.ttl == N` để xem probe một hop. Đánh dấu số frame, timestamp, địa chỉ nguồn, TTL, cổng/ICMP ID-sequence và các trường ICMP. Các ICMP error chứa bản trích dẫn của IP header và phần đầu datagram đã gây lỗi; dùng tuple cổng UDP hoặc ICMP identifier/sequence trong phần trích dẫn để ghép đúng probe, không dùng TTL ngoài của gói trả lời làm TTL probe.
 
@@ -60,7 +60,7 @@ RTT tính trước khi làm tròn lần lượt là **0.766838 ms** và **6.2857
 
 **Câu 11.3 — Hop có dấu sao và bằng chứng thiếu phản hồi.**
 
-Chọn TTL 10 (`* * *`) trong UDP console: probe frames **45–47**, tuples **41237→80, 49098→81, 34328→82**. Capture không có ICMP type 3; cũng không có type 11 quote khớp ba tuples này. Vì vậy capture không thấy response cho ba probes TTL 10. Timeout command là 0.5 s. Dấu sao chỉ cho biết không có phản hồi phù hợp trước timeout.
+Chọn TTL 10 (`* * *`) trong UDP console. Bộ lọc `ip.ttl == 10 && udp` cho đúng ba probe frames **45–47**, tuples **41237→80, 49098→81, 34328→82** (bỏ `&& udp` thì còn thêm ba Echo Request TTL 10 của trace ICMP, frames 132–134). `icmp.type == 3` trả về 0/188 gói, nên capture không có Destination Unreachable nào; `icmp.type == 11 && udp.dstport in {80,81,82}` cũng trả về 0 gói, tức không có Time Exceeded nào trích dẫn ba tuple này. Vì vậy capture không thấy response cho ba probes TTL 10. Timeout command là 0.5 s. Dấu sao chỉ cho biết không có phản hồi phù hợp trước timeout.
 
 **Câu 11.4 — Nhiều responder cùng TTL.**
 

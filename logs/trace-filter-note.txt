@@ -1,0 +1,9 @@
+Raw capture: private-captures/trace-unfiltered.pcapng (252 frames, dumpcap eth0, no capture filter)
+Submitted:   Package/traceroute.pcapng (188 frames, renumbered 1-188)
+Removed 64 frames not belonging to the two traceroute runs:
+  36  DNS/TCP of an earlier nslookup session (172.27.85.97 <-> 8.8.8.8, 198.41.0.4)
+  24  NTP (Ubuntu time servers)
+   4  ARP
+Kept: 60 UDP probes, 50 ICMP Echo Requests, all ICMP replies, 4 background DNS queries (frames 51, 70, 71, 188).
+Packet bytes and timestamps are unchanged (frames matched by frame.time_epoch).
+Comparison re-run 2026-12-11 with TShark.

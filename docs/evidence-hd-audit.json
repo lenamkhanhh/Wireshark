@@ -457,7 +457,7 @@
   },
   {
     "file": "trace-ttl10-no-matched-reply.png",
-    "sha256": "71cd770ecdc41510cab93edd8a227501e764e8d372cf441f3a265d3877f61ccc",
+    "sha256": "372867e4b47273e28f15438e7ca89e3a8724d7bec63ce6d92daae04303f22c39",
     "panels": [
       [
         0,
@@ -477,6 +477,29 @@
       "Time to Live: 10",
       "Destination Port: 80",
       "Displayed: 3"
+    ]
+  },
+  {
+    "file": "trace-ttl10-no-type11.png",
+    "sha256": "03f07bc641094875d1c38d49f870e67d717f1f5fc3a1ab453b7e564d4aff08ef",
+    "panels": [
+      [
+        0,
+        116,
+        1750,
+        250
+      ],
+      [
+        2440,
+        2348,
+        1100,
+        52
+      ]
+    ],
+    "matched_lines": [],
+    "unmatched_ocr_patterns": [
+      "icmp.type == 11",
+      "Displayed: 0"
     ]
   },
   {

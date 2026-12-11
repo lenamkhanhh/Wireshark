@@ -95,7 +95,7 @@ PRIMARY_EXPERIMENT = {
     "trace-udp-first6.png": 10, "trace-probe-ttl.png": 10,
     "trace-icmp-quote-hop1.png": 11, "trace-icmp-quote-hop3.png": 11,
     "trace-no-destination-unreachable.png": 11,
-    "trace-ttl10-no-matched-reply.png": 11, "trace-multipath.png": 11,
+    "trace-ttl10-no-matched-reply.png": 11, "trace-ttl10-no-type11.png": 11, "trace-multipath.png": 11,
     "trace-echo-destination.png": 12,
 }
 
@@ -468,6 +468,7 @@ def append_figures(story, experiment, by_exp, styles, state, text_width):
     console_map_path = ROOT / "docs" / "evidence-console.json"
     console_map = json.loads(console_map_path.read_text(encoding="utf-8")) if console_map_path.exists() else {}
     group, group_files, group_key = [], [], None
+    emitted = {"key": None, "figure": None}
 
     def flush_group():
         if group:
@@ -515,7 +516,14 @@ def append_figures(story, experiment, by_exp, styles, state, text_width):
                 evidence_height(group + evidence, text_width) > maximum_group_height):
             flush_group()
         if not group:
-            group.extend(evidence_context(context, smtp, styles))
+            if context_key == emitted["key"]:
+                # Same excerpt continues from the previous group: refer back instead of repeating it.
+                label = "Trích luồng SMTP offline" if smtp else "Console tương ứng"
+                group.append(Paragraph(f"<b>{label}</b> · như đoạn đặt trước Hình {emitted['figure']}; "
+                                       + inline(context.get("source", "")), styles["EvidenceSource"]))
+            else:
+                group.extend(evidence_context(context, smtp, styles))
+                emitted.update(key=context_key, figure=state["figure"])
             group_key = context_key
         group.extend(evidence)
         group_files.append(item["file"])
@@ -565,6 +573,7 @@ def console_appendix(styles):
         ("traceroute-udp.txt", ROOT / "logs" / "traceroute-udp.txt"),
         ("traceroute-icmp.txt", ROOT / "logs" / "traceroute-icmp.txt"),
         ("trace-capture.txt", ROOT / "logs" / "trace-capture.txt"),
+        ("trace-filter-note.txt — tách capture traceroute", ROOT / "logs" / "trace-filter-note.txt"),
     ]
     for title, path in log_order:
         if not path.exists():
@@ -598,10 +607,10 @@ def evidence_index(styles, manifest, figure_numbers, state):
 
 def methods_flowables(styles):
     methods = [
-        "Báo cáo sử dụng một phiên DNS đã xác minh ngày 08-12-2026 trong `Package/dns_udp_tcp.pcapng`: 54 frame trao đổi DNS qua UDP/TCP, được lọc từ raw capture 80 frame. Frame được đánh số 1–54 trong tệp nộp; mọi tham chiếu DNS, hình và thời gian trong báo cáo đều thuộc phiên này. SMTP dùng capture `smtp-2026.pcapng` (45 frame); traceroute dùng capture UDP/ICMP trên WSL2 (188 frame).",
+        "Báo cáo sử dụng một phiên DNS đã xác minh ngày 08-12-2026 trong `Package/dns_udp_tcp.pcapng`: 54 frame trao đổi DNS qua UDP/TCP, được lọc từ raw capture 80 frame. Frame được đánh số 1–54 trong tệp nộp; mọi tham chiếu DNS, hình và thời gian trong báo cáo đều thuộc phiên này. SMTP dùng capture `smtp-2026.pcapng` (45 frame); traceroute dùng capture UDP/ICMP trên WSL2 (188 frame, tách từ raw capture 252 frame).",
         "DNS: chạy phiên tương tác `nslookup`; lệnh gồm `server 8.8.8.8`, truy vấn `tuoitre.vn` qua UDP, `set vc` rồi truy vấn TCP, `set novc`, tra cứu NS cho `.` và A cho `a.root-servers.net`, sau đó chọn `server 198.41.0.4`, truy vấn A và lặp lại với `set debug`. Console ghi forced TCP thành công và cả hai lượt UDP TC=1 chuyển sang TCP nhận referral; toàn bộ transcript xen kẽ lệnh và output nằm ở Phụ lục A.",
         "SMTP: phân tích offline toàn bộ 45 frame trong capture được cung cấp, từ SYN đến FIN/ACK cuối. Không khởi động kết nối SMTP mới.",
-        "Traceroute: WSL2, interface capture `eth0`; UDP dùng `traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8`, ICMP Echo dùng `traceroute -n -I -w 0.5 -m 20 8.8.8.8`. Capture traceroute có 188 frame; phần phân tích probe phân biệt 60 UDP probe theo payload `0x40–0x5f` và 50 Echo Request theo ID/sequence của lần chạy.",
+        "Traceroute: WSL2, interface capture `eth0`; UDP dùng `traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8`, ICMP Echo dùng `traceroute -n -I -w 0.5 -m 20 8.8.8.8`. `Package/traceroute.pcapng` có 188 frame, tách từ lần thu gốc 252 frame bằng cách loại 64 frame không thuộc traceroute (phiên nslookup cũ, NTP, ARP; chi tiết ở Phần 3); phần phân tích probe phân biệt 60 UDP probe theo payload `0x40–0x5f` và 50 Echo Request theo ID/sequence của lần chạy.",
         "DNS framing được đối chiếu với [1, 2], SMTP với [3], ICMP với [4]; các tùy chọn traceroute được kiểm tra trong manpage WSL2 [5]. Mỗi ảnh đi cùng đoạn console của chính phép đo; SMTP dùng đoạn luồng ứng dụng trích từ capture offline. Các đoạn console được lược có dấu `[...]`; bản đầy đủ được giữ ở Phụ lục A.",
     ]
     story = [Paragraph("Phương pháp và phạm vi", styles["Heading1"])]

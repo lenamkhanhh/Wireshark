@@ -16,7 +16,7 @@
   "trace-icmp-quote-hop1.png": "Traceroute phản hồi khung 16: ICMP 11/code 0 từ 172.27.80.1, trích dẫn gói UDP 55663→55 khớp probe 3; RTT=0.767 ms.",
   "trace-icmp-quote-hop3.png": "Phản hồi khung 26 từ 203.210.144.222: ICMP 11/0, trích dẫn gói UDP 33977→59 khớp probe 7; RTT=6.286 ms.",
   "trace-no-destination-unreachable.png": "Capture traceroute: bộ lọc icmp.type==3 trả về Displayed 0/188; không có gói Destination Unreachable trong capture.",
-  "trace-ttl10-no-matched-reply.png": "TTL 10 hết thời gian chờ: chỉ probe 45/46/47 (UDP 80/81/82) khớp bộ lọc; không có trích dẫn ICMP 11 cho các cổng này. Đối chiếu với ảnh không có phản hồi type 3.",
+  "trace-ttl10-no-matched-reply.png": "Hop 10 in toàn dấu sao: bộ lọc ip.ttl == 10 && udp chỉ còn ba probe UDP 45/46/47, cổng nguồn 41237/49098/34328 → cổng đích 80/81/82.",
   "trace-multipath.png": "Các probe multipath tại TTL 4 là 10/11/12, phản hồi ở khung 29/30/34; phần trích dẫn trong khung 34 ánh xạ nguồn 53445→62 tới router 172.17.5.1, các phản hồi còn lại đến từ 172.17.5.146.",
   "trace-echo-destination.png": "Echo Reply khung 176 từ 8.8.8.8: ICMP type 0/code 0, ID=498 và sequence=39; ghép với Echo Request khung 153 (TTL=13). RTT của cặp 153→176 là 51.116 ms.",
   "dns-root-discovery.png": "Root discovery: NS query/response 25/28 cho tên gốc; A query/response 29/30 cho a.root-servers.net. Response 30 trả 198.41.0.4, TTL=259181 s.",
@@ -28,5 +28,6 @@
   "dns-root-qname.png": "NS query khung 25: Name=<Root>, Type=NS, Class=IN. QNAME được chọn chỉ chiếm một byte 00 trong packet bytes.",
   "trace-echo-early.png": "Echo Request đầu ở khung 90: IPv4 TTL=1; ICMP type=8, code=0, Identifier (BE)=498 và Sequence Number (BE)=1.",
   "trace-echo-late.png": "Echo Request ở khung 153: TTL=13, Identifier (BE)=498 giữ nguyên, Sequence Number (BE)=39; Wireshark ghép phản hồi ở khung 176. So với khung 90, TTL, sequence và checksum thay đổi.",
-  "dns-root-truncated.png": "Root UDP response khung 32: TC=1, AA=0, RA=0; UDP length 500 byte và DNS counts Answer/Authority/Additional = 0/8/15."
+  "dns-root-truncated.png": "Root UDP response khung 32: TC=1, AA=0, RA=0; UDP length 500 byte và DNS counts Answer/Authority/Additional = 0/8/15.",
+  "trace-ttl10-no-type11.png": "Tìm Time Exceeded trích dẫn ba probe TTL 10: bộ lọc icmp.type == 11 && udp.dstport in {80,81,82} trả về Displayed 0/188. Cùng với ảnh lọc icmp.type == 3 phía trên, capture không có phản hồi ICMP nào cho ba probe này."
 }

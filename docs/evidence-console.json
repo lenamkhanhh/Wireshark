@@ -77,12 +77,12 @@
   "trace-no-destination-unreachable.png": {
     "source": "logs/traceroute-udp.txt:2–3,12–13",
     "excerpt": "traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 9  113.171.37.71  34.508 ms *  34.762 ms\n10  * * *",
-    "note": "Hop 10 in * * *. Ba probe TTL 10 là khung 45–47; ảnh kiểm tra không có ICMP type 3 và không có Time Exceeded quote khớp. Dấu * là timeout; không tự chứng minh probe không tới mạng đích."
+    "note": "Hop 10 in ba dấu sao. Ba probe TTL 10 là khung 45–47 (lọc ip.ttl == 10 && udp); capture không có ICMP type 3 và không có Time Exceeded trích dẫn ba tuple này. Dấu sao chỉ là timeout, không tự chứng minh probe không tới mạng đích."
   },
   "trace-ttl10-no-matched-reply.png": {
     "source": "logs/traceroute-udp.txt:2–3,12–13",
     "excerpt": "traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 9  113.171.37.71  34.508 ms *  34.762 ms\n10  * * *",
-    "note": "Hop 10 in * * *. Ba probe TTL 10 là khung 45–47; ảnh kiểm tra không có ICMP type 3 và không có Time Exceeded quote khớp. Dấu * là timeout; không tự chứng minh probe không tới mạng đích."
+    "note": "Hop 10 in ba dấu sao. Ba probe TTL 10 là khung 45–47 (lọc ip.ttl == 10 && udp); capture không có ICMP type 3 và không có Time Exceeded trích dẫn ba tuple này. Dấu sao chỉ là timeout, không tự chứng minh probe không tới mạng đích."
   },
   "trace-multipath.png": {
     "source": "logs/traceroute-udp.txt:2–3,7–7",
@@ -148,5 +148,10 @@
     "source": "logs/verified-dns-20261208/nslookup-session.txt:83,88,90,95",
     "excerpt": "[INPUT] server 198.41.0.4\n[...]\n[INPUT] tuoitre.vn\ntuoitre.vn\n;; Truncated, retrying in TCP mode.\n[...]\n*** Can't find tuoitre.vn: No answer",
     "note": "UDP query 31 → response 32 có TC=1; retry TCP query 36 → response referral 37. No answer nghĩa là không có A answer cho tên hỏi; TCP đã nhận phản hồi. [...] đánh dấu phần lược trong console."
+  },
+  "trace-ttl10-no-type11.png": {
+    "source": "logs/traceroute-udp.txt:2–3,12–13",
+    "excerpt": "traceroute -n -p 53 -w 0.5 -m 20 8.8.8.8\ntraceroute to 8.8.8.8 (8.8.8.8), 20 hops max, 60 byte packets\n 9  113.171.37.71  34.508 ms *  34.762 ms\n10  * * *",
+    "note": "Hop 10 in ba dấu sao. Ba probe TTL 10 là khung 45–47 (lọc ip.ttl == 10 && udp); capture không có ICMP type 3 và không có Time Exceeded trích dẫn ba tuple này. Dấu sao chỉ là timeout, không tự chứng minh probe không tới mạng đích."
   }
 }

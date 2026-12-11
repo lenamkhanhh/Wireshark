@@ -75,7 +75,7 @@ def main():
   panels=[];boxes=merge_lines(matches)
   if not s['expand']:
    rows=[l for l in lines if 174<=l['box'][1]<s.get('splitter',700)-15]
-   if name=='trace-no-destination-unreachable.png':
+   if name in ('trace-no-destination-unreachable.png','trace-ttl10-no-type11.png'):
     panels=[[0,116,1750,250],[2440,2348,1100,52]]
     boxes=[[35,120,850,52],[2520,2355,740,40]]
    elif name=='trace-ttl10-no-matched-reply.png':
@@ -133,7 +133,7 @@ def main():
      capture_resolution=[3840,2400],capture_theme='Qt Fusion light',capture_font='DejaVu Sans Mono 12 pt, 2x',
      source_capture=s['source'],source_filter=s['filter'],selected_frame=s['frame'])
   item['caption']=captions.get(name,item['caption'])
-  if name=='trace-no-destination-unreachable.png':item['selected_frame']=None
+  if name in ('trace-no-destination-unreachable.png','trace-ttl10-no-type11.png'):item['selected_frame']=None
   shutil.copyfile(source,ROOT/'evidence'/name)
   audit.append(dict(file=name,sha256=hashlib.sha256(source.read_bytes()).hexdigest(),panels=panels,
                     matched_lines=[l['text'] for l in matches],unmatched_ocr_patterns=missing))

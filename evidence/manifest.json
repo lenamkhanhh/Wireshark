@@ -861,7 +861,7 @@
   },
   {
     "file": "trace-ttl10-no-matched-reply.png",
-    "caption": "TTL 10 hết thời gian chờ: chỉ probe 45/46/47 (UDP 80/81/82) khớp bộ lọc; không có trích dẫn ICMP 11 cho các cổng này. Đối chiếu với ảnh không có phản hồi type 3.",
+    "caption": "TTL 10 (* * *): bộ lọc ip.ttl == 10 && udp chỉ còn ba probe UDP 45/46/47, cổng nguồn 41237/49098/34328 → cổng đích 80/81/82.",
     "boxes": [
       [
         35,
@@ -907,8 +907,53 @@
     "capture_theme": "Qt Fusion light",
     "capture_font": "DejaVu Sans Mono 12 pt, 2x",
     "source_capture": "Package/traceroute.pcapng",
-    "source_filter": "udp.dstport in {80,81,82}",
+    "source_filter": "ip.ttl == 10 && udp",
     "selected_frame": 45
+  },
+  {
+    "file": "trace-ttl10-no-type11.png",
+    "caption": "Tìm Time Exceeded trích dẫn ba probe TTL 10: bộ lọc icmp.type == 11 && udp.dstport in {80,81,82} trả về Displayed 0/188. Cùng với Hình icmp.type == 3 ở trên, capture không có phản hồi ICMP nào cho các probe này.",
+    "experiments": [
+      11
+    ],
+    "boxes": [
+      [
+        35,
+        120,
+        850,
+        52
+      ],
+      [
+        2520,
+        2355,
+        740,
+        40
+      ]
+    ],
+    "panels": [
+      [
+        0,
+        116,
+        1750,
+        250
+      ],
+      [
+        2440,
+        2348,
+        1100,
+        52
+      ]
+    ],
+    "text_px": 32,
+    "capture_resolution": [
+      3840,
+      2400
+    ],
+    "capture_theme": "Qt Fusion light",
+    "capture_font": "DejaVu Sans Mono 12 pt, 2x",
+    "source_capture": "Package/traceroute.pcapng",
+    "source_filter": "icmp.type == 11 && udp.dstport in {80,81,82}",
+    "selected_frame": null
   },
   {
     "file": "trace-multipath.png",
